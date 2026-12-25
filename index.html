@@ -500,6 +500,38 @@ input:focus,textarea:focus,select:focus{border-color:#E23A2A}
 .tabbar .ti span{font-size:11px;letter-spacing:.2px}
 .tabbar .ti.on{color:#E23A2A;font-weight:800}
 .tabbar .ti .em{display:none}
+
+/* ===== v4：我的页白卡（对齐参考版式） ===== */
+.me-head{display:block !important;background:#fff !important;border:1px solid var(--line);border-radius:16px;
+  padding:14px !important;color:#171310 !important;box-shadow:0 2px 10px rgba(120,60,20,.05)}
+.me-head::after{display:none !important}
+.me-card-top{display:flex;align-items:center;gap:12px}
+.me-card-top .av{width:60px;height:60px;border-radius:14px;background-size:cover;background-position:center;
+  display:flex;align-items:center;justify-content:center;font-size:26px;background-color:#F4EBDD;flex:0 0 auto}
+.me-name{font-size:17px;font-weight:900;color:#171310;line-height:1.3}
+.me-id{font-size:11.5px;color:var(--muted);margin-top:2px;word-break:break-all}
+.me-tags{display:flex;gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap}
+.me-pill{font-size:11px;padding:2px 8px;border-radius:999px;background:#F3EEE3;color:#7A6D5C}
+.me-pill.vip{background:linear-gradient(135deg,#FBBF24,#F59E0B);color:#442B00;font-weight:800}
+.me-pill.on{background:#DCFCE7;color:#15803D;font-weight:700}
+.me-edit{margin-left:auto;align-self:flex-start;font-size:12px;color:var(--red-d);border:1px solid #F3D6CB;
+  background:#FFF7F3;padding:6px 11px;border-radius:999px;white-space:nowrap}
+.me-metrics{display:flex;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.me-metrics div{flex:1;text-align:center;min-width:0}
+.me-metrics div+div{border-left:1px solid var(--line)}
+.me-metrics b{display:block;font-size:17px;font-weight:900;color:#171310;line-height:1.3}
+.me-metrics span{font-size:11.5px;color:var(--muted)}
+/* 分组标题左侧竖条 */
+.sec h2{position:relative;padding-left:11px}
+.sec h2::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:3px;height:15px;border-radius:2px;background:var(--red)}
+/* 订单详情：键值表 */
+.od-table{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px}
+.od-table .od-row{display:flex;gap:0;font-size:13px;padding:0;border:0;border-bottom:1px solid var(--line)}
+.od-table .od-row:last-child{border-bottom:0}
+.od-table .od-row>span{flex:0 0 40%;background:#F8F5EF;color:#7A6D5C;padding:9px 11px;border-right:1px solid var(--line)}
+.od-table .od-row>b{flex:1;padding:9px 11px;text-align:left;font-weight:600;word-break:break-all}
+
 </style>
 </head>
 <body>
@@ -1780,12 +1812,23 @@ var PRESET = {
     const lv = levelInfo();
     const activeCount = S.orders.filter((o) => ['pending_pay', 'pending_verify', 'waiting', 'grabbed', 'doing'].indexOf(o.status) >= 0).length;
 
+    const uid = u ? ('ID ' + (u.uid || u.id || (u.phone ? 'JM' + String(u.phone).slice(-6) : 'JM7666'))) : 'ID —';
     el('meHead').innerHTML =
-      '<div class="av" style="background-image:url(\'' + (u && u.avatar ? u.avatar : '') + '\')">' + (u && u.avatar ? '' : '👤') + '</div>' +
-      '<div><div class="nm">' + esc(u ? (u.nickname || '玩家') : '未登录') + '</div>' +
-        '<div class="lv"><span class="vip">VIP ' + esc(lv.name) + '</span>' +
-        esc(u ? lv.tip : '登录后可下单查订单') + '</div></div>' +
-      '<button class="set" id="btnProfile">⚙ 编辑资料</button>';
+      '<div class="me-card-top">' +
+        '<div class="av" style="background-image:url(\'' + (u && u.avatar ? u.avatar : '') + '\')">' + (u && u.avatar ? '' : '👤') + '</div>' +
+        '<div style="min-width:0">' +
+          '<div class="me-name">' + esc(u ? (u.nickname || '玩家') : '未登录') + '</div>' +
+          '<div class="me-id">' + esc(uid) + '</div>' +
+          '<div class="me-tags"><span class="me-pill vip">VIP ' + esc(lv.name) + '</span>' +
+            '<span class="me-pill' + (u ? ' on' : '') + '">' + (u ? '已登录' : '未登录') + '</span></div>' +
+        '</div>' +
+        '<button class="me-edit" id="btnProfile">编辑资料</button>' +
+      '</div>' +
+      '<div class="me-metrics">' +
+        '<div><b>' + activeCount + '</b><span>进行中订单</span></div>' +
+        '<div><b>¥' + money(u ? u.balance : 0) + '</b><span>账户余额</span></div>' +
+        '<div><b>' + esc(lv.name) + '</b><span>会员等级</span></div>' +
+      '</div>';
 
     const g1 = [['orders', '我的订单'], ['wallet', '钱包'], ['level', '等级'], ['complain', '投诉']];
     const g2 = [['fav', '关注'], ['goods', '商品'], ['kefu', '客服'], ['apply', '入驻']];
@@ -2069,17 +2112,27 @@ var PRESET = {
       refundBox = '<div class="refund-tip">退款申请未通过</div>';
     }
 
+    const kv = [
+      ['商品', esc(o.title)],
+      ['数量', o.qty + ' 件'],
+      ['订单金额', '¥' + money(o.amount)],
+      ['实付金额', '¥' + money(o.payAmount || o.amount)],
+      ['游戏ID', esc(o.gameId || '—') + (o.gameId ? ' <a href="javascript:;" class="copy" data-copy="' + esc(o.gameId) + '">复制</a>' : '')],
+      ['订单号', esc(o.orderNo) + ' <a href="javascript:;" class="copy" data-copy="' + esc(o.orderNo) + '">复制</a>'],
+      ['下单时间', fmtTime(o.createdAt)],
+      ['支付状态', Number(o.payStatus) === 1 ? '已支付' : '待支付']
+    ];
+    if (o.remark) kv.push(['备注', esc(o.remark)]);
+    if (o.grabbedBy) kv.push(['接单打手', esc(o.grabbedBy)]);
+    if (o.doneAt) kv.push(['完成时间', fmtTime(o.doneAt)]);
+    const kvHtml = '<div class="od-table">' + kv.map(function (r) {
+      return '<div class="od-row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
+    }).join('') + '</div>';
+
     openSheet('订单详情',
       '<div class="od-head"><div class="od-st ' + st.cls + '">' + st.text + '</div>' +
         '<div class="od-amt">¥' + money(o.payAmount || o.amount) + '</div></div>' +
-      '<div class="od-row"><span>商品</span><b>' + esc(o.title) + '</b></div>' +
-      '<div class="od-row"><span>数量</span><b>' + o.qty + ' 件</b></div>' +
-      '<div class="od-row"><span>游戏ID</span><b>' + esc(o.gameId || '—') +
-        (o.gameId ? ' <a href="javascript:;" class="copy" data-copy="' + esc(o.gameId) + '">复制</a>' : '') + '</b></div>' +
-      '<div class="od-row"><span>订单号</span><b>' + esc(o.orderNo) +
-        ' <a href="javascript:;" class="copy" data-copy="' + esc(o.orderNo) + '">复制</a></b></div>' +
-      '<div class="od-row"><span>下单时间</span><b>' + fmtTime(o.createdAt) + '</b></div>' +
-      (o.remark ? '<div class="od-row"><span>备注</span><b>' + esc(o.remark) + '</b></div>' : '') +
+      kvHtml +
       refundBox +
       '<div class="tl">' + tl + '</div>' +
       '<div style="display:flex;gap:10px;margin-top:14px">' +
