@@ -7,16 +7,20 @@ on:
       - admin.html
       - data.json
       - img/**
+concurrency:
+  group: jm-sync
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
   sync:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: fetch site
-        run: curl -fsSL -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XO0ubpZLSoGnbexsxlEcRL2enqd"
+        run: curl -fsSL --max-time 40 --retry 2 -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XO0ubpZLSoGnbexsxlEcRL2enqd"
       - name: localize
         run: python3 scripts/localize.py
       - name: commit
