@@ -2295,6 +2295,19 @@ var PRESET = {
   ];
 
   function payCfg() { var pp = (window.PRESET && window.PRESET.pay) || {}; return pp; }
+
+  /* 网关地址规范化：填了域名根就自动补 submit.php */
+  function epayGateway() {
+    var u = String((payCfg().apiUrl) || '').trim();
+    if (!u) return '';
+    try {
+      var url = new URL(u.indexOf('//') < 0 ? ('https://' + u) : u);
+      var path = url.pathname || '/';
+      if (path === '/' || path === '') url.pathname = '/submit.php';
+      else if (/\/$/.test(path) && path.indexOf('.php') < 0) url.pathname = path + 'submit.php';
+      return url.toString();
+    } catch (e) { return u; }
+  }
   function payReady() {
     var c = payCfg();
     return !!(c.enabled && c.apiUrl && c.pid && c.key && String(c.key).length >= 8);
@@ -2329,7 +2342,7 @@ var PRESET = {
     params.sign = epaySign(params, c.key);
     params.sign_type = c.sign || 'MD5';
     try { localStorage.setItem('jm_pay_pending', JSON.stringify({ id: order.id, no: params.out_trade_no, at: Date.now() })); } catch (e) {}
-    var url = String(c.apiUrl).trim();
+    var url = epayGateway();
     var qs = Object.keys(params).filter(function (k) { return params[k] !== ''; })
       .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
     location.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + qs;
