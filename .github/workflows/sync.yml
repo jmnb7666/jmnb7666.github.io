@@ -25,7 +25,7 @@ jobs:
         run: curl -fsSL --max-time 40 --retry 2 -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C72ob47aRoHyiPxMpr7c6GX4nFc"
       - name: fetch admin
         run: |
-          curl -fsSL --max-time 60 --retry 3 -o admin.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RlOmbS0w0opQjuxDw5XcFaEJnBG"
+          curl -fsSL --max-time 60 --retry 3 -o admin.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YPhjbhToWol67LxfdJfcSbkNn7d"
           test -s admin.html.tmp
           head -c 200 admin.html.tmp | grep -qi '<!doctype'
           mv admin.html.tmp admin.html
