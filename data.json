@@ -48,7 +48,7 @@
       "oldPrice": 88,
       "stock": 60,
       "sales": 742,
-      "seckillOn": "0",
+      "seckillOn": "1",
       "seckillPrice": 0,
       "seckillEnd": 0,
       "categoryId": "c2",
@@ -82,7 +82,7 @@
       "oldPrice": 78,
       "stock": 45,
       "sales": 508,
-      "seckillOn": "0",
+      "seckillOn": "1",
       "seckillPrice": 0,
       "seckillEnd": 0,
       "categoryId": "c4",
@@ -99,7 +99,7 @@
       "oldPrice": 138,
       "stock": 40,
       "sales": 431,
-      "seckillOn": "0",
+      "seckillOn": "1",
       "seckillPrice": 0,
       "seckillEnd": 0,
       "categoryId": "c1",
@@ -116,7 +116,7 @@
       "oldPrice": 168,
       "stock": 20,
       "sales": 217,
-      "seckillOn": "0",
+      "seckillOn": "1",
       "seckillPrice": 0,
       "seckillEnd": 0,
       "categoryId": "c2",
@@ -154,7 +154,7 @@
       "giftPrice": 52,
       "rating": 4.8,
       "orders": 394,
-      "online": "0",
+      "online": "1",
       "intro": "前职业青训，擅长战术指挥，带新人有耐心。",
       "avatar": "img/av3.jpg"
     },
@@ -229,9 +229,7 @@
     "fee": 0,
     "channels": [
       "wxpay",
-      "alipay",
-      "wxscan",
-      "aliscan"
+      "alipay"
     ],
     "titlePrefix": "玖米电竞",
     "noPrefix": "jm",
@@ -261,6 +259,178 @@
     "settle": "T1",
     "rate": 0,
     "min": 0,
-    "withdraw": "alipay"
-  }
+    "withdraw": "alipay",
+    "support": "no",
+    "autoCond": "unaccepted",
+    "manualGuide": ""
+  },
+  "article": [
+    {
+      "title": "双十二护航活动说明",
+      "cat": "活动",
+      "date": "2026-12-12",
+      "views": 1280,
+      "status": "已发布",
+      "cover": "",
+      "body": "活动期间下单满两单送一局补位。"
+    },
+    {
+      "title": "萤火突击撤离点位速查",
+      "cat": "攻略",
+      "date": "2026-12-08",
+      "views": 864,
+      "status": "已发布",
+      "cover": "",
+      "body": "工厂东侧二楼优先，撤离点切换要看信号。"
+    }
+  ],
+  "giftlog": [
+    {
+      "user": "阿伟",
+      "player": "玖米夜枭",
+      "gift": "火箭",
+      "amount": 131.4,
+      "time": "2026-12-24 21:10",
+      "status": "已到账"
+    },
+    {
+      "user": "柚子",
+      "player": "小柚",
+      "gift": "鲜花",
+      "amount": 10,
+      "time": "2026-12-24 20:02",
+      "status": "已到账"
+    }
+  ],
+  "admins": [
+    {
+      "name": "站长",
+      "account": "jmnb7666",
+      "role": "超管",
+      "last": "2026-12-25 20:40",
+      "status": "启用"
+    },
+    {
+      "name": "夜班客服",
+      "account": "kf_night",
+      "role": "客服",
+      "last": "2026-12-24 23:11",
+      "status": "启用"
+    }
+  ],
+  "roles": [
+    {
+      "name": "超管",
+      "count": 1,
+      "desc": "全部菜单",
+      "perms": "可退款、可改价、可打款、可删数据"
+    },
+    {
+      "name": "客服",
+      "count": 2,
+      "desc": "控制台 / 订单流水 / 评论管理 / 退款与结算",
+      "perms": "可发起退款申请，不可打款"
+    }
+  ],
+  "orders": [
+    {
+      "no": "JM20261224001",
+      "user": "阿伟",
+      "item": "萤火突击·撤离护航",
+      "amount": 29.9,
+      "channel": "易支付",
+      "status": "已支付",
+      "time": "2026-12-24 21:05"
+    },
+    {
+      "no": "JM20261224002",
+      "user": "柚子",
+      "item": "王者·星耀上王者",
+      "amount": 69.9,
+      "channel": "易支付",
+      "status": "已退款",
+      "time": "2026-12-24 19:40"
+    }
+  ],
+  "withdraw": [
+    {
+      "player": "玖米夜枭",
+      "amount": 420,
+      "method": "支付宝",
+      "account": "138****8842",
+      "status": "待打款",
+      "time": "2026-12-25 10:20"
+    },
+    {
+      "player": "小柚",
+      "amount": 180,
+      "method": "微信",
+      "account": "you****",
+      "status": "已打款",
+      "time": "2026-12-23 22:10"
+    }
+  ],
+  "serverfee": [
+    {
+      "item": "GitHub Pages 域名",
+      "amount": 0,
+      "cycle": "年",
+      "due": "长期",
+      "status": "正常",
+      "note": "jmnb7666.github.io 免费托管"
+    },
+    {
+      "item": "易支付通道费",
+      "amount": 0,
+      "cycle": "一次性",
+      "due": "",
+      "status": "正常",
+      "note": "按你的易支付站点实际政策填"
+    }
+  ],
+  "lottery": [
+    {
+      "user": "阿伟",
+      "prize": "免费陪玩一局",
+      "cost": 9.9,
+      "time": "2026-12-24 22:30",
+      "status": "已发放"
+    }
+  ],
+  "comment": [
+    {
+      "user": "阿伟",
+      "target": "玖米夜枭",
+      "score": 5,
+      "content": "全程没掉线，撤离很稳。",
+      "time": "2026-12-24 21:40",
+      "status": "显示"
+    }
+  ],
+  "rank": [
+    {
+      "name": "接单王",
+      "scope": "周榜",
+      "top": "玖米夜枭",
+      "note": "按已接单数排序，同分看评分",
+      "status": "启用"
+    },
+    {
+      "name": "战力榜",
+      "scope": "月榜",
+      "top": "冷锋",
+      "note": "按近 30 天完成局数排序",
+      "status": "启用"
+    }
+  ],
+  "agent": [
+    {
+      "name": "老王",
+      "code": "JM888",
+      "rate": 12,
+      "users": 37,
+      "income": 1268.4,
+      "status": "启用"
+    }
+  ]
 }
