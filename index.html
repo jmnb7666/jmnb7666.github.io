@@ -532,6 +532,11 @@ input:focus,textarea:focus,select:focus{border-color:#E23A2A}
 .od-table .od-row>span{flex:0 0 40%;background:#F8F5EF;color:#7A6D5C;padding:9px 11px;border-right:1px solid var(--line)}
 .od-table .od-row>b{flex:1;padding:9px 11px;text-align:left;font-weight:600;word-break:break-all}
 
+
+.paych-wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.paych{display:flex;align-items:center;gap:8px;border:1px solid #e9ebf0;border-radius:12px;padding:11px 12px;font-size:13.5px;background:#fff}
+.paych input{width:auto;margin:0;accent-color:#e11d48}
+.payoff{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:12px;font-size:13px;line-height:1.7;margin-top:14px}
 </style>
 </head>
 <body>
@@ -743,6 +748,14 @@ var PRESET = {
     { id: 'm2', title: '退款说明', content: '未开工可全额退；已开工按进度协商，退款会退到你的站内余额或原路退回。', created_at: Date.now() - 86400e3 }
   ],
 
+  /* 易支付：后台「财务管理 → 易支付通道」保存后会覆盖这里 */
+  pay: {
+    enabled: false, testMode: true, name: '易支付', apiUrl: '', pid: '', key: '',
+    sign: 'MD5', apiType: 'page', fee: 0.6, channels: ['wxpay', 'alipay'],
+    titlePrefix: '玖米电竞-', noPrefix: 'JM', descTpl: '{商品}', min: 1, max: 5000,
+    timeout: 15, notify: '', ret: ''
+  },
+
   /* 本站开关 */
   demo: {
     autoRefundSeconds: 10,   // 顾客申请退款后多少秒自动通过并退到余额；填 0 表示不自动（一直待审核）
@@ -886,6 +899,8 @@ var PRESET = {
         if (Array.isArray(d.players)) P.players = d.players;
         if (Array.isArray(d.gifts) && d.gifts.length) P.gifts = d.gifts;
         if (Array.isArray(d.levels) && d.levels.length) P.levels = d.levels;
+        if (d.pay && typeof d.pay === 'object') { for (var kp in d.pay) { if (d.pay[kp] !== undefined) P.pay[kp] = d.pay[kp]; } }
+        if (d.refund && typeof d.refund === 'object') { P.refund = d.refund; }
       })
       .catch(function () {});
   }
@@ -898,7 +913,10 @@ var PRESET = {
     getAdminToken: function () { return ''; },
     setAdminToken: function () {},
     request: function () { return Promise.reject(new Error('接口暂未开通')); },
-    submitEpay: function () {},
+    submitEpay: function (payload) {
+      if (!payload) return false;
+      return window.__epayJump ? window.__epayJump(payload.order || payload, payload.type || 'wxpay') : false;
+    },
 
     /* 启动数据 */
     bootstrap: async function () {
@@ -969,6 +987,35 @@ var PRESET = {
       orderFlow(o);
       return Promise.resolve({ paid: true });
     },
+    balancePay: function (id) {
+      var o = DB.orders.filter(function (x) { return x.id === id; })[0];
+      if (!o) return Promise.reject(new Error('订单不存在'));
+      var amt = r2(Number(o.payAmount || o.amount || 0));
+      if (Number(DB.balance) < amt) return Promise.reject(new Error('余额不足'));
+      DB.balance = r2(Number(DB.balance) - amt);
+      DB.balanceLogs = DB.balanceLogs || [];
+      DB.balanceLogs.unshift({ at: now(), amount: -amt, note: '支付订单 ' + (o.orderNo || o.id) });
+      save();
+      return Api.orderPay(id, { method: 'balance' });
+    },
+
+    /* 从易支付跳回来时调用：只标「待核验」，不直接算已付款 */
+    claimPayReturn: function (no, status, type, tradeNo) {
+      var found = null;
+      DB.orders.forEach(function (x) { if (String(x.orderNo) === String(no)) found = x; });
+      if (!found) return { ok: false };
+      if (String(status).toUpperCase() !== 'TRADE_SUCCESS') return { ok: false, found: true };
+      if (Number(found.payStatus) === 1) return { ok: true, found: true, dup: true };
+      found.payStatus = 1;
+      found.status = 'pending_verify';
+      found.payMethod = type || 'epay';
+      found.paidAt = now();
+      found.tradeNo = tradeNo || '';
+      if (DB.user) DB.user.consume = r2((DB.user.consume || 0) + Number(found.payAmount || 0));
+      save();
+      return { ok: true, found: true, order: found };
+    },
+
     cancelOrder: function (id) {
       var o = DB.orders.filter(function (x) { return x.id === id; })[0];
       if (!o) return Promise.reject(new Error('订单不存在'));
@@ -2160,29 +2207,185 @@ var PRESET = {
     }
   }
 
-  /* 收银台：选支付方式 → 确认支付 */
+  /* ---------------- 易支付（页面跳转支付） ---------------- */
+  var MD5 = (function () {
+    function add(x, y) { var l = (x & 0xFFFF) + (y & 0xFFFF); return (((x >> 16) + (y >> 16) + (l >> 16)) << 16) | (l & 0xFFFF); }
+    function rol(n, c) { return (n << c) | (n >>> (32 - c)); }
+    function cmn(q, a, b, x, s, t) { return add(rol(add(add(a, q), add(x, t)), s), b); }
+    function ff(a, b, c, d, x, s, t) { return cmn((b & c) | (~b & d), a, b, x, s, t); }
+    function gg(a, b, c, d, x, s, t) { return cmn((b & d) | (c & ~d), a, b, x, s, t); }
+    function hh(a, b, c, d, x, s, t) { return cmn(b ^ c ^ d, a, b, x, s, t); }
+    function ii(a, b, c, d, x, s, t) { return cmn(c ^ (b | ~d), a, b, x, s, t); }
+    function md5blk(x) {
+      var i, blks = [], len = x.length * 8;
+      for (i = 0; i < x.length * 8; i += 8) { blks[i >> 5] |= (x.charCodeAt(i / 8) & 0xFF) << (i % 32); }
+      blks[len >> 5] |= 0x80 << (len % 32);
+      blks[(((len + 64) >>> 9) << 4) + 14] = len;
+      return blks;
+    }
+    function utf8(str) {
+      var i, c, out = '';
+      for (i = 0; i < str.length; i++) {
+        c = str.charCodeAt(i);
+        if (c < 128) out += String.fromCharCode(c);
+        else if (c < 2048) out += String.fromCharCode((c >> 6) | 192, (c & 63) | 128);
+        else out += String.fromCharCode((c >> 12) | 224, ((c >> 6) & 63) | 128, (c & 63) | 128);
+      }
+      return out;
+    }
+    return function (str) {
+      var x = md5blk(utf8(str)), a = 1732584193, b = -271733879, c = -1732584194, d = 271733878, i;
+      for (i = 0; i < x.length; i += 16) {
+        var oa = a, ob = b, oc = c, od = d;
+        a = ff(a, b, c, d, x[i], 7, -680876936); d = ff(d, a, b, c, x[i + 1], 12, -389564586);
+        c = ff(c, d, a, b, x[i + 2], 17, 606105819); b = ff(b, c, d, a, x[i + 3], 22, -1044525330);
+        a = ff(a, b, c, d, x[i + 4], 7, -176418897); d = ff(d, a, b, c, x[i + 5], 12, 1200080426);
+        c = ff(c, d, a, b, x[i + 6], 17, -1473231341); b = ff(b, c, d, a, x[i + 7], 22, -45705983);
+        a = ff(a, b, c, d, x[i + 8], 7, 1770035416); d = ff(d, a, b, c, x[i + 9], 12, -1958414417);
+        c = ff(c, d, a, b, x[i + 10], 17, -42063); b = ff(b, c, d, a, x[i + 11], 22, -1990404162);
+        a = ff(a, b, c, d, x[i + 12], 7, 1804603682); d = ff(d, a, b, c, x[i + 13], 12, -40341101);
+        c = ff(c, d, a, b, x[i + 14], 17, -1502002290); b = ff(b, c, d, a, x[i + 15], 22, 1236535329);
+        a = gg(a, b, c, d, x[i + 1], 5, -165796510); d = gg(d, a, b, c, x[i + 6], 9, -1069501632);
+        c = gg(c, d, a, b, x[i + 11], 14, 643717713); b = gg(b, c, d, a, x[i], 20, -373897302);
+        a = gg(a, b, c, d, x[i + 5], 5, -701558691); d = gg(d, a, b, c, x[i + 10], 9, 38016083);
+        c = gg(c, d, a, b, x[i + 15], 14, -660478335); b = gg(b, c, d, a, x[i + 4], 20, -405537848);
+        a = gg(a, b, c, d, x[i + 9], 5, 568446438); d = gg(d, a, b, c, x[i + 14], 9, -1019803690);
+        c = gg(c, d, a, b, x[i + 3], 14, -187363961); b = gg(b, c, d, a, x[i + 8], 20, 1163531501);
+        a = gg(a, b, c, d, x[i + 13], 5, -1444681467); d = gg(d, a, b, c, x[i + 2], 9, -51403784);
+        c = gg(c, d, a, b, x[i + 7], 14, 1735328473); b = gg(b, c, d, a, x[i + 12], 20, -1926607734);
+        a = hh(a, b, c, d, x[i + 5], 4, -378558); d = hh(d, a, b, c, x[i + 8], 11, -2022574463);
+        c = hh(c, d, a, b, x[i + 11], 16, 1839030562); b = hh(b, c, d, a, x[i + 14], 23, -35309556);
+        a = hh(a, b, c, d, x[i + 1], 4, -1530992060); d = hh(d, a, b, c, x[i + 4], 11, 1272893353);
+        c = hh(c, d, a, b, x[i + 7], 16, -155497632); b = hh(b, c, d, a, x[i + 10], 23, -1094730640);
+        a = hh(a, b, c, d, x[i + 13], 4, 681279174); d = hh(d, a, b, c, x[i], 11, -358537222);
+        c = hh(c, d, a, b, x[i + 3], 16, -722521979); b = hh(b, c, d, a, x[i + 6], 23, 76029189);
+        a = hh(a, b, c, d, x[i + 9], 4, -640364487); d = hh(d, a, b, c, x[i + 12], 11, -421815835);
+        c = hh(c, d, a, b, x[i + 15], 16, 530742520); b = hh(b, c, d, a, x[i + 2], 23, -995338651);
+        a = ii(a, b, c, d, x[i], 6, -198630844); d = ii(d, a, b, c, x[i + 7], 10, 1126891415);
+        c = ii(c, d, a, b, x[i + 14], 15, -1416354905); b = ii(b, c, d, a, x[i + 5], 21, -57434055);
+        a = ii(a, b, c, d, x[i + 12], 6, 1700485571); d = ii(d, a, b, c, x[i + 3], 10, -1894986606);
+        c = ii(c, d, a, b, x[i + 10], 15, -1051523); b = ii(b, c, d, a, x[i + 1], 21, -2054922799);
+        a = ii(a, b, c, d, x[i + 8], 6, 1873313359); d = ii(d, a, b, c, x[i + 15], 10, -30611744);
+        c = ii(c, d, a, b, x[i + 6], 15, -1560198380); b = ii(b, c, d, a, x[i + 13], 21, 1309151649);
+        a = ii(a, b, c, d, x[i + 4], 6, -145523070); d = ii(d, a, b, c, x[i + 11], 10, -1120210379);
+        c = ii(c, d, a, b, x[i + 2], 15, 718787259); b = ii(b, c, d, a, x[i + 9], 21, -343485551);
+        a = add(a, oa); b = add(b, ob); c = add(c, oc); d = add(d, od);
+      }
+      var hex = '', n, j;
+      var arr = [a, b, c, d];
+      for (j = 0; j < 4; j++) {
+        for (i = 0; i < 4; i++) {
+          n = (arr[j] >> (i * 8)) & 0xFF;
+          hex += ('0' + n.toString(16)).slice(-2);
+        }
+      }
+      return hex;
+    };
+  })();
+
+  var PAY_CH = [
+    { v: 'wxpay', type: 'wxpay', name: '微信支付' },
+    { v: 'alipay', type: 'alipay', name: '支付宝' },
+    { v: 'qqpay', type: 'qqpay', name: 'QQ 钱包' },
+    { v: 'bank', type: 'bank', name: '网银支付' },
+    { v: 'jdpay', type: 'jdpay', name: '京东支付' },
+    { v: 'wxscan', type: 'wxpay', name: '微信扫码' },
+    { v: 'aliscan', type: 'alipay', name: '支付宝扫码' },
+    { v: 'balance', type: 'balance', name: '站内余额' }
+  ];
+
+  function payCfg() { var pp = (window.PRESET && window.PRESET.pay) || {}; return pp; }
+  function payReady() {
+    var c = payCfg();
+    return !!(c.enabled && c.apiUrl && c.pid && c.key && String(c.key).length >= 8);
+  }
+  function payChannels() {
+    var c = payCfg();
+    var list = Array.isArray(c.channels) && c.channels.length ? c.channels : ['wxpay', 'alipay'];
+    return PAY_CH.filter(function (x) { return list.indexOf(x.v) >= 0; });
+  }
+  function epaySign(params, key) {
+    var ks = Object.keys(params).filter(function (k) { return params[k] !== '' && params[k] !== null && params[k] !== undefined && k !== 'sign' && k !== 'sign_type'; }).sort();
+    var raw = ks.map(function (k) { return k + '=' + params[k]; }).join('&');
+    return MD5(raw + key);
+  }
+  function epayJump(order, type) {
+    var c = payCfg();
+    var money = Number(order.payAmount || order.amount || 0);
+    if (!payReady()) { toast('在线支付还没开通，请点客服下单'); return false; }
+    if (money < Number(c.min || 0)) { toast('单笔最低 ¥' + c.min); return false; }
+    if (Number(c.max) && money > Number(c.max)) { toast('单笔最高 ¥' + c.max + '，请分单或联系客服'); return false; }
+    var ret = c.ret || (location.origin + location.pathname);
+    var params = {
+      pid: String(c.pid),
+      type: type,
+      out_trade_no: String(order.orderNo || order.id),
+      notify_url: String(c.notify || ''),
+      return_url: ret,
+      name: ((c.titlePrefix || '') + (order.title || '陪玩服务')).slice(0, 100),
+      money: money.toFixed(2),
+      sitename: (window.PRESET && window.PRESET.brand && window.PRESET.brand.siteName) || '玖米电竞'
+    };
+    params.sign = epaySign(params, c.key);
+    params.sign_type = c.sign || 'MD5';
+    try { localStorage.setItem('jm_pay_pending', JSON.stringify({ id: order.id, no: params.out_trade_no, at: Date.now() })); } catch (e) {}
+    var url = String(c.apiUrl).trim();
+    var qs = Object.keys(params).filter(function (k) { return params[k] !== ''; })
+      .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+    location.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + qs;
+    return true;
+  }
+
+  window.__epayJump = epayJump;
+
+  /* 收银台：选支付方式 → 真实跳易支付（或余额支付） */
   function openCashier(o) {
     var amount = Number(o.payAmount || o.amount || 0);
-    openSheet('收银台',
+    var cfg = payCfg();
+    var chans = payChannels();
+    var ready = payReady();
+    var timeout = Number(cfg.timeout || 15);
+
+    var chHtml = chans.map(function (c, i) {
+      return '<label class="paych" data-ch="' + c.type + '" data-v="' + c.v + '"' + (i === 0 ? ' style="border-color:#e11d48;background:#fff5f7"' : '') + '>' +
+        '<input type="radio" name="paych"' + (i === 0 ? ' checked' : '') + ' value="' + c.v + '">' +
+        '<span>' + c.name + (c.v === 'balance' ? '（¥' + money(Number(S.balance || 0)) + '）' : '') + '</span></label>';
+    }).join('');
+
+    var body =
       '<div style="text-align:center;padding:4px 0 2px">' +
         '<div class="hint">应付金额</div>' +
         '<div style="font-size:32px;font-weight:800;color:#e11d48;line-height:1.2">¥' + money(amount) + '</div>' +
         '<div class="hint" style="margin-top:6px">订单号 ' + esc(o.orderNo || '') + '</div>' +
       '</div>' +
-      '<div class="field" style="margin-top:16px"><label>支付方式</label>' +
-        '<select id="payMethod"><option value="wechat">微信支付</option><option value="alipay">支付宝</option></select></div>' +
+      (ready
+        ? '<div class="field" style="margin-top:14px"><label>支付方式</label><div class="paych-wrap">' + chHtml + '</div></div>'
+        : '<div class="payoff"><b>在线支付未开通</b><br>先加客服微信，把订单号发过去，客服给你收款方式。</div>') +
       '<div class="field"><label>游戏ID</label>' +
         '<input id="payGid" value="' + esc(o.gameId || '') + '" readonly></div>' +
-      '<div class="pay-left">请在 <b id="payLeft">15:00</b> 内完成支付，超时订单自动取消</div>' +
-      '<button class="btn red block" id="payGo">确认支付 ¥' + money(amount) + '</button>' +
-      '<p class="hint" style="text-align:center;margin-top:8px">支付遇到问题请联系客服，把订单号发我们即可</p>',
-      (m) => {
-        const deadline = Number(o.createdAt || Date.now()) + 15 * 60 * 1000;
-        const leftNode = m.querySelector('#payLeft');
-        const p2 = function (v) { return (v < 10 ? '0' : '') + v; };
-        const tick = function () {
+      (ready ? '<div class="pay-left">请在 <b id="payLeft">' + timeout + ':00</b> 内完成支付，超时订单自动取消</div>' : '') +
+      '<button class="btn red block" id="payGo">' + (ready ? '立即支付 ¥' + money(amount) : '联系客服下单') + '</button>' +
+      '<p class="hint" style="text-align:center;margin-top:8px">' + (ready ? '支付完成会自动回到本站，客服核实后马上安排打手' : '客服微信见「消息 → 在线客服」') + '</p>';
+
+    openSheet('收银台', body, function (m) {
+      var picked = chans.length ? chans[0].v : '';
+      var picks = m.querySelectorAll('.paych');
+      picks.forEach(function (d) {
+        d.addEventListener('click', function () {
+          picked = d.dataset.v;
+          picks.forEach(function (x) { x.style.borderColor = '#e9ebf0'; x.style.background = '#fff'; });
+          d.style.borderColor = '#e11d48'; d.style.background = '#fff5f7';
+          var r = d.querySelector('input'); if (r) r.checked = true;
+        });
+      });
+
+      if (ready) {
+        var deadline = Number(o.createdAt || Date.now()) + timeout * 60 * 1000;
+        var leftNode = m.querySelector('#payLeft');
+        var p2 = function (v) { return (v < 10 ? '0' : '') + v; };
+        var tick = function () {
           if (!document.body.contains(m)) { clearInterval(tk); return; }
-          const left = deadline - Date.now();
+          var left = deadline - Date.now();
           if (left <= 0) {
             clearInterval(tk);
             leftNode.textContent = '00:00';
@@ -2193,27 +2396,60 @@ var PRESET = {
           }
           leftNode.textContent = p2(Math.floor(left / 60000)) + ':' + p2(Math.floor((left % 60000) / 1000));
         };
-        const tk = setInterval(tick, 1000);
+        var tk = setInterval(tick, 1000);
         tick();
-        m.querySelector('#payGo').addEventListener('click', async () => {
-          const btn = m.querySelector('#payGo');
-          btn.textContent = '支付中…';
-          btn.style.opacity = '.7';
+      }
+
+      m.querySelector('#payGo').addEventListener('click', async function () {
+        var btn = m.querySelector('#payGo');
+        if (!ready) {
+          closeSheet();
+          try { switchTab('message'); var kb = document.getElementById('btnKefu'); if (kb) kb.click(); }
+          catch (e) { toast('请加客服微信 ' + ((window.PRESET && window.PRESET.kefu && window.PRESET.kefu.url) || 'jiumi888')); }
+          return;
+        }
+        var pickedOne = PAY_CH.filter(function (x) { return x.v === picked; })[0] || { type: 'wxpay', v: 'wxpay' };
+        // 站内余额
+        if (pickedOne.v === 'balance') {
+          btn.textContent = '处理中…'; btn.style.opacity = '.7';
           try {
-            await Api.orderPay(o.id, { method: m.querySelector('#payMethod').value });
-            closeSheet();
-            toast('支付成功，等待打手接单');
-            S.orderTab = 'active';
-            switchTab('me');
-            await loadOrders();
+            await Api.balancePay(o.id);
+            closeSheet(); toast('余额支付成功，等待打手接单');
+            S.orderTab = 'active'; switchTab('me'); await loadOrders();
           } catch (e) {
-            btn.textContent = '确认支付 ¥' + money(amount);
-            btn.style.opacity = '1';
+            btn.textContent = '立即支付 ¥' + money(amount); btn.style.opacity = '1';
             toast(e.message);
           }
-        });
+          return;
+        }
+        // 易支付：跳转
+        btn.textContent = '正在跳转…'; btn.style.opacity = '.7';
+        var ok = epayJump(o, pickedOne.type);
+        if (!ok) { btn.textContent = '立即支付 ¥' + money(amount); btn.style.opacity = '1'; return; }
+        setTimeout(function () { btn.textContent = '若没反应，点这里重试'; btn.style.opacity = '1'; }, 6000);
       });
+    });
   }
+
+  /* 从易支付返回：带 out_trade_no / trade_status，先标待核验 */
+  (function payReturn() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var no = q.get('out_trade_no');
+      if (!no) return;
+      var st = String(q.get('trade_status') || '').toUpperCase();
+      Api.claimPayReturn(no, st, q.get('type'), q.get('trade_no')).then(function (r) {
+        if (r && r.ok && !r.dup) {
+          setTimeout(function () { toast('付款已提交，客服核实后马上开工'); }, 500);
+          loadOrders();
+        } else if (r && r.found) {
+          setTimeout(function () { toast('这笔订单还没收到付款结果，稍后刷新看看'); }, 500);
+        }
+      }).catch(function () {});
+      try { localStorage.removeItem('jm_pay_pending'); } catch (e2) {}
+      history.replaceState(null, '', location.pathname + location.hash);
+    } catch (e3) {}
+  })();
 
   /* 只要游戏ID的小弹层，给「指定下单」用 */
   function askGameId(cb) {
