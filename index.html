@@ -432,6 +432,8 @@ td .act{display:flex;gap:6px;flex-wrap:wrap}
 .g4{position:relative}
 .g4 .lb{font-size:11.5px;color:var(--ink2);margin-top:7px;font-weight:600}
 .g4:active{background:#f6f7fa}
+.g4 .gtag{position:absolute;top:-1px;right:2px;background:#E23A2A;color:#fff;font-size:9px;font-weight:800;line-height:1;padding:2px 4px;border-radius:6px;letter-spacing:.2px}
+.mever b{color:#E23A2A}
 .me-head .vip{display:inline-block;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#442b00;
   font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:20px;margin-right:5px;vertical-align:1px}
 .me-head .set{display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:11.5px;
@@ -701,7 +703,7 @@ input:focus,textarea:focus,select:focus{border-color:#E23A2A}
       <div class="megrid" id="meGrid2"></div>
     </div>
 
-    <div class="mever">当前版本 <b id="meVer">1.1</b></div>
+    <div class="mever">当前版本 <b id="meVer">1.2</b> · 已含员工后台 / 客服后台</div>
 
     <div class="sec" style="margin-top:14px"><h2>订单记录</h2><span class="sub" id="orderHint"></span></div>
     <div class="tabs" id="orderTabs">
@@ -2356,9 +2358,12 @@ var PRESET = {
       ['wallet', '钱包', 'grid'], ['staff', '员工后台', 'grid'], ['kefu2', '客服后台', 'grid'], ['level', '会员等级', 'grid'],
       ['complain', '订单投诉', 'grid'], ['fav', '我的关注', 'grid'], ['goods', '商品', 'grid'], ['feedback', '我的留言', 'me']
     ];
+    const g2new = { staff: 1, kefu2: 1 };
     if (el('meGrid2')) {
       el('meGrid2').innerHTML = g2.map(function (it) {
-        return '<div class="g4" data-' + it[2] + '="' + it[0] + '"><div class="ic">' + (ME_ICON[it[0]] || '') +
+        return '<div class="g4" data-' + it[2] + '="' + it[0] + '">' +
+          (g2new[it[0]] ? '<em class="gtag">NEW</em>' : '') +
+          '<div class="ic">' + (ME_ICON[it[0]] || '') +
           '</div><div class="lb">' + it[1] + '</div></div>';
       }).join('');
     }
