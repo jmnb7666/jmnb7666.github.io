@@ -247,6 +247,9 @@ body.ro [data-del],body.ro [data-add],body.ro .quick{display:none}
     <h2>打手 <small>头像、简介、礼物价</small></h2>
     <div id="players"></div>
     <button class="btn ghost sm" data-add="player">+ 新增打手</button>
+    <button class="btn red sm" id="bulkAcc" style="margin-left:6px">一键给没账号的打手开号</button>
+    <button class="btn ghost sm" id="copyAccs" style="margin-left:6px">复制全部账号密码</button>
+    <p class="hint" style="margin-top:8px">开号后一定要点右上角「保存并发布」，前台才能用这组账号登录。</p>
   </div></section>
 <section class="panel" data-panel="wxlogin"><div class="phead"><b>💬 微信登录</b><span>真跳转微信授权，拿真实头像和昵称；需要认证服务号 + 备案域名 + 后端</span></div>
   <div class="card">
@@ -1064,6 +1067,26 @@ function renderApplies(){
     dot.textContent = '待审 ' + pend.length;
   }
 }
+function bulkStaffAccounts(){
+  var n = 0, lines = [];
+  data.players = data.players || [];
+  data.players.forEach(function(p){
+    if (!p.account) { p.account = genStaffAccount(); p.pwd = genStaffPwd(); if (!p.status) p.status = 'approved'; n++; }
+    else if (!p.pwd) { p.pwd = genStaffPwd(); n++; }
+  });
+  fill();
+  if (n) { toast('已生成 ' + n + ' 组账号密码，点「保存并发布」生效'); }
+  else { toast('所有打手都已有账号密码'); }
+}
+function copyAllStaffAccounts(){
+  var lines = (data.players || []).filter(function(p){ return p.account; })
+    .map(function(p){ return (p.nickname || '打手') + '  账号：' + p.account + '  密码：' + p.pwd; });
+  if (!lines.length) { toast('还没有打手有账号，先点左边那个按钮开号'); return; }
+  var text = '玖米电竞打手账号（前台 → 我的 → 打手后台 登录）\n' + lines.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function(){ toast('已复制 ' + lines.length + ' 组，粘给打手'); }, function(){ window.prompt('长按复制：', text); });
+  } else { window.prompt('长按复制：', text); }
+}
 function showAccount(a){
   var html = '<div class="mask" id="apMask"><div class="login">' +
     '<h3>入驻通过 · 把这两串发给打手</h3>' +
@@ -1777,6 +1800,8 @@ var RESET = /[?&]reset=1/.test(location.search);
 if (RESET) { resetLocal(true); }
 document.addEventListener('click', function(e){
   if (e.target && e.target.id === 'resetLS') { e.preventDefault(); resetLocal(true); }
+  if (e.target && e.target.id === 'bulkAcc') { bulkStaffAccounts(); }
+  if (e.target && e.target.id === 'copyAccs') { copyAllStaffAccounts(); }
 });
 
 
