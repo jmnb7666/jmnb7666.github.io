@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: download page
-        run: curl -fsSL -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Mv23bK1aCo4DEhxjqtvcEgDsnIC"
+        run: curl -fsSL -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FwRrbFhzKoADHmxQ3ukc02n1nHf"
       - name: localize
         run: python3 scripts/localize.py
       - name: commit
