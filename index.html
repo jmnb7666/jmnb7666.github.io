@@ -1034,6 +1034,13 @@ var PRESET = {
       .catch(function () {});
   }
 
+  /* 强制重新拉一次 data.json：店主刚在后台开好账号，前台不刷新也能登 */
+  function refreshRemote() {
+    loadRemote.done = false;
+    return loadRemote();
+  }
+  window.__jmRefreshRemote = refreshRemote;
+
   var Api = {
     getBase: function () { return ''; },
     setBase: function () {},
@@ -1308,17 +1315,24 @@ var PRESET = {
 
     /* ---------- 打手端（账号密码登录 · 接单 · 资料） ---------- */
     staffLogin: function (acc, pwd) {
-      var list = P.players || [];
       var a = String(acc || '').trim(), w = String(pwd || '').trim();
       if (!a) return Promise.reject(new Error('先填账号'));
-      var p = list.filter(function (x) { return String(x.account || '').toLowerCase() === a.toLowerCase(); })[0];
-      if (!p) return Promise.reject(new Error('没有这个账号，找店主确认'));
-      if (String(p.pwd || '') !== w) return Promise.reject(new Error('密码不对'));
-      if (p.status && p.status !== 'approved') return Promise.reject(new Error('这个账号还在审核'));
-      var prof = (DB.staffProfiles || {})[p.account] || {};
-      return Promise.resolve({
-        account: p.account, name: prof.name || p.nickname || '', gender: prof.gender || p.gender || '男',
-        avatar: prof.avatar || p.avatar || '', intro: prof.intro || p.intro || '', game: p.game || ''
+      if (!w) return Promise.reject(new Error('再填密码'));
+      return refreshRemote().catch(function () {}).then(function () {
+        var list = P.players || [];
+        var p = list.filter(function (x) { return String(x.account || '').toLowerCase() === a.toLowerCase(); })[0];
+        if (!p) {
+          var noAcc = list.filter(function (x) { return !x.account; }).length;
+          return Promise.reject(new Error('没有这个账号，找店主确认' + (noAcc ? '（还有 ' + noAcc + ' 个打手没开账号）' : '')));
+        }
+        if (!p.account) return Promise.reject(new Error('这个打手还没开员工账号'));
+        if (String(p.pwd || '') !== w) return Promise.reject(new Error('密码不对，注意区分大小写'));
+        if (p.status && p.status !== 'approved') return Promise.reject(new Error(p.status === 'rejected' ? '这条入驻申请被拒绝了' : '这个账号还在审核'));
+        var prof = (DB.staffProfiles || {})[p.account] || {};
+        return {
+          account: p.account, name: prof.name || p.nickname || '', gender: prof.gender || p.gender || '男',
+          avatar: prof.avatar || p.avatar || '', intro: prof.intro || p.intro || '', game: p.game || ''
+        };
       });
     },
     staffSaveProfile: function (account, body) {
@@ -2210,7 +2224,7 @@ var PRESET = {
       '</div>';
 
     const g1 = [['orders', '我的订单'], ['wallet', '钱包'], ['level', '等级'], ['complain', '投诉']];
-    const g2 = [['fav', '关注'], ['goods', '商品'], ['kefu', '客服'], ['staff', '打手后台']];
+    const g2 = [['staff', '打手后台'], ['fav', '关注'], ['goods', '商品'], ['kefu', '客服']];
     const cell = (it) => '<div class="g4" data-grid="' + it[0] + '"><div class="ic">' +
       (ME_ICON[it[0]] || '') + '</div><div class="lb">' + it[1] + '</div></div>';
     el('meGrid1').innerHTML = g1.map(cell).join('');
@@ -3026,6 +3040,7 @@ var PRESET = {
     const sess = staffSession();
     if (sess && sess.account) { ST.staff = sess; openStaffDesk(); return; }
     if (!S.user) { ensureLogin(); return; }
+    if (window.__jmRefreshRemote) window.__jmRefreshRemote().catch(() => {});
     openSheet('打手员工后台',
       '<div class="hint" style="margin-bottom:12px">账号密码由店主在后台「打手申请 → 同意入驻」时生成，复制给你。<br>还没入驻就先点下面的「我要申请入驻」。</div>' +
       '<div class="field"><label>登录账号</label><input id="stAcc" placeholder="jm1234" autocomplete="off"></div>' +

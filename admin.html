@@ -5,33 +5,2154 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>玖米电竞 · 商家后台</title>
 <style>
-body{margin:0;background:#f5f6f8;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
-#h{padding:20px;color:#8b94a5;text-align:center;margin-top:18vh}
-#h b{display:block;color:#334155;font-size:15px;margin-bottom:8px}
-#h a{display:inline-block;margin:10px 6px 0;padding:9px 16px;border-radius:10px;background:#2563eb;color:#fff;text-decoration:none;font-size:13px}
-#h a.g{background:#fff;color:#334155;border:1px solid #e2e8f0}
-#h p{margin:6px 0 0;font-size:12.5px;color:#94a3b8}
+:root{--red:#2563eb;--dark:#12141a;--line:#e6e9ef;--muted:#8b94a5;--bg:#f5f6f8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:#1f2937;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--red);text-decoration:none}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 16px;
+  background:linear-gradient(120deg,#1b1d24,#2a1116);color:#fff}
+.top h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.5px}
+.top .sp{flex:1}
+.top .lnk{font-size:12.5px;color:#ffd9e1;border:1px solid rgba(255,255,255,.28);padding:5px 10px;border-radius:999px}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 80px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(17,24,39,.04)}
+.card h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 small{font-weight:400;color:var(--muted);font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.f{flex:1 1 200px;display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.f label{font-size:12.5px;color:#4b5563}
+input,textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:#111;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(225,29,72,.08)}
+textarea{min-height:64px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);
+  background:#fff;color:#111;font:inherit;font-weight:600;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.dark{background:var(--dark);border-color:var(--dark);color:#fff}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.btn.ghost{background:#fafbfc}
+.btn:disabled{opacity:.5;cursor:default}
+.item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fcfcfd}
+.item .hd{display:flex;align-items:center;gap:8px;cursor:pointer}
+.item .hd .nm{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .hd .pr{color:var(--red);font-weight:800}
+.item .bd{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.item.open .bd{display:block}
+.thumb{width:44px;height:44px;border-radius:9px;background:#eef0f4 center/cover no-repeat;flex:0 0 auto}
+.hint{font-size:12px;color:var(--muted);line-height:1.6}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:#eef0f4;color:#4b5563}
+.tag.on{background:#eafaf0;color:#16a34a}
+.tag.off{background:#fdecef;color:#be123c}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;z-index:30}
+.bar .hint{flex:1}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:rgba(17,24,39,.92);color:#fff;
+  padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.22s;pointer-events:none;z-index:99;max-width:80vw;text-align:center}
+.toast.on{opacity:1}
+.mask{position:fixed;inset:0;background:rgba(12,14,18,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.login{width:100%;max-width:420px;background:#fff;border-radius:16px;padding:20px}
+.login h3{margin:0 0 6px;font-size:17px}
+.steps{font-size:12.5px;color:#4b5563;line-height:1.9;background:#fafbfc;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.steps code{background:#eef0f4;padding:1px 5px;border-radius:5px;font-size:11.5px}
+
+.header{position:sticky;top:0;z-index:20}
+.top{position:static}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:9px 14px;background:#fff;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:#f4f5f7;color:#4b5563;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;white-space:nowrap}
+.tab.active{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 2px 8px rgba(225,29,72,.25)}
+.panel{display:none}
+.panel.active{display:block;animation:pfade .18s ease}
+@keyframes pfade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.phead{margin:4px 2px 12px}
+.phead b{font-size:16px;font-weight:800;display:block}
+.phead span{font-size:12.5px;color:var(--muted)}
+
+/* ===== 顶部工具条 ===== */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;height:52px;padding:0 14px;
+  background:#fff;border-bottom:1px solid var(--line)}
+.topbar #menuBtn{width:34px;height:34px;border:0;background:transparent;font-size:22px;line-height:1;color:#2563eb;cursor:pointer}
+.topbar .ttl{flex:1;text-align:center;font-size:15.5px;font-weight:700;color:#111827}
+.topbar .lnk{font-size:12.5px;color:#2563eb;border:1px solid #dbeafe;background:#eff6ff;padding:5px 10px;border-radius:999px}
+/* ===== 抽屉 ===== */
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.35);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;left:0;top:0;bottom:0;width:min(78vw,300px);background:#fff;z-index:50;
+  border-radius:0 20px 20px 0;box-shadow:0 12px 40px rgba(15,23,42,.18);transform:translateX(-102%);transition:transform .24s cubic-bezier(.3,.8,.3,1);
+  display:flex;flex-direction:column;padding:16px 0 12px}
+.drawer.on{transform:none}
+.dhead{display:flex;align-items:center;gap:10px;padding:6px 18px 16px}
+.dhead .logo{width:38px;height:38px;border-radius:11px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.dhead .dn{font-weight:800;font-size:16px;display:flex;flex-direction:column;line-height:1.3}
+.dhead .dn small{font-weight:400;font-size:11.5px;color:var(--muted)}
+.dnav{flex:1;overflow-y:auto;padding:0 10px}
+.ditem{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;color:#374151;font-size:14.5px;cursor:pointer;margin-bottom:2px}
+.ditem i{font-style:normal;width:18px;text-align:center;color:#94a3b8;font-size:15px}
+.ditem.active{background:#eff6ff;color:#1d4ed8;font-weight:700;box-shadow:inset 3px 0 0 #2563eb}
+.ditem.active i{color:#2563eb}
+.ditem.sub{padding-left:34px;font-size:14px}
+.dgt{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;font-size:14.5px;color:#374151;cursor:pointer}
+.dgt em{font-style:normal;color:#cbd5e1;transition:.2s}
+.dgroup.open .dgt em{transform:rotate(90deg)}
+.dgc{display:none;margin-bottom:2px}
+.dgroup.open .dgc{display:block}
+.dfoot{padding:12px 18px 0;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:6px}
+/* ===== 仪表盘 ===== */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(17,24,39,.04)}
+.stat b{display:block;font-size:24px;font-weight:800;color:#111827;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+.stat.hl b{color:#2563eb}
+.kvs{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kv{display:flex;border-bottom:1px solid var(--line);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.kv span{flex:0 0 42%;background:#f8fafc;color:#64748b;padding:10px 12px;border-right:1px solid var(--line)}
+.kv b{flex:1;padding:10px 12px;font-weight:600;color:#111827;word-break:break-all}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.qbtn{border:1px solid #dbeafe;background:#eff6ff;color:#1d4ed8;font:inherit;font-weight:600;padding:12px;border-radius:11px;cursor:pointer}
+
+.chans{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.chans label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;background:#fcfcfd}
+.chans input{width:auto;margin:0}
+.info{background:#eff6ff;border:1px solid #dbeafe;color:#1e3a8a;border-radius:11px;padding:11px 13px;font-size:12.5px;line-height:1.75;margin-top:10px}
+.info b{color:#1d4ed8}
+.ditem .hot{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.4px;background:#2563eb;color:#fff;border-radius:5px;padding:2px 6px;text-transform:lowercase}
+.mod-empty{padding:18px;text-align:center;color:#94a3b8;font-size:13px;border:1px dashed var(--line);border-radius:12px}
+body.ro [data-del],body.ro [data-add],body.ro .quick{display:none}
 </style>
 </head>
 <body>
-<div id="h"><b>正在打开后台…</b><p>首次打开可能要几秒</p></div>
+
+<div class="wrap" id="app" style="display:none">
+<div class="topbar">
+  <button type="button" id="menuBtn" aria-label="菜单">≡</button>
+  <div class="ttl" id="pageTitle">仪表盘</div>
+  <a class="lnk" id="viewSite" target="_blank" rel="noopener">看前台</a>
+  <a class="lnk" id="logout" style="display:none;margin-left:6px;background:#fff1f2;border-color:#fecdd3;color:#be123c">退出</a>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <div class="dhead">
+    <span class="logo">玖</span>
+    <span class="dn">玖米电竞<small>商家后台</small></span>
+  </div>
+  <nav class="dnav" id="dnav">
+    <a class="ditem active" data-tab="dash"><i>▦</i>控制台<em class="hot">hot</em></a>
+    <a class="ditem" data-tab="front"><i>↗</i>前端入口</a>
+    <div class="dgroup open" data-group="common">
+      <div class="dgt">常规管理 <em>›</em></div>
+      <div class="dgc">
+        <a class="ditem sub" data-tab="base">店铺与公告</a>
+        <a class="ditem sub" data-tab="banner">首页轮播</a>
+        <a class="ditem sub" data-tab="goods">商品与服务</a>
+        <a class="ditem sub" data-tab="player">打手管理</a>
+        <a class="ditem sub" data-tab="applies">打手申请<em class="hot" id="apDot" style="display:none">待审</em></a>
+        <a class="ditem sub" data-tab="level">会员等级</a>
+        <a class="ditem sub" data-tab="wxlogin">微信登录</a>
+      </div>
+    </div>
+    <a class="ditem" data-tab="article"><i>▤</i>文章管理</a>
+    <div class="dgroup open" data-group="giftset">
+      <div class="dgt">礼物管理 <em>›</em></div>
+      <div class="dgc">
+        <a class="ditem sub" data-tab="gift">礼物档位</a>
+        <a class="ditem sub" data-tab="giftlog">送礼记录</a>
+      </div>
+    </div>
+    <div class="dgroup open" data-group="auth">
+      <div class="dgt">权限管理 <em>›</em></div>
+      <div class="dgc">
+        <a class="ditem sub" data-tab="admins">管理员账号</a>
+        <a class="ditem sub" data-tab="roles">角色与权限</a>
+      </div>
+    </div>
+    <div class="dgroup open" data-group="finance">
+      <div class="dgt">财务管理 <em>›</em></div>
+      <div class="dgc">
+        <a class="ditem sub" data-tab="pay">易支付通道</a>
+        <a class="ditem sub" data-tab="refund">退款与结算</a>
+        <a class="ditem sub" data-tab="orders">订单流水</a>
+        <a class="ditem sub" data-tab="withdraw">提现打款</a>
+        <a class="ditem sub" data-tab="serverfee">服务器缴费</a>
+      </div>
+    </div>
+    <a class="ditem" data-tab="lottery"><i>◈</i>抽奖订单</a>
+    <a class="ditem" data-tab="comment"><i>◍</i>评论管理</a>
+    <a class="ditem" data-tab="rank"><i>▲</i>排行榜管理</a>
+    <a class="ditem" data-tab="agent"><i>⤳</i>分销管理</a>
+    <a class="ditem" data-tab="service"><i>✉</i>服务通知</a>
+    <a class="ditem" data-tab="data"><i>⚙</i>数据与发布</a>
+  </nav>
+  <div class="dfoot">改完点底部「保存并发布」</div>
+</aside>
+
+<section class="panel" data-panel="dash">
+<div class="phead"><b>仪表盘</b><span>一眼看清店里当前状态</span></div>
+<div class="stats" id="dashStats"></div>
+<div class="card"><h2>数据概览 <small>来自你正在编辑的这份数据</small></h2>
+  <div class="kvs" id="dashKvs"></div>
+</div>
+<div class="card"><h2>快捷入口</h2>
+  <div class="quick">
+    <button type="button" class="qbtn" data-jump="goods">改商品价格</button>
+    <button type="button" class="qbtn" data-jump="player">改打手状态</button>
+    <button type="button" class="qbtn" data-jump="base">改公告</button>
+    <button type="button" class="qbtn" data-jump="banner">换轮播图</button>
+    <button type="button" class="qbtn" data-jump="orders">看订单流水</button>
+    <button type="button" class="qbtn" data-jump="withdraw">处理打手提现</button>
+  </div>
+</div>
+</section>
+<section class="panel" data-panel="base"><div class="phead"><b>🏠 店铺与公告</b><span>站名、客服与首页滚动公告</span></div><div class="card">
+    <h2>店铺信息 <small>改完点最下面保存</small></h2>
+    <div class="row">
+      <div class="f"><label>站名</label><input id="siteName" placeholder="玖米电竞"></div>
+      <div class="f"><label>客服工作时间</label><input id="kefuTime" placeholder="每日 10:00 - 24:00"></div>
+    </div>
+    <div class="row">
+      <div class="f" style="flex:0 0 200px"><label>名字前缀（固定）</label><input id="sitePrefix" placeholder="玖米"></div>
+      <div class="f"><label>效果预览</label><input id="prefixPrev" readonly></div>
+    </div>
+    <div class="info">这个名字前缀会加在<b>所有打手 / 员工的名字前面</b>，例如「<b id="prefixEg">玖米</b>夜枭」。<b>固定生效，前台和打手端都去不掉</b>；留空保存会自动回落到「玖米」。</div>
+    <div class="f"><label>客服说明（显示在客服弹层）</label><textarea id="kefuNotice" placeholder="客服微信：xxx，加好友备注订单号"></textarea></div>
+    <div class="f"><label>客服二维码图片地址（可上传）</label>
+      <div class="row" style="gap:8px;align-items:center">
+        <input id="kefuQr" placeholder="img/kefu.png">
+        <button class="btn sm ghost" data-upload="kefuQr">上传</button>
+      </div>
+    </div>
+  </div>
+<div class="card">
+    <h2>顶部公告</h2>
+    <div class="row">
+      <div class="f" style="flex:0 0 120px"><label>开关</label>
+        <select id="noticeEnabled"><option value="1">显示</option><option value="0">隐藏</option></select>
+      </div>
+      <div class="f"><label>标题</label><input id="noticeTitle" placeholder="平台公告"></div>
+    </div>
+    <div class="f"><label>内容</label><textarea id="noticeContent"></textarea></div>
+  </div></section>
+<section class="panel" data-panel="banner"><div class="phead"><b>🖼 首页轮播</b><span>首页顶部大图，建议横版 2:1 比例</span></div><div class="card">
+    <h2>轮播图 <small>首页顶部大图</small></h2>
+    <div id="banners"></div>
+    <button class="btn ghost sm" data-add="banner">+ 加一张轮播</button>
+  </div></section>
+<section class="panel" data-panel="goods"><div class="phead"><b>🛎 商品与服务</b><span>套餐价格、秒杀、库存、详情与上下架</span></div><div class="card">
+    <h2>商品 / 服务 <small>价格、秒杀、库存都在这改</small></h2>
+    <div id="products"></div>
+    <button class="btn ghost sm" data-add="product">+ 新增商品</button>
+  </div></section>
+<section class="panel" data-panel="player"><div class="phead"><b>🎮 打手管理</b><span>陪玩资料、在线状态、入驻审核</span></div><div class="card">
+    <h2>打手 <small>头像、简介、礼物价</small></h2>
+    <div id="players"></div>
+    <button class="btn ghost sm" data-add="player">+ 新增打手</button>
+  </div></section>
+<section class="panel" data-panel="wxlogin"><div class="phead"><b>💬 微信登录</b><span>真跳转微信授权，拿真实头像和昵称；需要认证服务号 + 备案域名 + 后端</span></div>
+  <div class="card">
+    <h2>① 开关与凭据 <small>AppSecret 不要填在这里，放后端</small></h2>
+    <div class="row">
+      <div class="f" style="flex:0 0 150px"><label>微信登录</label><select id="wx1Enabled"><option value="1">开启</option><option value="0">关闭</option></select></div>
+      <div class="f"><label>服务号 AppID</label><input id="wx1AppId" placeholder="wx1234567890abcdef"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label>后端接口地址</label><input id="wx1Api" placeholder="https://jiumi-wx.你的账号.workers.dev"></div>
+      <div class="f" style="flex:0 0 180px"><label>授权范围</label>
+        <select id="wx1Scope"><option value="snsapi_userinfo">snsapi_userinfo（拿头像昵称）</option><option value="snsapi_base">snsapi_base（只有 openid）</option></select></div>
+    </div>
+    <div class="f"><label>登录成功后回到</label><input id="wx1Home" placeholder="https://h5.你的域名.com/"></div>
+    <div class="f"><label>没配置好时的提示语</label><input id="wx1Tip" placeholder="微信登录还在配置中，先随便看看或联系客服"></div>
+    <div class="row" style="gap:8px;margin-top:4px">
+      <button class="btn ghost" data-wx1="check">检查配置</button>
+      <button class="btn red" data-wx1="open">打开授权测试地址</button>
+    </div>
+    <div class="info"><b>这三样缺一不可：</b>① 已认证服务号（你有）② 已备案域名并配到「网页授权域名」③ 后端（下面给了现成代码，Cloudflare Worker 免费）。<br>
+    <b>为什么 GitHub Pages 不行：</b>网页授权要 <code>redirect_uri</code> 落在授权域名上，而且换 <code>code</code> 必须带 AppSecret，只能在服务端做。</div>
+  </div>
+  <div class="card">
+    <h2>② 部署后端 <small>3 步，和推送中转同一个地方</small></h2>
+    <div class="row" style="gap:8px"><button class="btn ghost" data-wx1="copycode">复制后端代码</button></div>
+    <div class="steps" style="margin-top:10px">
+      ① dash.cloudflare.com → Workers &amp; Pages → Create Worker（如 jiumi-wx）→ 粘贴代码 → Deploy<br>
+      ② Worker 的 Settings → Variables 加：<code>WX_APPID</code>、<code>WX_SECRET</code>（点 Encrypt）、<code>H5_HOME</code>（你的 H5 地址）、<code>TOKEN_SECRET</code>（随便一串长密码）<br>
+      ③ 微信公众平台 → 设置与开发 → 账号设置 → 功能设置 → <b>网页授权域名</b> 填你的域名（不带 https、不带路径），把校验文件放到网站根目录<br>
+      然后回到这里把「后端接口地址」填 Worker 地址，点「检查配置」。
+    </div>
+  </div>
+  <div class="card">
+    <h2>③ 登录链路 <small>前端已经接好，配完就能用</small></h2>
+    <div class="kvs">
+      <div class="kv"><span>① 点登录</span><b>跳微信授权页（带随机 state）</b></div>
+      <div class="kv"><span>② 微信回调</span><b>落到后端 /api/wx/callback</b></div>
+      <div class="kv"><span>③ 后端换资料</span><b>code → access_token → openid + 昵称 + 头像</b></div>
+      <div class="kv"><span>④ 签发凭证</span><b>签一个带 openid 的 token</b></div>
+      <div class="kv"><span>⑤ 回 H5</span><b>?jm_token=… 前端存起来并拉 /api/user/info</b></div>
+    </div>
+    <div class="info">没配好之前，前台点「微信一键登录」会直接说明还没配置，<b>不会伪造登录</b>；游客仍可浏览，但下单要登录。</div>
+  </div>
+</section>
+<section class="panel" data-panel="applies"><div class="phead"><b>🛡 打手申请</b><span>前台提交的入驻申请，在这里同意 / 拒绝，同意了就给他发账号密码</span></div>
+  <div class="card">
+    <h2>① 收申请 <small>前台提交后会给打手一串「申请码」，让他发给你，粘到这里</small></h2>
+    <div class="f"><label>粘贴申请码（一次可粘多条，按行分开）</label><textarea id="apPaste" placeholder="JMAPP1:eyJuYW1lIjoi..."></textarea></div>
+    <div class="row" style="gap:8px">
+      <button class="btn red" data-ap="parse">解析并加入待审</button>
+      <button class="btn ghost" data-ap="manual">+ 手动新增一条申请</button>
+    </div>
+    <div class="info">打手在前台「我的 → 打手后台 → 我要入驻」填完资料，会拿到一串 <b>JMAPP1:…</b> 开头的申请码；他复制发给你，你粘到上面点解析，这条申请就进下面的待审列表了。</div>
+  </div>
+  <div class="card">
+    <h2>② 待审核 <small>点「同意入驻」会自动生成账号密码</small></h2>
+    <div id="apPending"></div>
+  </div>
+  <div class="card">
+    <h2>③ 已处理 <small>通过了谁、发了什么账号，这里留底</small></h2>
+    <div id="apDone"></div>
+  </div>
+</section>
+<section class="panel" data-panel="gift"><div class="phead"><b>🎁 礼物档位</b><span>「送礼」按钮里的档位与价格</span></div><div class="card">
+    <h2>礼物 <small>前台送礼弹层的档位</small></h2>
+    <div id="gifts"></div>
+    <button class="btn ghost sm" data-add="gift">+ 新增礼物</button>
+  </div></section>
+<section class="panel" data-panel="level"><div class="phead"><b>👑 会员等级</b><span>按累计消费自动升级的等级门槛</span></div><div class="card">
+    <h2>会员等级 <small>累计消费门槛</small></h2>
+    <div id="levels"></div>
+    <button class="btn ghost sm" data-add="level">+ 新增等级</button>
+  </div></section>
+<section class="panel" data-panel="pay">
+<div class="phead"><b>易支付通道</b><span>按易支付标准接口逐项填写，保存后前台收银台生效</span></div>
+
+<div class="card">
+  <h2>① 通道开关 <small>关掉后前台收银台不显示在线支付</small></h2>
+  <div class="row">
+    <div class="f" style="flex:0 0 130px"><label>启用易支付</label>
+      <select id="payEnabled"><option value="1">开启</option><option value="0">关闭</option></select></div>
+    <div class="f" style="flex:0 0 150px"><label>运行模式</label>
+      <select id="payTestMode"><option value="1">测试（不下真单）</option><option value="0">正式收款</option></select></div>
+    <div class="f"><label>通道名称（前台显示）</label><input id="payName" placeholder="易支付 · 微信/支付宝"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>② 接口参数 <small>易支付商户后台 → 商户信息 里能查到</small></h2>
+  <div class="f"><label>支付网关地址（submit.php 完整地址）</label>
+    <input id="payApiUrl" placeholder="https://你的易支付域名/submit.php"></div>
+  <div class="row">
+    <div class="f"><label>商户 ID（PID）</label><input id="payPid" placeholder="1001"></div>
+    <div class="f"><label>商户密钥（Key）</label><input id="payKey" type="password" placeholder="易支付后台的商户密钥"></div>
+  </div>
+  <div class="row">
+    <div class="f"><label>签名方式</label>
+      <select id="paySign">
+        <option value="MD5">MD5（常规）</option>
+        <option value="RSA">RSA / RSA2（SHA256withRSA）</option>
+      </select></div>
+    <div class="f"><label>接口类型</label>
+      <select id="payApiType">
+        <option value="page">页面跳转支付</option>
+        <option value="api">API 接口支付（返回二维码/链接）</option>
+        <option value="both">两种都要</option>
+      </select></div>
+    <div class="f"><label>手续费率 %</label><input id="payFee" data-type="num" type="number" step="0.01" placeholder="0.6"></div>
+  </div>
+  <p class="hint">密钥只存在你自己的仓库 data.json 里，前台不会显示，但公开仓库意味着拿到链接的人能看到，正式收款建议后续换到有后端的版本托管密钥。</p>
+</div>
+
+<div class="card">
+  <h2>②-1 签名密钥（RSA 通道必填） <small>商户公钥 + 平台公钥在这里填，粘完点底部保存</small></h2>
+  <div class="f"><label>商户私钥（PRIVATE KEY，仅本站保存，不要发给平台）</label>
+    <textarea id="payPrivKey" rows="6" spellcheck="false" placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----"></textarea></div>
+  <div class="f"><label>商户公钥（PUBLIC KEY，粘贴到易支付商户后台的「商户公钥」）</label>
+    <textarea id="payPubKey" rows="5" spellcheck="false" placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY-----"></textarea></div>
+  <div class="f"><label>平台公钥（易支付给的公钥，用于验签回调/查单）</label>
+    <textarea id="payPlatKey" rows="5" spellcheck="false" placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY-----"></textarea></div>
+  <div class="row" style="gap:10px">
+    <button class="btn ghost sm" data-rsa="gen">生成一对新的 RSA 密钥</button>
+    <button class="btn ghost sm" data-rsa="copyPub">复制商户公钥</button>
+    <button class="btn ghost sm" data-rsa="copyPriv">复制商户私钥</button>
+  </div>
+  <div class="info">
+    一对密钥的用法：<b>私钥留在本站</b>（用来给订单签名），<b>商户公钥贴到易支付后台</b>（平台用它验你的签名），<b>平台公钥填在最后那个框</b>（你用它验平台的回调）。
+    三样都填齐、签名方式选 RSA 时，前台会走 SHA256withRSA 签名；签名方式选 MD5 时，这两个公钥只作为存档，不参与签名。
+  </div>
+</div>
+
+<div class="card">
+  <h2>③ 支付方式 <small>勾选的渠道会出现在收银台</small></h2>
+  <div class="chans" id="payChans">
+    <label><input type="checkbox" value="wxpay" data-chan> 微信支付</label>
+    <label><input type="checkbox" value="alipay" data-chan> 支付宝</label>
+    <label><input type="checkbox" value="qqpay" data-chan> QQ 钱包</label>
+    <label><input type="checkbox" value="bank" data-chan> 网银支付</label>
+    <label><input type="checkbox" value="jdpay" data-chan> 京东支付</label>
+    <label><input type="checkbox" value="wxscan" data-chan> 微信扫码</label>
+    <label><input type="checkbox" value="aliscan" data-chan> 支付宝扫码</label>
+    <label><input type="checkbox" value="balance" data-chan> 站内余额</label>
+  </div>
+</div>
+
+<div class="card">
+  <h2>④ 订单参数 <small>影响下单和收银台文案</small></h2>
+  <div class="row">
+    <div class="f"><label>订单标题前缀</label><input id="payTitlePrefix" placeholder="玖米电竞-"></div>
+    <div class="f"><label>订单号前缀</label><input id="payNoPrefix" placeholder="JM"></div>
+  </div>
+  <div class="f"><label>商品描述模板（{商品} 会自动替换）</label>
+    <input id="payDescTpl" placeholder="{商品} 陪玩服务费"></div>
+  <div class="row">
+    <div class="f"><label>单笔最低金额 ¥</label><input id="payMin" data-type="num" type="number" placeholder="1"></div>
+    <div class="f"><label>单笔最高金额 ¥</label><input id="payMax" data-type="num" type="number" placeholder="5000"></div>
+    <div class="f"><label>支付超时（分钟）</label><input id="payTimeout" data-type="num" type="number" placeholder="15"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>⑤ 回调地址 <small>异步通知必须有能收 POST 的后端</small></h2>
+  <div class="f"><label>异步通知地址（notify_url）</label>
+    <div class="row" style="gap:8px"><input id="payNotify" placeholder="https://你的后端域名/notify"><button class="btn sm ghost" data-copyin="payNotify">复制</button></div>
+  </div>
+  <div class="f"><label>同步跳转地址（return_url）</label>
+    <div class="row" style="gap:8px"><input id="payReturn" placeholder="https://jmnb7666.github.io/"><button class="btn sm ghost" data-copyin="payReturn">复制</button></div>
+  </div>
+  <div class="info">
+    <b>重要：</b>当前站点是纯静态页，只能做「页面跳转支付」，用户付完钱回来说成功；<b>真正到账确认需要 notify 后端回调</b>。
+    之前那套 Cloudflare Workers 版本就是干这个的，等你配好域名可以接上，后台这里先留空即可。
+  </div>
+</div>
+
+<div class="card">
+  <h2>⑥ 自检 <small>填完点一下，看有没有漏</small></h2>
+  <button class="btn red" id="payCheck">检查配置完整度</button>
+  <div class="kvs" id="payCheckOut" style="margin-top:12px"></div>
+</div>
+</section>
+
+<section class="panel" data-panel="refund">
+<div class="phead"><b>退款与结算</b><span>站内发起退款、原路退回与人工处理都在这里配</span></div>
+
+<div class="card">
+  <h2>① 退款通道</h2>
+  <div class="row">
+    <div class="f" style="flex:0 0 150px"><label>你的易支付支持退款API吗</label>
+      <select id="rfSupport">
+        <option value="no">不支持 / 没找到</option>
+        <option value="unknown">不确定</option>
+        <option value="yes">支持（已开启开关）</option>
+      </select></div>
+    <div class="f"><label>默认退款方式</label>
+      <select id="rfMode">
+        <option value="manual">人工处理（客服手动退）</option>
+        <option value="api">易支付原路退款（需退款API）</option>
+        <option value="balance">退到站内余额</option>
+      </select></div>
+  </div>
+  <div class="row">
+    <div class="f" style="flex:0 0 150px"><label>是否允许自动退</label>
+      <select id="rfAuto"><option value="0">需人工审核</option><option value="1">符合条件的自动退</option></select></div>
+    <div class="f"><label>自动退触发条件</label>
+      <select id="rfAutoCond"><option value="unaccepted">未接单的订单</option><option value="any">所有未完成订单</option><option value="low">金额低于设定值的订单</option></select></div>
+  </div>
+  <div class="f"><label>退款接口地址（api.php，内部 act=refund）</label><input id="rfApiUrl" placeholder="https://你的易支付域名/api.php"></div>
+  <div class="info">
+    <b>关于退款接口：</b>易支付标准接口只有三个——<b>submit.php</b>（发起支付）、<b>mapi.php</b>（API 支付）、<b>api.php</b>（查单，act=refund 才是退款）。
+    退款接口<b>默认是关闭的</b>，要先在易支付商户后台 → 商户设置里打开「订单退款 API 接口开关」才会通；
+    很多站点后台干脆没这个开关。没开也没关系：选「人工处理」就行——你在易支付商户后台把钱手动退给客户，再回本站点把订单标成已退款，流程一样走通。
+  </div>
+  <div class="row">
+    <div class="f"><label>退款使用主商户号</label>
+      <select id="rfReuse"><option value="1">是（复用上面 PID/Key）</option><option value="0">否（单独填写）</option></select></div>
+    <div class="f"><label>退款商户 ID</label><input id="rfPid" placeholder="留空则用主配置"></div>
+  </div>
+  <div class="f"><label>退款密钥</label><input id="rfKey" type="password" placeholder="留空则用主配置"></div>
+  <div class="row">
+    <div class="f"><label>单笔退款上限 ¥</label><input id="rfMax" data-type="num" type="number" placeholder="2000"></div>
+    <div class="f"><label>自动退款时限（小时）</label><input id="rfHours" data-type="num" type="number" placeholder="24"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>② 退款规则 <small>前台「申请退款」按这套规则走</small></h2>
+  <div class="chans">
+    <label><input type="checkbox" id="rfRule1"> 未接单可全额退</label>
+    <label><input type="checkbox" id="rfRule2"> 已接单需客服审核</label>
+    <label><input type="checkbox" id="rfRule3"> 服务中按进度部分退</label>
+    <label><input type="checkbox" id="rfRule4"> 已完成不支持自助退</label>
+  </div>
+  <div class="f"><label>人工退款操作指引（后台自己看的）</label>
+    <textarea id="rfManual" placeholder="1. 易支付商户后台 → 订单管理 → 找到该笔 → 申请退款；&#10;2. 回到本站后台 → 订单 → 点「已退款」；&#10;3. 前台订单状态自动变更。"></textarea></div>
+  <div class="f"><label>退款说明（前台弹层展示）</label>
+    <textarea id="rfNote" placeholder="退款一般在 1-3 个工作日原路退回；未接单可秒退到余额。"></textarea></div>
+</div>
+
+<div class="card">
+  <h2>③ 结算</h2>
+  <div class="row">
+    <div class="f"><label>结算周期</label>
+      <select id="stCycle"><option value="T0">T+0 当日</option><option value="T1">T+1 次日</option><option value="T7">T+7 周结</option></select></div>
+    <div class="f"><label>平台抽成 %</label><input id="stRate" data-type="num" type="number" step="0.1" placeholder="10"></div>
+    <div class="f"><label>最低提现额 ¥</label><input id="stMin" data-type="num" type="number" placeholder="100"></div>
+  </div>
+  <div class="f"><label>打手提现方式</label>
+    <select id="stWithdraw"><option value="alipay">支付宝</option><option value="wechat">微信</option><option value="bank">银行卡</option></select></div>
+  <p class="hint">提现走人工：打手在「入驻/钱包」提交收款码，后台打款后在前台点完成。</p>
+</div>
+</section>
+
+<section class="panel" data-panel="service"><div class="phead"><b>✉ 服务通知</b><span>站内服务通知已生效；微信服务号模板消息需要后端中转才能真推送</span></div>
+  <div class="card">
+    <h2>① 站内服务通知 <small>打手端「通知」里能看到的提醒</small></h2>
+    <div class="row">
+      <div class="f" style="flex:0 0 140px"><label>开关</label><select id="svEnabled"><option value="1">开启</option><option value="0">关闭</option></select></div>
+      <div class="f"><label>通知标题</label><input id="svTitle" placeholder="服务通知"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label>新单可接文案</label><input id="svNew" placeholder="有新订单可接：{商品}"></div>
+      <div class="f"><label>被接走文案</label><input id="svGrab" placeholder="订单已被接走：{商品}"></div>
+    </div>
+    <div class="f"><label>完成文案</label><input id="svDone" placeholder="订单已完成：{商品}"></div>
+    <div class="info">文案里的 <b>{商品}</b>、<b>{订单号}</b>、<b>{打手}</b> 会自动替换成真实内容。</div>
+  </div>
+  <div class="card">
+    <h2>② 微信服务号 <small>选填，填了也只是留档</small></h2>
+    <div class="row">
+      <div class="f"><label>AppID</label><input id="svAppId" placeholder="wx..."></div>
+      <div class="f"><label>AppSecret</label><input id="svSecret" type="password" placeholder="存在 data.json 里，慎填"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label>新单模板 ID</label><input id="svTplNew" placeholder="模板消息 ID"></div>
+      <div class="f"><label>接单模板 ID</label><input id="svTplGrab" placeholder="模板消息 ID"></div>
+    </div>
+    <div class="f"><label>完成模板 ID</label><input id="svTplDone" placeholder="模板消息 ID"></div>
+    <div class="f"><label>点击通知打开</label><input id="svLink" placeholder="https://jmnb7666.github.io/"></div>
+    <div class="info"><b>说实话的部分：</b>微信服务号模板消息必须用 <b>AppSecret 换 access_token</b> 再服务端调接口，纯静态站（GitHub Pages）没有服务端，所以这里填了也<b>不会真的推送到微信</b>。要让打手微信收到，得加一台后端（之前那套 <b>jiumi-club</b> Workers 就能接），把这里的参数搬过去即可。当前<b>打手端「通知」页是站内通知，已经在跑</b>。</div>
+  </div>
+
+  <div class="card">
+    <h2>③ 企业微信推送 <small>token 模式 / 群机器人，两种都支持</small></h2>
+    <div class="row">
+      <div class="f" style="flex:0 0 150px"><label>推送开关</label><select id="wxEnabled"><option value="1">开启</option><option value="0">关闭</option></select></div>
+      <div class="f"><label>接收人 UserID</label><input id="wxToUser" placeholder="@all 或 zhangsan|zhangsan2"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label>企业 ID（CorpID）</label><input id="wxCorpId" placeholder="ww1234567890abcdef"></div>
+      <div class="f"><label>应用 AgentId</label><input id="wxAgentId" placeholder="1000002"></div>
+    </div>
+    <div class="f"><label>应用 Secret</label><input id="wxSecret" type="password" placeholder="应用管理 → 你的应用 → Secret"></div>
+    <div class="f"><label>群机器人 Webhook（不想建应用就用这个）</label><input id="wxWebhook" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..."></div>
+    <div class="row">
+      <div class="f"><label>中转地址（必填，下边有现成代码）</label><input id="wxProxy" placeholder="https://jiumi-push.你的账号.workers.dev"></div>
+      <div class="f" style="flex:0 0 160px"><label>推送口令</label><input id="wxKey" placeholder="自己设一串"></div>
+    </div>
+    <div class="row" style="gap:8px;margin-top:4px">
+      <button class="btn red" data-wx="test">发一条测试</button>
+      <button class="btn ghost" data-wx="copycode">复制中转代码</button>
+    </div>
+    <div class="info"><b>为什么必须有中转：</b>企业微信的接口不返回跨域头，浏览器（网页）<b>直接调一定被拦</b>，这是官方的硬限制，不是参数填错。所以要在 Cloudflare 上放一个 20 行的小中转，代码已备好（点「复制中转代码」）。<b>更安全一点：</b>把 CorpID / Secret / AgentId 配到 Worker 的 Settings → Variables（名字 <code>CORP_ID</code> <code>CORP_SECRET</code> <code>AGENT_ID</code>，Secret 点 Encrypt），上面这几栏留空即可——密钥就不会写进公开的 data.json。<b>填了中转地址，打手端新单/接单/完成就会自动推到企业微信</b>；不填就只发站内通知。</div>
+    <details style="margin-top:10px">
+      <summary style="cursor:pointer;font-weight:700;font-size:13px;color:#1d4ed8">点开看部署步骤（3 步，免费）</summary>
+      <div class="steps" style="margin-top:8px">
+        ① 打开 <code>dash.cloudflare.com</code> → Workers &amp; Pages → Create → Worker，随便起个名（如 jiumi-push）<br>
+        ② 把「复制中转代码」拿到的那段全选替换掉里面的默认代码，点 Deploy<br>
+        ③ 复制它给你的 <code>https://xxx.workers.dev</code> 地址，粘到上面「中转地址」，再点「发一条测试」<br>
+        <b>如果测试报 401/403：</b>检查 Secret 和 AgentId 是不是同一个应用的；<b>报 60020：</b>企业微信后台要把服务器出口 IP 加白名单，或改用群机器人 Webhook（最省事，不用建应用）
+      </div>
+    </details>
+  </div>
+</section>
+<section class="panel" data-panel="data"><div class="phead"><b>⚙ 数据与发布</b><span>数据地址、保存生效说明</span></div><div class="card">
+    <h2>高级</h2>
+    <div class="f"><label>data.json 直链（只读）</label><input id="dataUrl" readonly></div>
+    <p class="hint">保存后 GitHub 会自动重建页面，通常 30 秒到 1 分钟生效。如果前台还是旧内容，强制刷新一次（下拉刷新 / Ctrl+F5）。</p>
+  </div></section>
+</div>
+
+<div class="bar" id="bar" style="display:none">
+  <div class="hint" id="statusText">已就绪</div>
+  <button class="btn ghost" id="reloadBtn">重新读取</button>
+  <button class="btn red" id="saveBtn">保存并发布</button>
+</div>
+
+<div class="mask" id="loginMask">
+  <div class="login">
+    <h3>连接你的 GitHub 仓库</h3>
+    <p class="hint">后台直接改线上的 data.json，前台所有访客都能看到。只需要一次授权。</p>
+    <button type="button" class="btn red" id="genBtn" style="display:block;width:100%;margin:14px 0 8px">① 点这里去生成令牌</button>
+    <button type="button" class="btn ghost" id="copyGen" style="display:block;width:100%;margin-bottom:8px">复制生成链接（点了没反应就用它）</button>
+    <p class="hint" style="margin:0 0 6px">若点击后没跳转（微信/QQ 内置浏览器常见）：点「复制生成链接」，再打开手机自带浏览器粘贴；也可点右上角 <b>···</b> 选「在浏览器打开」。</p>
+    <p class="hint" style="margin:0 0 6px">打开后按这几处核对，别的不动：<br>
+      · Repository access → <b>Only select repositories</b> → 勾 <code>jmnb7666.github.io</code><br>
+      · Repository permissions → <b>Contents</b> 选 <b>Read and write</b><br>
+      · 最下面点 <b>Generate token</b>，复制 <code>github_pat_...</code> 那串（只显示一次）</p>
+    <div class="f"><label>访问令牌（只保存在这台设备）</label><input id="tokenInput" type="password" placeholder="github_pat_..."></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn red" id="connectBtn" style="flex:1">连接</button>
+      <a class="btn ghost" href="./index.html">回前台</a>
+    </div>
+    <button type="button" class="btn ghost" id="viewOnly" style="display:block;width:100%;margin-top:10px">先只读看看（不用令牌）</button>
+    <p class="hint" style="margin-top:12px">打不开或一直转圈？<a href="javascript:void(0)" id="resetLS" style="color:#2563eb">点这里清掉本机缓存再试</a></p>
+    <p class="hint" id="loginErr" style="color:#be123c"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-var URL='https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Mjp8b04RcoaIknxZ9w3cUXmznAd';
-var box=document.getElementById('h');
-function fail(){
-  box.innerHTML='<b>后台没加载出来</b><p>网络偏慢或被拦了，点下面重试</p>'+
-    '<a href="javascript:location.reload()">重新加载</a>'+
-    '<a class="g" href="'+URL+'" target="_blank" rel="noopener">备用地址打开</a>'+
-    '<p style="margin-top:12px">还是不行就把这句发我：打开慢 / 白屏</p>';
+var OWNER = 'jmnb7666', REPO = 'jmnb7666.github.io', BRANCH = 'main', FILE = 'data.json';
+var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/';
+var LS = 'jm_admin_token';
+var sha = null, data = null, token = '';
+
+function $(id){ return document.getElementById(id); }
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.classList.remove('on'); }, 2200);
 }
-function load(n){
-  var c=new AbortController(),timer=setTimeout(function(){c.abort();},12000);
-  fetch(URL,{cache:'no-store',signal:c.signal})
-    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
-    .then(function(t){clearTimeout(timer);document.open();document.write(t);document.close();})
-    .catch(function(){clearTimeout(timer);if(n<2){setTimeout(function(){load(n+1);},900);return;}fail();});
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function b64(str){
+  var bytes = new TextEncoder().encode(str), bin = '', CH = 0x8000;
+  for (var i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(bin);
 }
-load(0);
+function unb64(b){
+  var bin = atob(b.replace(/\n/g, '')), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function api(path, opts){
+  opts = opts || {};
+  opts.headers = Object.assign({
+    'Authorization': 'Bearer ' + token,
+    'Accept': 'application/vnd.github+json'
+  }, opts.headers || {});
+  return fetch('https://api.github.com' + path, opts).then(function(r){
+    return r.text().then(function(t){
+      var j = null; try { j = JSON.parse(t); } catch(e){}
+      if (!r.ok) {
+        var m = (j && j.message) || ('HTTP ' + r.status);
+        var err = new Error(m); err.status = r.status; throw err;
+      }
+      return j;
+    });
+  });
+}
+
+/* ---------- 读取 / 保存 ---------- */
+function load(){
+  setStatus('正在读取线上数据…');
+  return api('/repos/' + OWNER + '/' + REPO + '/contents/' + FILE + '?ref=' + BRANCH)
+    .then(function(j){
+      sha = j.sha;
+      data = JSON.parse(unb64(j.content));
+      fill();
+      setStatus('已读取线上数据 · ' + new Date().toLocaleTimeString());
+    })
+    .catch(function(e){
+      if (e.status === 404) {
+        sha = null;
+        data = (typeof SEED === 'object' && SEED) ? JSON.parse(JSON.stringify(SEED)) : blank();
+        fill(); setStatus('已载入初始数据，点「保存并发布」后创建线上数据');
+      } else if (e.status === 401 || e.status === 403) {
+        // 令牌失效：退回登录页，别让用户对着空白控制台
+        try { localStorage.removeItem(LS); } catch (e2) {}
+        token = '';
+        $('app').style.display = 'none';
+        $('bar').style.display = 'none';
+        $('logout').style.display = 'none';
+        $('loginMask').style.display = 'flex';
+        $('loginErr').textContent = '访问令牌无效或已过期，重新生成一个粘进来（或先点「先只读看看」）';
+        setStatus('令牌失效，请重新连接');
+      } else {
+        setStatus('读取失败：' + e.message);
+        toast('读取失败：' + e.message);
+      }
+    });
+}
+
+var SEED = {
+  "siteName": "玖米电竞",
+  "notice": {
+    "enabled": true,
+    "title": "平台公告",
+    "content": "下单前请先看清服务说明；护航中途掉线可联系客服补局。客服 10:00-24:00 在线，急单请直接留言。"
+  },
+  "kefu": {
+    "workTime": "每日 10:00 - 24:00",
+    "qr": "",
+    "url": "",
+    "notice": "客服微信：jiumi888，加好友备注你的订单号，处理更快。留言会在「消息」页收到回复。"
+  },
+  "banners": [
+    {
+      "id": "b1",
+      "img": "img/banner1.jpg",
+      "title": "撤离护航 · 单局保底",
+      "sub": "打手全程带飞，掉了补一局",
+      "type": "page",
+      "link": "category"
+    },
+    {
+      "id": "b2",
+      "img": "img/banner2.jpg",
+      "title": "新客首单立减 10 元",
+      "sub": "下单备注「新客」由客服改价",
+      "type": "none",
+      "link": ""
+    }
+  ],
+  "products": [
+    {
+      "status": "on",
+      "id": "p1",
+      "name": "萤火突击 · 撤离护航（单局）",
+      "desc": "全程带飞 · 掉线补局",
+      "price": 38,
+      "oldPrice": 58,
+      "stock": 99,
+      "categoryId": "c1",
+      "subCategoryId": "c1s1",
+      "img": "img/p1.jpg",
+      "hot": true,
+      "sales": 1286,
+      "seckillOn": true,
+      "seckillPrice": 29.9,
+      "seckillEnd": 1798215395432,
+      "detail": "单局撤离护航，打手全程带路、帮你架枪、护你到撤离点。\n掉线、被误杀可联系客服补一局；不代练账号，只护航。"
+    },
+    {
+      "status": "on",
+      "id": "p2",
+      "name": "三角洲行动 · 烽火地带（1 小时）",
+      "desc": "一小时高强度护航",
+      "price": 68,
+      "oldPrice": 88,
+      "stock": 60,
+      "categoryId": "c2",
+      "subCategoryId": "c2s1",
+      "img": "img/p2.jpg",
+      "sales": 742,
+      "hot": true,
+      "detail": "按小时计费，一小时起约；可指定打手，指定单 30 分钟没人接自动转公开抢单。"
+    },
+    {
+      "status": "on",
+      "id": "p3",
+      "name": "王者荣耀 · 星耀上王者",
+      "desc": "按段位结算 · 不赢不收费",
+      "price": 88,
+      "oldPrice": 128,
+      "stock": 30,
+      "categoryId": "c3",
+      "subCategoryId": "c3s1",
+      "img": "img/p3.jpg",
+      "sales": 963,
+      "seckillOn": true,
+      "seckillPrice": 69.9,
+      "seckillEnd": 1798208195432,
+      "detail": "按段位差结算，进度可随时查；掉星不计费，客服全程跟进。"
+    },
+    {
+      "status": "on",
+      "id": "p4",
+      "name": "无畏契约 · 定级赛陪练（5 局）",
+      "desc": "五局打满 · 语音沟通",
+      "price": 58,
+      "oldPrice": 78,
+      "stock": 45,
+      "categoryId": "c4",
+      "subCategoryId": "c4s1",
+      "img": "img/p4.jpg",
+      "sales": 508,
+      "detail": "5 局陪练，语音报点、教思路，适合刚开始打定级的朋友。"
+    },
+    {
+      "status": "on",
+      "id": "p5",
+      "name": "萤火突击 · 带飞三局",
+      "desc": "三局打包更划算",
+      "price": 98,
+      "oldPrice": 138,
+      "stock": 40,
+      "categoryId": "c1",
+      "subCategoryId": "c1s1",
+      "img": "img/p1.jpg",
+      "sales": 431,
+      "detail": "三局打包，含一次免费补局。"
+    },
+    {
+      "status": "on",
+      "id": "p6",
+      "name": "三角洲行动 · 物资代肝（半天）",
+      "desc": "半天在线 · 物资归你",
+      "price": 128,
+      "oldPrice": 168,
+      "stock": 20,
+      "categoryId": "c2",
+      "subCategoryId": "c2s2",
+      "img": "img/p2.jpg",
+      "sales": 217,
+      "detail": "半天在线代肝，产出物资全部归你，账号安全由平台担保。"
+    }
+  ],
+  "players": [
+    {
+      "id": "pl1",
+      "nickname": "夜枭",
+      "gender": "男",
+      "avatar": "img/av1.jpg",
+      "giftPrice": 1,
+      "status": "approved",
+      "online": true,
+      "rating": 4.9,
+      "orders": 812,
+      "intro": "萤火/三角洲双修，枪法稳，夜里基本都在线。"
+    },
+    {
+      "id": "pl2",
+      "nickname": "小柚",
+      "gender": "女",
+      "avatar": "img/av2.jpg",
+      "giftPrice": 10,
+      "status": "approved",
+      "online": true,
+      "rating": 5,
+      "orders": 536,
+      "intro": "声音甜、话多不冷场，王者陪你上分。"
+    },
+    {
+      "id": "pl3",
+      "nickname": "冷锋",
+      "gender": "男",
+      "avatar": "img/av3.jpg",
+      "giftPrice": 52,
+      "status": "approved",
+      "online": false,
+      "rating": 4.8,
+      "orders": 394,
+      "intro": "前职业青训，擅长战术指挥，带新人有耐心。"
+    },
+    {
+      "id": "pl4",
+      "nickname": "阿狸",
+      "gender": "女",
+      "avatar": "img/av4.jpg",
+      "giftPrice": 131.4,
+      "status": "approved",
+      "online": true,
+      "rating": 4.9,
+      "orders": 271,
+      "intro": "无畏契约专精，定级赛一把不带崩。"
+    }
+  ],
+  "gifts": [
+    {
+      "id": "g1",
+      "name": "小心心",
+      "amount": 1,
+      "icon": "💗"
+    },
+    {
+      "id": "g2",
+      "name": "鲜花",
+      "amount": 10,
+      "icon": "🌹"
+    },
+    {
+      "id": "g3",
+      "name": "跑车",
+      "amount": 52,
+      "icon": "🏎️"
+    },
+    {
+      "id": "g4",
+      "name": "火箭",
+      "amount": 131.4,
+      "icon": "🚀"
+    }
+  ],
+  "levels": [
+    {
+      "name": "青铜",
+      "need": 0
+    },
+    {
+      "name": "白银",
+      "need": 100
+    },
+    {
+      "name": "黄金",
+      "need": 300
+    },
+    {
+      "name": "铂金",
+      "need": 600
+    },
+    {
+      "name": "钻石",
+      "need": 1000
+    },
+    {
+      "name": "王者",
+      "need": 2000
+    }
+  ]
+};
+
+function defaultPay(){ return { enabled: false, testMode: true, name: '易支付', apiUrl: '', pid: '', key: '', sign: 'MD5', apiType: 'page',
+      privKey: '', pubKey: '', platKey: '',
+  fee: 0.6, channels: ['wxpay','alipay'], titlePrefix: '玖米电竞-', noPrefix: 'JM', descTpl: '{商品}',
+  min: 1, max: 5000, timeout: 15, notify: '', ret: 'https://jmnb7666.github.io/' }; }
+
+function defaultRefund(){ return { mode: 'manual', support: 'no', auto: false, autoCond: 'unaccepted', apiUrl: '',
+  reuse: true, pid: '', key: '', max: 2000, hours: 24, manualGuide: '',
+  rules: { r1: true, r2: true, r3: true, r4: false }, note: '', settle: 'T1', rate: 10, min: 100, withdraw: 'alipay' }; }
+
+function defaultWechat(){ return { enabled: false, appId: '', apiBase: '', scope: 'snsapi_userinfo',
+  home: 'https://jmnb7666.github.io/', tip: '微信登录还在配置中，先随便看看或联系客服' }; }
+
+function defaultService(){ return { enabled: true, title: '服务通知',
+  textNew: '有新订单可接：{商品}', textGrab: '订单已被接走：{商品}', textDone: '订单已完成：{商品}',
+  appId: '', appSecret: '', tplNew: '', tplGrab: '', tplDone: '', link: 'https://jmnb7666.github.io/',
+  wxEnabled: false, corpId: '', agentId: '', corpSecret: '', toUser: '@all', webhook: '', proxyUrl: '', pushKey: '' }; }
+
+function blank(){
+  return { siteName: '玖米电竞', prefix: '玖米', applies: [], service: defaultService(), wechat: defaultWechat(),
+    notice: { enabled: true, title: '平台公告', content: '' },
+    kefu: { workTime: '', qr: '', url: '', notice: '' },
+    pay: defaultPay(),
+    refund: defaultRefund(),
+    banners: [], products: [], players: [], gifts: [], levels: [] };
+}
+
+function save(){
+  if (!data) return;
+  if (VIEW && !(token && token.length > 20)) { toast('只读预览，保存需要令牌授权'); return; }
+  collect();
+  var body = {
+    message: 'update data ' + new Date().toISOString().slice(0, 16).replace('T', ' '),
+    content: b64(JSON.stringify(data, null, 2)),
+    branch: BRANCH
+  };
+  if (sha) body.sha = sha;
+  $('saveBtn').disabled = true;
+  setStatus('正在提交…');
+  api('/repos/' + OWNER + '/' + REPO + '/contents/' + FILE, {
+    method: 'PUT', body: JSON.stringify(body)
+  }).then(function(j){
+    sha = j.content.sha;
+    setStatus('已发布 · ' + new Date().toLocaleTimeString() + ' · 约 1 分钟生效');
+    toast('已发布，等 1 分钟刷新前台');
+  }).catch(function(e){
+    if (e.status === 409) { toast('数据已更新，正在重新读取'); load(); }
+    else { toast('保存失败：' + e.message); setStatus('保存失败：' + e.message); }
+  }).then(function(){ $('saveBtn').disabled = false; });
+}
+
+function setStatus(t){ $('statusText').textContent = t; }
+
+/* ---------- 表单填充 ---------- */
+function fill(){
+  $('siteName').value = data.siteName || '';
+  sysPrefix();
+  renderApplies();
+  fillService();
+  fillWechat();
+  $('kefuTime').value = (data.kefu && data.kefu.workTime) || '';
+  $('kefuNotice').value = (data.kefu && data.kefu.notice) || '';
+  $('kefuQr').value = (data.kefu && data.kefu.qr) || '';
+  $('noticeEnabled').value = (data.notice && data.notice.enabled === false) ? '0' : '1';
+  $('noticeTitle').value = (data.notice && data.notice.title) || '';
+  $('noticeContent').value = (data.notice && data.notice.content) || '';
+  $('dataUrl').value = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/' + FILE;
+  renderBanners(); renderProducts(); renderPlayers(); renderGifts(); renderLevels();
+  fillPay();
+  renderModules();
+  if(!document.querySelector('[data-panel="front"]')){
+    var h=document.createElement('div'); h.innerHTML=frontPanelHTML();
+    var an=document.querySelector('[data-panel="base"]');
+    an.parentNode.insertBefore(h.firstChild,an);
+  }
+  if(typeof renderDash==='function') renderDash();
+}
+
+/* ================= 微信登录 ================= */
+function fillWechat(){
+  if (!data) return;
+  var w = data.wechat || (data.wechat = defaultWechat());
+  function set(id, v){ var n = $(id); if (n) n.value = (v === undefined || v === null) ? '' : v; }
+  set('wx1Enabled', w.enabled ? '1' : '0');
+  set('wx1AppId', w.appId); set('wx1Api', w.apiBase);
+  set('wx1Scope', w.scope || 'snsapi_userinfo');
+  set('wx1Home', w.home || 'https://jmnb7666.github.io/');
+  set('wx1Tip', w.tip);
+}
+function collectWechat(){
+  if (!data) return;
+  var g = function(id){ var n = $(id); return n ? n.value.trim() : ''; };
+  data.wechat = data.wechat || defaultWechat();
+  data.wechat.enabled = g('wx1Enabled') === '1';
+  data.wechat.appId = g('wx1AppId');
+  data.wechat.apiBase = g('wx1Api').replace(/\/+$/, '');
+  data.wechat.scope = g('wx1Scope') || 'snsapi_userinfo';
+  data.wechat.home = g('wx1Home') || 'https://jmnb7666.github.io/';
+  data.wechat.tip = g('wx1Tip') || '微信登录还在配置中，先随便看看或联系客服';
+}
+
+/* ================= 名字前缀 ================= */
+function sysPrefix(){
+  if (!data.prefix) data.prefix = '玖米';
+  var inp = $('sitePrefix'); if (!inp) return;
+  inp.value = data.prefix;
+  function sync(){
+    var v = (inp.value || '').trim() || '玖米';
+    $('prefixPrev').value = v + '夜枭 / ' + v + '小柚';
+    $('prefixEg').textContent = v;
+  }
+  if (!inp._bound) { inp.addEventListener('input', sync); inp._bound = 1; }
+  sync();
+}
+
+/* ================= 打手申请 ================= */
+function genStaffAccount(){
+  var used = {};
+  (data.players || []).forEach(function(p){ if (p.account) used[p.account] = 1; });
+  var a;
+  do { a = 'jm' + Math.floor(1000 + Math.random() * 9000); } while (used[a]);
+  return a;
+}
+function genStaffPwd(){
+  var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', o = '';
+  for (var i = 0; i < 8; i++) o += chars[Math.floor(Math.random() * chars.length)];
+  return o;
+}
+function applyCard(a, i, done){
+  var st = a.status === 'approved' ? '<span class="tag on">已入驻</span>'
+         : a.status === 'rejected' ? '<span class="tag off">已拒绝</span>' : '<span class="tag">待审核</span>';
+  var body = '<div class="kvs" style="margin-bottom:8px">' +
+    '<div class="kv"><span>姓名 / 性别</span><b>' + esc(a.name || '—') + ' · ' + esc(a.gender || '—') + '</b></div>' +
+    '<div class="kv"><span>擅长游戏</span><b>' + esc(a.game || '—') + '</b></div>' +
+    '<div class="kv"><span>手机号</span><b>' + esc(a.phone || '—') + '</b></div>' +
+    '<div class="kv"><span>提交时间</span><b>' + esc(a.createdAt || '—') + '</b></div>' +
+    (a.status === 'approved' ? '<div class="kv"><span>账号 / 密码</span><b>' + esc(a.account || '') + ' / ' + esc(a.pwd || '') + '</b></div>' : '') +
+    (a.intro ? '<div class="kv"><span>自我介绍</span><b>' + esc(a.intro) + '</b></div>' : '') +
+    '</div>';
+  var acts = done ? '' :
+    '<div class="row" style="gap:8px">' +
+      '<button class="btn red sm" data-ap-ok="' + i + '">同意入驻 · 生成账号</button>' +
+      '<button class="btn ghost sm" data-ap-no="' + i + '">拒绝</button>' +
+      (a.account ? '<button class="btn ghost sm" data-ap-show="' + i + '">再看账号密码</button>' : '') +
+      '<button class="btn ghost sm" data-ap-del="' + i + '">删除</button>' +
+    '</div>';
+  return '<div class="item open"><div class="hd" style="cursor:default">' +
+    '<div class="nm">' + esc(a.name || '未填姓名') + ' ' + st + '<div class="hint" style="font-weight:400">' +
+    esc(a.game || '未填游戏') + ' · ' + esc(a.createdAt || '') + '</div></div></div>' +
+    '<div class="bd" style="display:block">' + body + acts + '</div></div>';
+}
+function renderApplies(){
+  var list = data.applies || [];
+  if (!Array.isArray(list)) list = data.applies = [];
+  var pend = [], done = [];
+  list.forEach(function(a, i){ (a.status === 'pending' ? pend : done).push([a, i]); });
+  var pBox = $('apPending'), dBox = $('apDone');
+  if (pBox) pBox.innerHTML = pend.length ? pend.map(function(x){ return applyCard(x[0], x[1], false); }).join('')
+    : '<div class="mod-empty">没有待审核的申请。让打手把申请码发你，粘到上面解析。</div>';
+  if (dBox) dBox.innerHTML = done.length ? done.map(function(x){ return applyCard(x[0], x[1], true); }).join('')
+    : '<div class="mod-empty">还没有处理过的申请</div>';
+  var dot = $('apDot');
+  if (dot) {
+    dot.style.display = pend.length ? '' : 'none';
+    dot.textContent = '待审 ' + pend.length;
+  }
+}
+function showAccount(a){
+  var html = '<div class="mask" id="apMask"><div class="login">' +
+    '<h3>入驻通过 · 把这两串发给打手</h3>' +
+    '<p class="hint">他打开前台 → 我的 → 打手后台 → 用账号密码登录，就能接单了。</p>' +
+    '<div class="kvs" style="margin:12px 0">' +
+      '<div class="kv"><span>登录账号</span><b id="apAcc">' + esc(a.account) + '</b></div>' +
+      '<div class="kv"><span>登录密码</span><b id="apPwd">' + esc(a.pwd) + '</b></div>' +
+    '</div>' +
+    '<div class="row" style="gap:8px">' +
+      '<button class="btn red" id="apCopyAll" style="flex:1">复制账号密码</button>' +
+      '<button class="btn ghost" id="apClose">关掉</button>' +
+    '</div>' +
+    '<p class="hint" style="margin-top:10px">账号密码也写进了 data.json 的「打手管理」里，点保存并发布后前台才能登录。</p>' +
+    '</div></div>';
+  var box = document.createElement('div');
+  box.innerHTML = html;
+  document.body.appendChild(box.firstChild);
+  var text = '账号：' + a.account + '\n密码：' + a.pwd + '\n登录地址：https://jmnb7666.github.io/ （我的 → 打手后台）';
+  function cp(){
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ toast('已复制，发给打手'); }, fb);
+    else fb();
+    function fb(){ window.prompt('长按复制：', text); }
+  }
+  $('apCopyAll').addEventListener('click', cp);
+  $('apClose').addEventListener('click', function(){ var m = $('apMask'); if (m) m.remove(); });
+}
+function approveApply(i){
+  var a = (data.applies || [])[i];
+  if (!a) return;
+  if (a.status === 'approved' && a.account) { showAccount(a); return; }
+  var acc = genStaffAccount(), pwd = genStaffPwd();
+  data.players = data.players || [];
+  data.players.push({
+    id: 'pl' + Date.now().toString(36), nickname: a.name || ('打手' + acc.slice(-4)),
+    gender: a.gender || '男', avatar: a.avatar || '', giftPrice: 1,
+    intro: a.intro || '', rating: 5, orders: 0, online: false, status: 'approved',
+    account: acc, pwd: pwd, phone: a.phone || '', game: a.game || '',
+    joinedAt: new Date().toISOString().slice(0, 10)
+  });
+  a.status = 'approved'; a.account = acc; a.pwd = pwd;
+  a.approvedAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  fill();
+  showAccount(a);
+  toast('已生成账号，记得点「保存并发布」');
+}
+function parseApplyCodes(raw){
+  if (!raw) { toast('先粘贴申请码'); return; }
+  var lines = String(raw).split(/\s+/).filter(Boolean), ok = 0, bad = 0;
+  data.applies = Array.isArray(data.applies) ? data.applies : [];
+  var seen = {};
+  data.applies.forEach(function(a){ if (a.code) seen[a.code] = 1; });
+  lines.forEach(function(t){
+    var m = t.replace(/^JMAPP\d*:?/i, '');
+    var o = null;
+    try { o = JSON.parse(unb64(m)); } catch (e) { o = null; }
+    if (!o || (!o.name && !o.phone)) { bad++; return; }
+    if (seen[t]) return;
+    seen[t] = 1;
+    data.applies.unshift({
+      id: 'ap' + Date.now().toString(36) + Math.floor(Math.random() * 99),
+      name: o.name || '', gender: o.gender || '男', game: o.game || '',
+      phone: o.phone || '', intro: o.intro || '', avatar: o.avatar || '',
+      createdAt: o.at || new Date().toISOString().slice(0, 16).replace('T', ' '),
+      status: 'pending', code: t
+    });
+    ok++;
+  });
+  $('apPaste').value = '';
+  fill();
+  toast(ok ? ('已加入 ' + ok + ' 条待审' + (bad ? '，' + bad + ' 条看不懂' : '')) : '没解析出来，检查下是不是完整复制的申请码');
+}
+
+/* ================= 服务通知 ================= */
+function fillService(){
+  var v = data.service || (data.service = defaultService());
+  function set(id, val){ var n = $(id); if (n) n.value = (val === undefined || val === null) ? '' : val; }
+  set('svEnabled', v.enabled === false ? '0' : '1');
+  set('svTitle', v.title || '服务通知');
+  set('svNew', v.textNew); set('svGrab', v.textGrab); set('svDone', v.textDone);
+  set('svAppId', v.appId); set('svSecret', v.appSecret);
+  set('svTplNew', v.tplNew); set('svTplGrab', v.tplGrab); set('svTplDone', v.tplDone);
+  set('svLink', v.link || 'https://jmnb7666.github.io/');
+  set('wxEnabled', v.wxEnabled ? '1' : '0');
+  set('wxCorpId', v.corpId); set('wxAgentId', v.agentId); set('wxSecret', v.corpSecret);
+  set('wxToUser', v.toUser || '@all'); set('wxWebhook', v.webhook);
+  set('wxProxy', v.proxyUrl); set('wxKey', v.pushKey);
+}
+function collectService(){
+  var g = function(id){ var n = $(id); return n ? n.value.trim() : ''; };
+  data.service = data.service || defaultService();
+  data.service.enabled = g('svEnabled') === '1';
+  data.service.title = g('svTitle') || '服务通知';
+  data.service.textNew = g('svNew'); data.service.textGrab = g('svGrab'); data.service.textDone = g('svDone');
+  data.service.appId = g('svAppId'); data.service.appSecret = g('svSecret');
+  data.service.tplNew = g('svTplNew'); data.service.tplGrab = g('svTplGrab'); data.service.tplDone = g('svTplDone');
+  data.service.link = g('svLink');
+  data.service.wxEnabled = g('wxEnabled') === '1';
+  data.service.corpId = g('wxCorpId'); data.service.agentId = g('wxAgentId');
+  data.service.corpSecret = g('wxSecret'); data.service.toUser = g('wxToUser') || '@all';
+  data.service.webhook = g('wxWebhook'); data.service.proxyUrl = g('wxProxy');
+  data.service.pushKey = g('wxKey');
+}
+
+function fillPay(){
+  if(!data.pay) data.pay = defaultPay();
+  if(!data.refund) data.refund = defaultRefund();
+  var p = data.pay, r = data.refund;
+  function set(id, v){ var n=$(id); if(!n) return; n.value = (v===undefined||v===null)?'':v; }
+  set('payEnabled', p.enabled ? '1' : '0');
+  set('payTestMode', p.testMode === false ? '0' : '1');
+  set('payName', p.name || '易支付');
+  set('payApiUrl', p.apiUrl); set('payPid', p.pid); set('payKey', p.key);
+  set('paySign', p.sign || 'MD5');
+  set('payPrivKey', p.privKey); set('payPubKey', p.pubKey); set('payPlatKey', p.platKey); set('payApiType', p.apiType || 'page'); set('payFee', p.fee);
+  set('payTitlePrefix', p.titlePrefix); set('payNoPrefix', p.noPrefix); set('payDescTpl', p.descTpl);
+  set('payMin', p.min); set('payMax', p.max); set('payTimeout', p.timeout);
+  set('payNotify', p.notify); set('payReturn', p.ret || 'https://jmnb7666.github.io/');
+  var chans = (p.channels === undefined) ? ['wxpay','alipay'] : p.channels;
+  document.querySelectorAll('[data-chan]').forEach(function(c){ c.checked = chans.indexOf(c.value) >= 0; });
+  set('rfMode', r.mode || 'manual'); set('rfAuto', r.auto ? '1' : '0');
+  set('rfSupport', r.support || 'no'); set('rfAutoCond', r.autoCond || 'unaccepted');
+  set('rfManual', r.manualGuide);
+  set('rfApiUrl', r.apiUrl); set('rfReuse', r.reuse === false ? '0' : '1');
+  set('rfPid', r.pid); set('rfKey', r.key); set('rfMax', r.max); set('rfHours', r.hours);
+  var rules = r.rules || {};
+  set2('rfRule1', rules.r1 !== false); set2('rfRule2', rules.r2 !== false);
+  set2('rfRule3', rules.r3 !== false); set2('rfRule4', rules.r4 === true);
+  set('rfNote', r.note); set('stCycle', r.settle || 'T1'); set('stRate', r.rate);
+  set('stMin', r.min); set('stWithdraw', r.withdraw || 'alipay');
+  function set2(id, v){ var n=$(id); if(n) n.checked = !!v; }
+}
+
+function collectPay(){
+  var g = function(id){ var n=$(id); return n ? n.value : ''; };
+  var num = function(id){ var v = g(id); return v === '' ? 0 : Number(v); };
+  data.pay = data.pay || {};
+  data.pay.enabled = g('payEnabled') === '1';
+  data.pay.testMode = g('payTestMode') === '1';
+  data.pay.name = g('payName').trim();
+  var _u = g('payApiUrl').trim();
+  if (_u) {
+    try {
+      var _uu = new URL(_u.indexOf('//') < 0 ? ('https://' + _u) : _u);
+      if (_uu.pathname === '/' || _uu.pathname === '') _uu.pathname = '/submit.php';
+      data.pay.apiUrl = _uu.toString();
+    } catch (_e) { data.pay.apiUrl = _u; }
+  } else { data.pay.apiUrl = ''; }
+  data.pay.pid = g('payPid').trim();
+  data.pay.key = g('payKey').trim();
+  data.pay.sign = g('paySign');
+  data.pay.privKey = g('payPrivKey').replace(/\r/g, '').trim();
+  data.pay.pubKey = g('payPubKey').replace(/\r/g, '').trim();
+  data.pay.platKey = g('payPlatKey').replace(/\r/g, '').trim();
+  data.pay.apiType = g('payApiType');
+  data.pay.fee = num('payFee');
+  data.pay.channels = [].slice.call(document.querySelectorAll('[data-chan]')).filter(function(c){return c.checked;}).map(function(c){return c.value;});
+  data.pay.titlePrefix = g('payTitlePrefix');
+  data.pay.noPrefix = g('payNoPrefix');
+  data.pay.descTpl = g('payDescTpl');
+  data.pay.min = num('payMin'); data.pay.max = num('payMax'); data.pay.timeout = num('payTimeout');
+  data.pay.notify = g('payNotify').trim(); data.pay.ret = g('payReturn').trim();
+  data.refund = data.refund || {};
+  data.refund.mode = g('rfMode'); data.refund.auto = g('rfAuto') === '1';
+  data.refund.support = g('rfSupport'); data.refund.autoCond = g('rfAutoCond');
+  data.refund.manualGuide = g('rfManual');
+  data.refund.apiUrl = g('rfApiUrl').trim(); data.refund.reuse = g('rfReuse') === '1';
+  data.refund.pid = g('rfPid').trim(); data.refund.key = g('rfKey').trim();
+  data.refund.max = num('rfMax'); data.refund.hours = num('rfHours');
+  data.refund.rules = { r1: $('rfRule1').checked, r2: $('rfRule2').checked, r3: $('rfRule3').checked, r4: $('rfRule4').checked };
+  data.refund.note = g('rfNote');
+  data.refund.settle = g('stCycle'); data.refund.rate = num('stRate');
+  data.refund.min = num('stMin'); data.refund.withdraw = g('stWithdraw');
+}
+
+function collect(){
+  data.siteName = $('siteName').value.trim() || '玖米电竞';
+  data.prefix = ($('sitePrefix').value || '').trim() || '玖米';
+  data.applies = data.applies || [];
+  collectService();
+  collectWechat();
+  data.kefu = data.kefu || {};
+  data.kefu.workTime = $('kefuTime').value.trim();
+  data.kefu.notice = $('kefuNotice').value.trim();
+  data.kefu.qr = $('kefuQr').value.trim();
+  data.notice = data.notice || {};
+  data.notice.enabled = $('noticeEnabled').value === '1';
+  data.notice.title = $('noticeTitle').value.trim();
+  data.notice.content = $('noticeContent').value;
+  collectList('banners'); collectList('products'); collectList('players');
+  collectList('gifts'); collectList('levels');
+  collectPay();
+  Object.keys(MODULES).forEach(function(k){ if(document.getElementById(k)) collectList(k); });
+}
+
+
+/* ================= 通用模块（照控制台结构铺的列表页） ================= */
+var MODULES = {
+  article: {
+    name:'文章管理', sub:'资讯、攻略、活动文案，发出去要在前台「文章」里看',
+    add:'+ 新增文章',
+    title:function(r){return r.title || '未命名文章';},
+    sub2:function(r){return (r.cat||'公告') + ' · ' + (r.date||'') + ' · ' + (r.status||'已发布');},
+    fields:function(i){
+      return field('article',i,'title','标题') +
+        field('article',i,'cat','分类',{type:'select',options:['公告','攻略','活动','教程']}) +
+        field('article',i,'date','发布日期') +
+        field('article',i,'views','浏览量',{type:'num'}) +
+        field('article',i,'status','状态',{type:'select',options:['已发布','草稿']}) +
+        field('article',i,'cover','封面图地址',{ph:'img/xxx.jpg 或外链'}) +
+        field('article',i,'body','正文',{type:'area'});
+    },
+    def:function(){return {title:'新文章',cat:'公告',date:'',views:0,status:'草稿',cover:'',body:''};},
+    demo:[{title:'双十二护航活动说明',cat:'活动',date:'2026-12-12',views:1280,status:'已发布',cover:'',body:'活动期间下单满两单送一局补位。'},
+          {title:'萤火突击撤离点位速查',cat:'攻略',date:'2026-12-08',views:864,status:'已发布',cover:'',body:'工厂东侧二楼优先，撤离点切换要看信号。'}]
+  },
+  giftlog: {
+    name:'送礼记录', sub:'前台送出的每一笔礼物，自动进打手账户流水',
+    add:'+ 手动补一条',
+    title:function(r){return (r.user||'匿名') + ' 送给 ' + (r.player||'打手');},
+    sub2:function(r){return (r.gift||'') + ' · ¥' + (r.amount||0) + ' · ' + (r.status||'已到账');},
+    fields:function(i){
+      return field('giftlog',i,'user','送礼人') +
+        field('giftlog',i,'player','收礼打手') +
+        field('giftlog',i,'gift','礼物名称') +
+        field('giftlog',i,'amount','金额 ¥',{type:'num'}) +
+        field('giftlog',i,'time','时间') +
+        field('giftlog',i,'status','状态',{type:'select',options:['已到账','待结算','已退回']});
+    },
+    def:function(){return {user:'',player:'',gift:'',amount:0,time:'',status:'已到账'};},
+    demo:[{user:'阿伟',player:'玖米夜枭',gift:'火箭',amount:131.4,time:'2026-12-24 21:10',status:'已到账'},
+          {user:'柚子',player:'小柚',gift:'鲜花',amount:10,time:'2026-12-24 20:02',status:'已到账'}]
+  },
+  admins: {
+    name:'管理员账号', sub:'能进这个后台的人，建议只留自己和运营',
+    add:'+ 添加管理员',
+    title:function(r){return r.name || '未命名';},
+    sub2:function(r){return (r.account||'') + ' · ' + (r.role||'客服') + ' · ' + (r.status||'启用');},
+    fields:function(i){
+      return field('admins',i,'name','姓名') +
+        field('admins',i,'account','登录账号') +
+        field('admins',i,'role','角色',{type:'select',options:['超管','运营','客服','财务']}) +
+        field('admins',i,'last','最近登录') +
+        field('admins',i,'status','状态',{type:'select',options:['启用','停用']});
+    },
+    def:function(){return {name:'',account:'',role:'客服',last:'',status:'启用'};},
+    demo:[{name:'站长',account:'jmnb7666',role:'超管',last:'2026-12-25 20:40',status:'启用'},
+          {name:'夜班客服',account:'kf_night',role:'客服',last:'2026-12-24 23:11',status:'启用'}]
+  },
+  roles: {
+    name:'角色与权限', sub:'不同角色能看哪些菜单，写清范围就行',
+    add:'+ 新增角色',
+    title:function(r){return r.name || '未命名角色';},
+    sub2:function(r){return (r.count||0) + ' 人 · ' + (r.desc||'');},
+    fields:function(i){
+      return field('roles',i,'name','角色名') +
+        field('roles',i,'count','人数',{type:'num'}) +
+        field('roles',i,'desc','可访问菜单') +
+        field('roles',i,'perms','敏感操作',{type:'area',ph:'可退款、可改价格、可打款'});
+    },
+    def:function(){return {name:'新角色',count:0,desc:'',perms:''};},
+    demo:[{name:'超管',count:1,desc:'全部菜单',perms:'可退款、可改价、可打款、可删数据'},
+          {name:'客服',count:2,desc:'控制台 / 订单流水 / 评论管理 / 退款与结算',perms:'可发起退款申请，不可打款'}]
+  },
+  orders: {
+    name:'订单流水', sub:'每笔订单的金额、通道与状态，对账就看这里',
+    add:'+ 补录订单',
+    title:function(r){return (r.item||'订单') + ' · ¥' + (r.amount||0);},
+    sub2:function(r){return (r.no||'') + ' · ' + (r.channel||'易支付') + ' · ' + (r.status||'已支付');},
+    fields:function(i){
+      return field('orders',i,'no','订单号') +
+        field('orders',i,'user','下单人') +
+        field('orders',i,'item','商品') +
+        field('orders',i,'amount','金额 ¥',{type:'num'}) +
+        field('orders',i,'channel','支付通道',{type:'select',options:['易支付','站内余额','人工']}) +
+        field('orders',i,'status','状态',{type:'select',options:['待支付','已支付','已退款','已关闭']}) +
+        field('orders',i,'time','下单时间');
+    },
+    def:function(){return {no:'JM'+Date.now().toString(36).toUpperCase(),user:'',item:'',amount:0,channel:'易支付',status:'待支付',time:''};},
+    demo:[{no:'JM20261224001',user:'阿伟',item:'萤火突击·撤离护航',amount:29.9,channel:'易支付',status:'已支付',time:'2026-12-24 21:05'},
+          {no:'JM20261224002',user:'柚子',item:'王者·星耀上王者',amount:69.9,channel:'易支付',status:'已退款',time:'2026-12-24 19:40'}]
+  },
+  withdraw: {
+    name:'提现打款', sub:'打手提交收款码，你打款后在这里标已打款',
+    add:'+ 新增提现申请',
+    title:function(r){return (r.player||'打手') + ' 提现 ¥' + (r.amount||0);},
+    sub2:function(r){return (r.method||'收款码') + ' · ' + (r.status||'待打款') + (r.img ? ' · 已附收款码' : ' · ⚠ 无收款码');},
+    fields:function(i){
+      return field('withdraw',i,'player','打手') +
+        field('withdraw',i,'staffAccount','打手账号') +
+        field('withdraw',i,'amount','金额 ¥',{type:'num'}) +
+        field('withdraw',i,'method','方式',{type:'select',options:['收款码','支付宝','微信','银行卡']}) +
+        field('withdraw',i,'account','备注 / 收款账号') +
+        field('withdraw',i,'img','收款码图片路径（必填）') +
+        field('withdraw',i,'status','状态',{type:'select',options:['待打款','已打款','已驳回']}) +
+        field('withdraw',i,'time','申请时间');
+    },
+    def:function(){return {player:'',amount:0,method:'支付宝',account:'',status:'待打款',time:''};},
+    demo:[{player:'玖米夜枭',amount:420,method:'支付宝',account:'138****8842',status:'待打款',time:'2026-12-25 10:20'},
+          {player:'小柚',amount:180,method:'微信',account:'you****',status:'已打款',time:'2026-12-23 22:10'}]
+  },
+  serverfee: {
+    name:'服务器缴费', sub:'域名、服务器、易支付通道费，到期前提醒自己',
+    add:'+ 记一笔',
+    title:function(r){return r.item || '未命名';},
+    sub2:function(r){return '¥' + (r.amount||0) + ' / ' + (r.cycle||'月') + ' · 到期 ' + (r.due||'') + ' · ' + (r.status||'正常');},
+    fields:function(i){
+      return field('serverfee',i,'item','项目') +
+        field('serverfee',i,'amount','金额 ¥',{type:'num'}) +
+        field('serverfee',i,'cycle','周期',{type:'select',options:['月','季','年','一次性']}) +
+        field('serverfee',i,'due','到期日') +
+        field('serverfee',i,'status','状态',{type:'select',options:['正常','待缴','已停']}) +
+        field('serverfee',i,'note','备注',{type:'area'});
+    },
+    def:function(){return {item:'',amount:0,cycle:'月',due:'',status:'正常',note:''};},
+    demo:[{item:'GitHub Pages 域名',amount:0,cycle:'年',due:'长期',status:'正常',note:'jmnb7666.github.io 免费托管'},
+          {item:'易支付通道费',amount:0,cycle:'一次性',due:'',status:'正常',note:'按你的易支付站点实际政策填'}]
+  },
+  lottery: {
+    name:'抽奖订单', sub:'抽奖活动的中奖与发放记录',
+    add:'+ 新增中奖记录',
+    title:function(r){return (r.user||'用户') + ' 抽中 ' + (r.prize||'奖品');},
+    sub2:function(r){return '消耗 ¥' + (r.cost||0) + ' · ' + (r.status||'待发放');},
+    fields:function(i){
+      return field('lottery',i,'user','用户') +
+        field('lottery',i,'prize','奖品') +
+        field('lottery',i,'cost','消耗 ¥',{type:'num'}) +
+        field('lottery',i,'time','时间') +
+        field('lottery',i,'status','状态',{type:'select',options:['待发放','已发放','已作废']});
+    },
+    def:function(){return {user:'',prize:'',cost:0,time:'',status:'待发放'};},
+    demo:[{user:'阿伟',prize:'免费陪玩一局',cost:9.9,time:'2026-12-24 22:30',status:'已发放'}]
+  },
+  comment: {
+    name:'评论管理', sub:'前台评价与留言，违规的直接隐藏',
+    add:'+ 新增评论',
+    title:function(r){return (r.user||'用户') + ' 评 ' + (r.target||'打手');},
+    sub2:function(r){return (r.score||5) + ' 星 · ' + (r.status||'显示');},
+    fields:function(i){
+      return field('comment',i,'user','用户') +
+        field('comment',i,'target','评价对象') +
+        field('comment',i,'score','评分',{type:'num'}) +
+        field('comment',i,'content','内容',{type:'area'}) +
+        field('comment',i,'time','时间') +
+        field('comment',i,'status','状态',{type:'select',options:['显示','隐藏']});
+    },
+    def:function(){return {user:'',target:'',score:5,content:'',time:'',status:'显示'};},
+    demo:[{user:'阿伟',target:'玖米夜枭',score:5,content:'全程没掉线，撤离很稳。',time:'2026-12-24 21:40',status:'显示'}]
+  },
+  rank: {
+    name:'排行榜管理', sub:'战力榜、接单榜，改完前台实时变',
+    add:'+ 新增榜单',
+    title:function(r){return r.name || '未命名榜单';},
+    sub2:function(r){return (r.scope||'周榜') + ' · 第一 ' + (r.top||'—') + ' · ' + (r.status||'启用');},
+    fields:function(i){
+      return field('rank',i,'name','榜单名') +
+        field('rank',i,'scope','周期',{type:'select',options:['日榜','周榜','月榜','总榜']}) +
+        field('rank',i,'top','当前第一') +
+        field('rank',i,'note','统计规则',{type:'area'}) +
+        field('rank',i,'status','状态',{type:'select',options:['启用','停用']});
+    },
+    def:function(){return {name:'新榜单',scope:'周榜',top:'',note:'',status:'启用'};},
+    demo:[{name:'接单王',scope:'周榜',top:'玖米夜枭',note:'按已接单数排序，同分看评分',status:'启用'},
+          {name:'战力榜',scope:'月榜',top:'冷锋',note:'按近 30 天完成局数排序',status:'启用'}]
+  },
+  agent: {
+    name:'分销管理', sub:'代理拉人下单，按比例给佣金',
+    add:'+ 新增代理',
+    title:function(r){return r.name || '未命名代理';},
+    sub2:function(r){return '邀请码 ' + (r.code||'—') + ' · ' + (r.rate||0) + '% · ' + (r.status||'启用');},
+    fields:function(i){
+      return field('agent',i,'name','代理名') +
+        field('agent',i,'code','邀请码') +
+        field('agent',i,'rate','佣金比例 %',{type:'num'}) +
+        field('agent',i,'users','拉新人数',{type:'num'}) +
+        field('agent',i,'income','累计佣金 ¥',{type:'num'}) +
+        field('agent',i,'status','状态',{type:'select',options:['启用','停用']});
+    },
+    def:function(){return {name:'',code:'',rate:10,users:0,income:0,status:'启用'};},
+    demo:[{name:'老王',code:'JM888',rate:12,users:37,income:1268.4,status:'启用'}]
+  }
+};
+
+function modPanelHTML(k){
+  var m = MODULES[k];
+  return '<section class="panel" data-panel="' + k + '">' +
+    '<div class="phead"><b>' + m.name + '</b><span>' + m.sub + '</span></div>' +
+    '<div class="card"><h2>' + m.name + ' <small>点一行展开编辑，改完底部保存并发布</small></h2>' +
+    '<div id="' + k + '"></div>' +
+    '<button class="btn ghost sm" data-add="' + k + '">' + m.add + '</button></div></section>';
+}
+
+function renderModule(k){
+  var box = document.getElementById(k); if (!box) return;
+  var m = MODULES[k], rows = data[k] || [];
+  if (!rows.length) { box.innerHTML = '<div class="mod-empty">还没有内容，点下面按钮新增</div>'; return; }
+  box.innerHTML = rows.map(function(r, i){
+    return shell(k, i, m.title(r), m.sub2(r), m.fields(i));
+  }).join('');
+}
+
+function renderModules(){
+  Object.keys(MODULES).forEach(function(k){
+    if (!data[k]) data[k] = JSON.parse(JSON.stringify(MODULES[k].demo || []));
+    if (!document.querySelector('[data-panel="' + k + '"]')) {
+      var holder = document.createElement('div');
+      holder.innerHTML = modPanelHTML(k);
+      var anchor = document.querySelector('[data-panel="data"]');
+      anchor.parentNode.insertBefore(holder.firstChild, anchor);
+    }
+    renderModule(k);
+  });
+}
+
+function frontPanelHTML(){
+  return '<section class="panel" data-panel="front">' +
+    '<div class="phead"><b>前端入口</b><span>这里是给客户看的页面，后台改完保存即生效</span></div>' +
+    '<div class="card"><h2>前台地址</h2>' +
+      '<div class="f"><label>客户访问的网址</label><input id="siteUrl" value="https://jmnb7666.github.io/"></div>' +
+      '<div class="row" style="gap:8px"><button class="btn red" id="openSite">打开前台</button>' +
+      '<button class="btn ghost" data-copyin="siteUrl">复制网址</button></div>' +
+      '<div class="info">手机端建议用浏览器打开再加到桌面；微信里点开如果提示不安全，让对方点右上角「在浏览器打开」。</div>' +
+    '</div>' +
+    '<div class="card"><h2>页面清单 <small>前台有哪些页</small></h2>' +
+      '<div class="quick">' +
+        '<button class="qbtn" data-jump="goods">首页与商品</button>' +
+        '<button class="qbtn" data-jump="base">公告与客服</button>' +
+        '<button class="qbtn" data-jump="article">文章与攻略</button>' +
+        '<button class="qbtn" data-jump="pay">收银台设置</button>' +
+      '</div>' +
+    '</div></section>';
+}
+
+function collectList(kind){
+  var nodes = document.querySelectorAll('[data-kind="' + kind + '"]');
+  var old = Array.isArray(data[kind]) ? data[kind] : [];
+  var out = [];
+  nodes.forEach(function(node, idx){
+    // 关键：以原有对象为底再覆盖，避免把没在表单里渲染的字段（status / id 等）丢掉
+    var base = (old[idx] && typeof old[idx] === 'object') ? old[idx] : {};
+    var row = Object.assign({}, base), inputs = node.querySelectorAll('[data-f]');
+    inputs.forEach(function(inp){
+      var f = inp.getAttribute('data-f'), v = inp.value;
+      if (inp.type === 'checkbox') v = inp.checked;
+      else if (inp.getAttribute('data-type') === 'num') v = v === '' ? 0 : Number(v);
+      row[f] = v;
+    });
+    out.push(row);
+  });
+  data[kind] = out;
+}
+
+/* ---------- 列表渲染 ---------- */
+function field(kind, i, f, label, opts){
+  opts = opts || {};
+  var v = (data[kind][i] || {})[f];
+  if (v === undefined || v === null) v = '';
+  if (opts.type === 'area') {
+    return '<div class="f"><label>' + label + '</label><textarea data-f="' + f + '">' + esc(v) + '</textarea></div>';
+  }
+  if (opts.type === 'check') {
+    return '<div class="f" style="flex:0 0 110px"><label>' + label + '</label>' +
+      '<select data-f="' + f + '" data-type="bool"><option value="1"' + (v ? ' selected' : '') + '>是</option>' +
+      '<option value="0"' + (v ? '' : ' selected') + '>否</option></select></div>';
+  }
+  if (opts.type === 'select') {
+    return '<div class="f" style="flex:0 0 120px"><label>' + label + '</label><select data-f="' + f + '">' +
+      opts.options.map(function(o){ return '<option value="' + o + '"' + (String(v) === String(o) ? ' selected' : '') + '>' + o + '</option>'; }).join('') +
+      '</select></div>';
+  }
+  var t = opts.type === 'num' ? 'number' : 'text';
+  return '<div class="f"><label>' + label + '</label><input type="' + t + '" data-f="' + f + '"' +
+    (opts.type === 'num' ? ' data-type="num" step="' + (opts.step || 'any') + '"' : '') +
+    ' value="' + esc(v) + '" placeholder="' + (opts.ph || '') + '"></div>';
+}
+
+function shell(kind, i, title, sub, body){
+  return '<div class="item" data-kind="' + kind + '" data-i="' + i + '">' +
+    '<div class="hd" data-toggle>' +
+      (function(){var th=(data[kind][i]||{}).img||(data[kind][i]||{}).avatar||'';return th?'<div class="thumb" style="background-image:url(\'' + esc(th) + '\')"></div>':'';})() +
+      '<div class="nm">' + esc(title || '未命名') + '<div class="hint" style="font-weight:400">' + esc(sub || '') + '</div></div>' +
+      (kind === 'products' ? '<div class="pr">¥' + esc((data[kind][i] || {}).price || 0) + '</div>' : '') +
+      '<button class="btn sm ghost" data-del="' + kind + ':' + i + '">删除</button>' +
+    '</div><div class="bd">' + body + '</div></div>';
+}
+
+function renderBanners(){
+  $('banners').innerHTML = (data.banners || []).map(function(b, i){
+    return shell('banners', i, b.title || ('轮播 ' + (i + 1)), b.sub, '<div class="row">' +
+      field('banners', i, 'img', '图片地址', { ph: 'img/banner1.jpg' }) +
+      '<div class="f" style="flex:0 0 90px"><label>上传</label><button class="btn ghost" data-upload="banners:' + i + ':img">选图</button></div>' +
+      '</div><div class="row">' + field('banners', i, 'title', '大标题') + field('banners', i, 'sub', '副标题') + '</div>');
+  }).join('') || '<p class="hint">还没有轮播图</p>';
+}
+
+function renderProducts(){
+  $('products').innerHTML = (data.products || []).map(function(p, i){
+    var on = p.status !== 'off';
+    return shell('products', i, p.name, (on ? '在售' : '已下架') + ' · 库存 ' + (p.stock || 0) + ' · 已接 ' + (p.sales || 0),
+      '<div class="row">' + field('products', i, 'name', '名称') +
+        field('products', i, 'desc', '副标题（卡片上那行小字）') + '</div>' +
+      '<div class="row">' + field('products', i, 'price', '价格 ¥', { type: 'num' }) +
+        field('products', i, 'oldPrice', '划线价 ¥', { type: 'num' }) +
+        field('products', i, 'stock', '库存', { type: 'num' }) +
+        field('products', i, 'sales', '已接单数', { type: 'num' }) + '</div>' +
+      '<div class="row">' + field('products', i, 'seckillOn', '参加秒杀', { type: 'check' }) +
+        field('products', i, 'seckillPrice', '秒杀价 ¥', { type: 'num' }) +
+        field('products', i, 'seckillEnd', '秒杀结束时间戳', { type: 'num', ph: '毫秒时间戳' }) + '</div>' +
+      '<div class="row">' + field('products', i, 'categoryId', '栏目 id', { ph: 'c1' }) +
+        field('products', i, 'subCategoryId', '子栏目 id', { ph: 'c1s1' }) +
+        field('products', i, 'status', '状态', { type: 'select', options: ['on', 'off'] }) + '</div>' +
+      '<div class="row"><div class="f"><label>图片地址</label><div class="row" style="gap:8px">' +
+        '<input data-f="img" value="' + esc(p.img || '') + '" placeholder="img/p1.jpg">' +
+        '<button class="btn sm ghost" data-upload="products:' + i + ':img">上传</button></div></div></div>' +
+      '<div class="f"><label>详情（弹层里的说明，可换行）</label><textarea data-f="detail">' + esc(p.detail || '') + '</textarea></div>' +
+      '<div class="f"><label>商品 id（新增时唯一就行）</label><input data-f="id" value="' + esc(p.id || '') + '"></div>');
+  }).join('') || '<p class="hint">还没有商品</p>';
+}
+
+function renderPlayers(){
+  $('players').innerHTML = (data.players || []).map(function(p, i){
+    return shell('players', i, p.nickname || '未命名', (p.account ? ('账号 ' + p.account + ' / 密码 ' + (p.pwd || '—')) : '⚠ 未开账号') + ' · ' + (p.gender || '') + ' · ' + (p.online ? '在线' : '休息') + ' · ' + ({approved:'已入驻',pending:'待审核',rejected:'已拒绝'}[p.status] || '状态未标'),
+      '<div class="row">' + field('players', i, 'nickname', '昵称（前面会自动加名字前缀）') +
+        field('players', i, 'gender', '性别', { type: 'select', options: ['男', '女'] }) +
+        field('players', i, 'giftPrice', '礼物起价 ¥', { type: 'num' }) +
+        field('players', i, 'status', '入驻状态', { type: 'select', options: ['approved', 'pending', 'rejected'] }) + '</div>' +
+      '<div class="row">' + field('players', i, 'account', '员工登录账号') +
+        field('players', i, 'pwd', '员工登录密码') +
+        field('players', i, 'phone', '手机号') + '</div>' +
+      '<div class="row">' + field('players', i, 'game', '擅长游戏') +
+        field('players', i, 'joinedAt', '入驻日期') + '</div>' +
+      '<div class="row">' + field('players', i, 'rating', '评分', { type: 'num', step: '0.1' }) +
+        field('players', i, 'orders', '接单数', { type: 'num' }) +
+        field('players', i, 'online', '在在线', { type: 'check' }) + '</div>' +
+      field('players', i, 'intro', '简介', { type: 'area' }) +
+      '<div class="row"><div class="f"><label>头像地址</label><div class="row" style="gap:8px">' +
+        '<input data-f="avatar" value="' + esc(p.avatar || '') + '" placeholder="img/av1.jpg">' +
+        '<button class="btn sm ghost" data-upload="players:' + i + ':avatar">上传</button></div></div></div>');
+  }).join('') || '<p class="hint">还没有打手</p>';
+}
+
+function renderGifts(){
+  $('gifts').innerHTML = (data.gifts || []).map(function(g, i){
+    return shell('gifts', i, g.name, '¥' + (g.price || 0),
+      '<div class="row">' + field('gifts', i, 'name', '名称') +
+        field('gifts', i, 'price', '价格 ¥', { type: 'num' }) +
+        field('gifts', i, 'id', 'id', { ph: 'g1' }) + '</div>');
+  }).join('') || '<p class="hint">还没有礼物</p>';
+}
+
+function renderLevels(){
+  $('levels').innerHTML = (data.levels || []).map(function(l, i){
+    return shell('levels', i, l.name, '门槛 ¥' + (l.need || 0),
+      '<div class="row">' + field('levels', i, 'name', '等级名') +
+        field('levels', i, 'need', '累计消费 ¥', { type: 'num' }) + '</div>');
+  }).join('') || '<p class="hint">还没有等级</p>';
+}
+
+/* ---------- 交互 ---------- */
+document.addEventListener('click', function(e){
+  var del = e.target.closest('[data-del]');
+  if (del) {
+    e.stopPropagation();
+    var parts = del.getAttribute('data-del').split(':'), kind = parts[0], idx = Number(parts[1]);
+    if (!confirm('确定删除这一项？保存后前台生效。')) return;
+    data[kind].splice(idx, 1);
+    fill();
+    return;
+  }
+  var add = e.target.closest('[data-add]');
+  if (add) {
+    var k = add.getAttribute('data-add');
+    if (k === 'product') data.products.push({ id: 'p' + Date.now().toString(36), name: '新商品', desc: '', price: 0, oldPrice: 0, stock: 10, sales: 0, img: '', detail: '', categoryId: 'c1', subCategoryId: 'c1s1', status: 'on', hot: false });
+    if (k === 'player') data.players.push({ id: 'pl' + Date.now().toString(36), nickname: '新打手', gender: '男', avatar: '', giftPrice: 1, intro: '', rating: 5, orders: 0, online: true, status: 'approved' });
+    if (k === 'gift') data.gifts.push({ id: 'g' + Date.now().toString(36), name: '新礼物', price: 1 });
+    if (k === 'level') data.levels.push({ name: '新等级', need: 0 });
+    if (k === 'banner') data.banners.push({ id: 'b' + Date.now().toString(36), img: '', title: '新轮播', sub: '' });
+    if (MODULES[k]) { data[k] = data[k] || []; data[k].push(MODULES[k].def()); fill(); return; }
+    fill();
+    return;
+  }
+  var hd = e.target.closest('[data-toggle]');
+  if (hd) { hd.parentNode.classList.toggle('open'); return; }
+  var up = e.target.closest('[data-upload]');
+  if (up) {
+    var target = up.getAttribute('data-upload');
+    var fileInput = document.createElement('input');
+    fileInput.type = 'file'; fileInput.accept = 'image/*';
+    fileInput.onchange = function(){
+      var f = fileInput.files[0]; if (!f) return;
+      if (f.size > 3 * 1024 * 1024) { toast('图片别超过 3MB'); return; }
+      var reader = new FileReader();
+      reader.onload = function(){
+        var dataUrl = reader.result, base = dataUrl.split(',')[1];
+        var ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+        var path = 'img/uploads/' + Date.now().toString(36) + '.' + ext;
+        setStatus('正在上传图片…');
+        api('/repos/' + OWNER + '/' + REPO + '/contents/' + path, {
+          method: 'PUT',
+          body: JSON.stringify({ message: 'upload ' + path, content: base, branch: BRANCH })
+        }).then(function(){
+          var url = path;
+          var seg = target.split(':');
+          if (seg.length === 1) { $(target).value = url; }
+          else {
+            var kind = seg[0], idx = Number(seg[1]), f2 = seg[2];
+            var node = document.querySelector('[data-kind="' + kind + '"][data-i="' + idx + '"]');
+            var inp = node.querySelector('[data-f="' + f2 + '"]');
+            if (inp) inp.value = url;
+            var th = node.querySelector('.thumb');
+            if (th) th.style.backgroundImage = 'url(\'' + url + '\')';
+          }
+          setStatus('图片已上传，记得点保存');
+          toast('图片已上传');
+        }).catch(function(err){ toast('上传失败：' + err.message); setStatus('上传失败'); });
+      };
+      reader.readAsDataURL(f);
+    };
+    fileInput.click();
+    return;
+  }
+});
+
+$('saveBtn').addEventListener('click', save);
+var GEN_URL='https://github.com/settings/personal-access-tokens/new?name=jiumi-admin&description=jiumi%20admin&target_name=jmnb7666&contents=write';
+$('genBtn').addEventListener('click', function(){
+  var w=null;
+  try{ w=window.open(GEN_URL,'_blank','noopener'); }catch(e){ w=null; }
+  if(!w){ window.location.href=GEN_URL; }
+});
+$('copyGen').addEventListener('click', function(){
+  function fb(){ var ta=document.createElement('textarea'); ta.value=GEN_URL; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('链接已复制，去浏览器粘贴打开'); }catch(e){ window.prompt('长按复制这个链接：', GEN_URL); }
+    document.body.removeChild(ta); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(GEN_URL).then(function(){ toast('链接已复制，去浏览器粘贴打开'); }, fb); }
+  else { fb(); }
+});
+$('reloadBtn').addEventListener('click', function(){ if (confirm('放弃未保存的修改，重新读取线上数据？')) load(); });
+$('viewSite').setAttribute('href', './index.html');
+
+/* ---------- 登录 ---------- */
+function enter(){
+  $('loginMask').style.display = 'none';
+  $('app').style.display = '';
+  $('bar').style.display = 'flex';
+  $('logout').style.display = '';
+  load();
+}
+$('connectBtn').addEventListener('click', function(){
+  var t = $('tokenInput').value.trim();
+  if (!t) { $('loginErr').textContent = '先粘贴访问令牌'; return; }
+  token = t;
+  $('connectBtn').disabled = true;
+  $('loginErr').textContent = '正在验证…';
+  api('/repos/' + OWNER + '/' + REPO).then(function(j){
+    localStorage.setItem(LS, token);
+    $('connectBtn').disabled = false;
+    $('loginErr').textContent = '';
+    enter();
+  }).catch(function(e){
+    $('connectBtn').disabled = false;
+    token = '';
+    $('loginErr').textContent = e.status === 401 ? '令牌无效或已过期' : ('连接失败：' + e.message);
+  });
+});
+$('logout').addEventListener('click', function(){
+  localStorage.removeItem(LS); token = ''; location.reload();
+});
+
+/* 直达链接：?view=1 只读进入；#t=<令牌> 自动授权进入 */
+var VIEW = /[?&]view=1/.test(location.search);
+var HASH_T = (location.hash || '').match(/t=([^&]+)/);
+if (HASH_T && HASH_T[1] && HASH_T[1].length > 20) {
+  try { localStorage.setItem(LS, decodeURIComponent(HASH_T[1])); } catch (e) {}
+  history.replaceState(null, '', location.pathname + location.search);
+}
+token = localStorage.getItem(LS) || '';
+
+function loadPublic(){
+  setStatus('只读预览 · 正在读取线上数据…');
+  fetch('data.json?t=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(j){ sha = null; data = j; fill(); setStatus('只读预览 · 线上数据 · 改不了，需要令牌'); })
+    .catch(function(){ sha = null; data = JSON.parse(JSON.stringify(SEED)); fill(); setStatus('只读预览 · 示例数据'); });
+}
+function enterReadonly(){
+  document.body.classList.add('ro');
+  $('loginMask').style.display = 'none';
+  $('app').style.display = '';
+  $('bar').style.display = 'none';
+  $('logout').style.display = 'none';
+  document.querySelector('.topbar .ttl').insertAdjacentHTML('afterend', '<span class="lnk" style="background:#fef3c7;border-color:#fde68a;color:#92400e">只读</span>');
+  loadPublic();
+}
+
+if (VIEW) { enterReadonly(); }
+else if (token && token.length > 20) { enter(); }
+else { $('loginMask').style.display = 'flex'; }
+
+$('viewOnly').addEventListener('click', function(){ location.href = location.pathname + '?view=1'; });
+function resetLocal(go){
+  try {
+    localStorage.removeItem(LS);
+    localStorage.removeItem('jm_admin_mode');
+    localStorage.removeItem('jm_admin_session');
+    localStorage.removeItem('jm_admin_api');
+  } catch (e) {}
+  if (go) location.replace(location.pathname);
+  else location.reload();
+}
+var RESET = /[?&]reset=1/.test(location.search);
+if (RESET) { resetLocal(true); }
+document.addEventListener('click', function(e){
+  if (e.target && e.target.id === 'resetLS') { e.preventDefault(); resetLocal(true); }
+});
+
+
+(function(){
+  var drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
+  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布'};
+  function openD(){drawer.classList.add('on');scrim.classList.add('on');}
+  function closeD(){drawer.classList.remove('on');scrim.classList.remove('on');}
+  document.getElementById('menuBtn').addEventListener('click',openD);
+  scrim.addEventListener('click',closeD);
+  // 分组折叠
+  document.querySelectorAll('.dgt').forEach(function(t){
+    t.addEventListener('click',function(){ t.parentNode.classList.toggle('open'); });
+  });
+  function go(name){
+    document.querySelectorAll('.ditem').forEach(function(t){t.classList.toggle('active',t.dataset.tab===name);});
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('active',p.dataset.panel===name);});
+    document.getElementById('pageTitle').textContent=titles[name]||'商家后台';
+    // 自动展开所在分组
+    document.querySelectorAll('.dgroup').forEach(function(g){
+      if(g.querySelector('.ditem[data-tab="'+name+'"]')) g.classList.add('open');
+    });
+    window.scrollTo({top:0});
+    closeD();
+    if(name==='dash') renderDash();
+  }
+  document.getElementById('dnav').addEventListener('click',function(e){
+    var a=e.target.closest('.ditem'); if(a&&a.dataset.tab) go(a.dataset.tab);
+  });
+  document.addEventListener('click',function(e){
+    var q=e.target.closest('[data-jump]'); if(q) go(q.dataset.jump);
+  });
+  window.__go=go;
+  go('dash');
+})();
+function renderDash(){
+  if(typeof data==='undefined'||!data) return;
+  var ps=data.products||[],pls=data.players||[],gfs=data.gifts||[],lvs=data.levels||[];
+  var onSale=ps.filter(function(p){return p.status!=='off';});
+  var sec=ps.filter(function(p){return p.seckillOn;});
+  var online=pls.filter(function(p){return p.online;});
+  var units=ps.reduce(function(a,p){return a+(Number(p.sales)||0);},0);
+  var income=ps.reduce(function(a,p){return a+((Number(p.price)||0)*(Number(p.sales)||0));},0);
+  var stats=[
+    {v:onSale.length+' / '+ps.length,s:'在售商品',hl:1},
+    {v:pls.length+' 位',s:'打手（'+online.length+' 在线）'},
+    {v:sec.length+' 个',s:'秒杀中'},
+    {v:'¥'+income.toLocaleString(),s:'累计成交（估算）',hl:1}
+  ];
+  document.getElementById('dashStats').innerHTML=stats.map(function(x){
+    return '<div class="stat'+(x.hl?' hl':'')+'"><b>'+x.v+'</b><span>'+x.s+'</span></div>';
+  }).join('');
+  var rows=[
+    ['站名',data.siteName||'—'],
+    ['公告',(data.notice&&data.notice.enabled!==false)?((data.notice.title||'平台公告')+'：'+((data.notice.content||'').slice(0,26)||'未填写')):'已隐藏'],
+    ['轮播图',((data.banners||[]).length)+' 张'],
+    ['商品',ps.length+' 个，累计已接 '+units+' 单'],
+    ['打手',pls.length+' 位，在线 '+online.length+' 位'],
+    ['礼物档位',gfs.length+' 档'],
+    ['会员等级',lvs.length+' 级'],
+    ['打手申请',(function(){var ls=(data.applies||[]).filter(function(a){return a.status==='pending';});return ls.length?(ls.length+' 条待审核'):'没有待审';})()],
+    ['名字前缀',data.prefix||'玖米'],
+    ['支付通道',(data.pay&&data.pay.enabled)?('已开启 · '+((data.pay.channels||[]).length)+' 个渠道'+((data.pay.testMode===false)?' · 正式':' · 测试')):'未开启'],
+    ['退款方式',({manual:'人工处理',api:'易支付原路退款',balance:'退到站内余额'})[data.refund&&data.refund.mode||'manual']]
+  ];
+  document.getElementById('dashKvs').innerHTML=rows.map(function(r){
+    return '<div class="kv"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';
+  }).join('');
+}
+
+
+/* ---------- 企业微信中转代码（Cloudflare Worker） ---------- */
+var WX_WORKER_CODE = [
+  'export default {',
+  '  async fetch(req, env) {',
+  "    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'POST,OPTIONS' };",
+  "    const json = (o, code) => new Response(JSON.stringify(o), { status: code || 200, headers: Object.assign({ 'Content-Type': 'application/json' }, cors) });",
+  "    if (req.method === 'OPTIONS') return new Response(null, { headers: cors });",
+  "    if (req.method !== 'POST') return json({ ok: false, msg: 'POST only' }, 405);",
+  "    const KEY = (env && env.PUSH_KEY) || 'jiumi2026';",
+  "    let b; try { b = await req.json(); } catch (e) { return json({ ok: false, msg: 'bad json' }, 400); }",
+  "    if (b.key !== KEY) return json({ ok: false, msg: 'key wrong' }, 401);",
+  "    const corpId = (env && env.CORP_ID) || b.corpId || '';",
+  "    const secret = (env && env.CORP_SECRET) || b.secret || '';",
+  "    const agentId = (env && env.AGENT_ID) || b.agentId || '';",
+  '    const out = [];',
+  '    if (b.webhook) {',
+  "      const r = await fetch(b.webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ msgtype: 'text', text: { content: b.text || '' } }) });",
+  "      out.push({ mode: 'webhook', status: r.status, body: (await r.text()).slice(0, 200) });",
+  '    }',
+  '    if (corpId && secret && agentId) {',
+  "      const tk = await (await fetch('https://qyapi.weixin.qq.com/cgi-bin/gettoken?corpid=' + encodeURIComponent(corpId) + '&corpsecret=' + encodeURIComponent(secret))).json();",
+  "      if (!tk.access_token) { out.push({ mode: 'token', err: tk }); }",
+  '      else {',
+  "        const sr = await fetch('https://qyapi.weixin.qq.com/cgi-bin/message/send?access_token=' + tk.access_token, {",
+  "          method: 'POST', headers: { 'Content-Type': 'application/json' },",
+  "          body: JSON.stringify({ touser: b.toUser || '@all', msgtype: 'text', agentid: Number(agentId), text: { content: b.text || '' }, safe: 0 })",
+  '        });',
+  "        out.push({ mode: 'token', status: sr.status, body: (await sr.text()).slice(0, 300) });",
+  '      }',
+  '    }',
+  "    if (!out.length) return json({ ok: false, msg: 'no target' }, 400);",
+  '    return json({ ok: true, results: out });',
+  '  },',
+  '};'
+].join('\n');
+
+/* ---------- 微信登录后端代码（Cloudflare Worker） ---------- */
+var WX_LOGIN_WORKER_CODE = [
+  'export default {',
+  '  async fetch(req, env) {',
+  '    const u = new URL(req.url);',
+  '    const origin = u.origin;',
+  "    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization,content-type', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' };",
+  "    const json = (o, code) => new Response(JSON.stringify(o), { status: code || 200, headers: Object.assign({ 'Content-Type': 'application/json' }, cors) });",
+  "    if (req.method === 'OPTIONS') return new Response(null, { headers: cors });",
+  '',
+  "    if (u.pathname === '/api/wx/authorize') {",
+  "      if (!env.WX_APPID) return json({ error: 'missing WX_APPID' }, 500);",
+  '      const state = crypto.randomUUID();',
+  "      const redirect = origin + '/api/wx/callback';",
+  "      const url = 'https://open.weixin.qq.com/connect/oauth2/authorize?appid=' + env.WX_APPID +",
+  "        '&redirect_uri=' + encodeURIComponent(redirect) +",
+  "        '&response_type=code&scope=snsapi_userinfo&state=' + state + '#wechat_redirect';",
+  '      return Response.redirect(url, 302);',
+  '    }',
+  '',
+  "    if (u.pathname === '/api/wx/callback') {",
+  "      const code = u.searchParams.get('code');",
+  "      const back = (env.H5_HOME || '/');",
+  "      if (!code) return Response.redirect(back + '?wx_err=cancel', 302);",
+  "      const tk = await (await fetch('https://api.weixin.qq.com/sns/oauth2/access_token?appid=' + env.WX_APPID +",
+  "        '&secret=' + env.WX_SECRET + '&code=' + code + '&grant_type=authorization_code')).json();",
+  "      if (!tk.access_token || !tk.openid) return Response.redirect(back + '?wx_err=token', 302);",
+  "      let info = { nickname: '', headimgurl: '' };",
+  "      if ((tk.scope || '').indexOf('snsapi_userinfo') >= 0) {",
+  '        try {',
+  "          const r = await fetch('https://api.weixin.qq.com/sns/userinfo?access_token=' + tk.access_token + '&openid=' + tk.openid + '&lang=zh_CN');",
+  '          const j = await r.json();',
+  '          if (j && j.openid) info = j;',
+  '        } catch (e) {}',
+  '      }',
+  "      const payload = { openid: tk.openid, unionid: tk.unionid || '', nickname: info.nickname || '', avatar: info.headimgurl || '', ts: Date.now() };",
+  "      const token = await sign(payload, env.TOKEN_SECRET || 'change-me');",
+  "      return Response.redirect(back + (back.indexOf('?') < 0 ? '?' : '&') + 'jm_token=' + encodeURIComponent(token), 302);",
+  '    }',
+  '',
+  "    if (u.pathname === '/api/user/info') {",
+  "      const token = (req.headers.get('authorization') || '').replace(/^Bearer\\s+/i, '');",
+  "      const p = await verify(token, env.TOKEN_SECRET || 'change-me');",
+  "      if (!p) return json({ error: 'token invalid' }, 401);",
+  '      return json({ user: { openid: p.openid, nickname: p.nickname, avatar: p.avatar, uid: String(p.openid).slice(-6) } });',
+  '    }',
+  '',
+  "    return json({ ok: true, msg: 'jiumi wx backend', routes: ['/api/wx/authorize', '/api/wx/callback', '/api/user/info'] });",
+  '  }',
+  '};',
+  '',
+  'function b64u(buf) {',
+  "  let s = '';",
+  '  const b = new Uint8Array(buf);',
+  '  for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);',
+  "  return btoa(s).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');",
+  '}',
+  'function unb64u(str) {',
+  "  const s = str.replace(/-/g, '+').replace(/_/g, '/');",
+  "  const bin = atob(s + '='.repeat((4 - s.length % 4) % 4));",
+  '  const out = new Uint8Array(bin.length);',
+  '  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);',
+  '  return out.buffer;',
+  '}',
+  'async function key(secret) {',
+  "  return crypto.subtle.importKey('raw', new TextEncoder().encode(String(secret)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);",
+  '}',
+  'async function sign(payload, secret) {',
+  '  const body = b64u(new TextEncoder().encode(JSON.stringify(payload)));',
+  "  const sig = await crypto.subtle.sign('HMAC', await key(secret), new TextEncoder().encode(body));",
+  "  return body + '.' + b64u(sig);",
+  '}',
+  'async function verify(token, secret) {',
+  "  if (!token || token.indexOf('.') < 0) return null;",
+  "  const parts = token.split('.');",
+  "  const ok = await crypto.subtle.verify('HMAC', await key(secret), unb64u(parts[1]), new TextEncoder().encode(parts[0]));",
+  '  if (!ok) return null;',
+  '  try {',
+  '    const p = JSON.parse(new TextDecoder().decode(unb64u(parts[0])));',
+  '    if (!p.ts || Date.now() - p.ts > 30 * 86400000) return null;',
+  '    return p;',
+  '  } catch (e) { return null; }',
+  '}'
+].join('\n');
+
+document.addEventListener('click', function(e){
+  var b = e.target.closest('[data-wx1]');
+  if (!b) return;
+  var act = b.getAttribute('data-wx1');
+  if (act === 'copycode') { copyText(WX_LOGIN_WORKER_CODE); return; }
+  collectWechat();
+  var w = data.wechat || {};
+  var miss = [];
+  if (!w.appId) miss.push('AppID');
+  if (!w.apiBase) miss.push('后端接口地址');
+  if (act === 'check') {
+    if (!w.enabled) miss.unshift('登录开关');
+    toast(miss.length ? ('还缺：' + miss.join('、')) : '配置齐了，可以点前台「微信一键登录」试');
+    return;
+  }
+  if (act === 'open') {
+    if (!w.apiBase) { toast('先填后端接口地址'); return; }
+    window.open(w.apiBase.replace(/\/+$/, '') + '/api/wx/authorize', '_blank', 'noopener');
+    return;
+  }
+});
+
+function copyText(str){
+  function fb(){ var ta=document.createElement('textarea'); ta.value=str; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('已复制'); }catch(e){ window.prompt('长按复制：', str); }
+    document.body.removeChild(ta); }
+  if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(str).then(function(){ toast('已复制'); }, fb); }
+  else { fb(); }
+}
+
+document.addEventListener('click', async function(e){
+  var b = e.target.closest('[data-wx]');
+  if (!b) return;
+  var act = b.getAttribute('data-wx');
+  if (act === 'copycode') { copyText(WX_WORKER_CODE); return; }
+  if (act !== 'test') return;
+  collectService();
+  var sv = data.service || {};
+  if (!sv.proxyUrl) { toast('先填「中转地址」，Worker 部署完才有'); return; }
+  b.disabled = true; var old = b.textContent; b.textContent = '发送中…';
+  try {
+    var r = await fetch(sv.proxyUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: sv.pushKey || '', text: '【' + (data.siteName || '玖米电竞') + '】测试消息：企业微信推送已打通。',
+        corpId: sv.corpId, secret: sv.corpSecret, agentId: sv.agentId, toUser: sv.toUser, webhook: sv.webhook }) });
+    var j = null; try { j = await r.json(); } catch (e2) {}
+    if (r.ok && j && j.ok) { toast('已发出，去企业微信看看'); }
+    else { toast('推送失败：' + ((j && (j.msg || JSON.stringify(j).slice(0, 70))) || ('HTTP ' + r.status))); }
+    console.log('wx push test', r.status, j);
+  } catch (err) { toast('中转连不上：' + err.message); }
+  b.disabled = false; b.textContent = old;
+});
+
+/* ---------- RSA 密钥生成 / 复制 ---------- */
+function b64ToPem(buf, label){
+  var b = '', bytes = new Uint8Array(buf);
+  for (var i = 0; i < bytes.length; i++) b += String.fromCharCode(bytes[i]);
+  var s = btoa(b).replace(/(.{64})/g, '$1\n').trim();
+  return '-----BEGIN ' + label + '-----\n' + s + '\n-----END ' + label + '-----';
+}
+async function genRsaPair(){
+  var kp = await crypto.subtle.generateKey(
+    { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+    true, ['sign', 'verify']);
+  var priv = await crypto.subtle.exportKey('pkcs8', kp.privateKey);
+  var pub = await crypto.subtle.exportKey('spki', kp.publicKey);
+  return { priv: b64ToPem(priv, 'PRIVATE KEY'), pub: b64ToPem(pub, 'PUBLIC KEY') };
+}
+document.addEventListener('click', function(e){
+  var ap = e.target.closest('[data-ap]');
+  if (ap) {
+    var act = ap.getAttribute('data-ap');
+    if (act === 'parse') parseApplyCodes(($('apPaste').value || '').trim());
+    if (act === 'manual') {
+      data.applies = Array.isArray(data.applies) ? data.applies : [];
+      data.applies.unshift({ id: 'ap' + Date.now().toString(36), name: '新申请', gender: '男', game: '',
+        phone: '', intro: '', createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '), status: 'pending' });
+      fill();
+    }
+    return;
+  }
+  var okB = e.target.closest('[data-ap-ok]');
+  if (okB) { approveApply(Number(okB.getAttribute('data-ap-ok'))); return; }
+  var noB = e.target.closest('[data-ap-no]');
+  if (noB) {
+    var ni = Number(noB.getAttribute('data-ap-no'));
+    if (!confirm('拒绝这条申请？')) return;
+    if (data.applies[ni]) data.applies[ni].status = 'rejected';
+    fill(); toast('已拒绝');
+    return;
+  }
+  var shB = e.target.closest('[data-ap-show]');
+  if (shB) { var si = Number(shB.getAttribute('data-ap-show')); if (data.applies[si]) showAccount(data.applies[si]); return; }
+  var delB = e.target.closest('[data-ap-del]');
+  if (delB) {
+    var di = Number(delB.getAttribute('data-ap-del'));
+    if (!confirm('删掉这条申请记录？')) return;
+    data.applies.splice(di, 1); fill(); return;
+  }
+});
+document.addEventListener('click', async function(e){
+  var b = e.target.closest('[data-rsa]');
+  if (!b) return;
+  var act = b.getAttribute('data-rsa');
+  if (act === 'gen') {
+    if ($('payPrivKey').value || $('payPubKey').value) {
+      if (!confirm('已有密钥，重新生成会覆盖，确定？')) return;
+    }
+    b.disabled = true; b.textContent = '生成中…';
+    try {
+      var kp = await genRsaPair();
+      $('payPrivKey').value = kp.priv;
+      $('payPubKey').value = kp.pub;
+      toast('已生成，记得点底部「保存并发布」');
+    } catch (err) {
+      toast('生成失败：' + (err.message || '浏览器不支持'));
+    }
+    b.disabled = false; b.textContent = '生成一对新的 RSA 密钥';
+    return;
+  }
+  var map = { copyPub: 'payPubKey', copyPriv: 'payPrivKey' };
+  var node = $(map[act]);
+  if (!node || !node.value) { toast('这里是空的'); return; }
+  node.select();
+  try { document.execCommand('copy'); toast('已复制'); }
+  catch (err) { toast('长按选中手动复制'); }
+});
+
+/* ---------- 支付配置：复制 + 自检 ---------- */
+document.addEventListener('click', function(e){
+  var c = e.target.closest('[data-copyin]');
+  if (c) {
+    var inp = document.getElementById(c.getAttribute('data-copyin'));
+    if (!inp || !inp.value) { toast('这里是空的'); return; }
+    inp.removeAttribute('type');
+    inp.select();
+    try { document.execCommand('copy'); toast('已复制'); }
+    catch (err) { toast('长按输入框手动复制'); }
+    return;
+  }
+  if (e.target.id === 'openSite') {
+    window.open('https://jmnb7666.github.io/', '_blank', 'noopener');
+    return;
+  }
+  if (e.target.id === 'payCheck') {
+    var g = function(id){ var n=$(id); return n ? String(n.value).trim() : ''; };
+    var chans = document.querySelectorAll('[data-chan]:checked').length;
+    var rows = [
+      ['支付网关地址', (function(){
+        var u = g('payApiUrl');
+        if (!u) return '缺';
+        if (/\.php/i.test(u)) return '已填';
+        return '已填（点保存会自动补 submit.php）';
+      })()],
+      ['商户 ID（PID）', g('payPid') ? '已填' : '缺'],
+      ['商户密钥', g('payKey') ? '已填' : '缺'],
+      ['支付方式', chans ? ('已选 ' + chans + ' 个') : '一个都没选'],
+      ['商户私钥', (function(){var v=g('payPrivKey');return v?('已填 '+v.split('\n').length+' 行'):($('paySign').value==='RSA'?'缺（RSA 必填）':'未填（MD5 可不填）');})()],
+      ['商户公钥', g('payPubKey') ? '已填' : '未填'],
+      ['平台公钥', g('payPlatKey') ? '已填' : '未填'],
+      ['订单标题前缀', g('payTitlePrefix') || '未填（可选）'],
+      ['金额区间', (g('payMin') || '1') + ' ~ ' + (g('payMax') || '5000') + ' 元'],
+      ['支付超时', (g('payTimeout') || '15') + ' 分钟'],
+      ['异步通知地址', (function(){
+        var n = g('payNotify'), a = g('payApiUrl');
+        if (!n) return '未填（静态站收不到回调，建议留空）';
+        try {
+          var hn = new URL(n).host, ha = new URL(a).host;
+          if (hn === ha) return '填的是支付站自己，收不到回调，建议留空';
+        } catch (e) {}
+        return '已填';
+      })()],
+      ['同步跳转地址', g('payReturn') ? '已填' : '未填'],
+      ['退款方式', $('rfMode').options[$('rfMode').selectedIndex].text],
+      ['退款API支持', ({yes:'支持（已开启开关）',no:'不支持 → 走人工退款',unknown:'不确定 → 先按人工'})[g('rfSupport')]],
+      ['退款接口', g('rfApiUrl') ? '已填' : (g('rfMode') === 'api' ? '缺（选了原路退款但没填地址）' : '未填（人工退款不需要）')],
+      ['人工退款指引', g('rfManual') ? '已填' : '未填（建议写清操作步骤）']
+    ];
+    $('payCheckOut').innerHTML = rows.map(function(r){
+      var bad = r[1] === '缺' || r[1].indexOf('缺（') === 0 || r[1] === '一个都没选';
+      return '<div class="kv"><span>' + r[0] + '</span><b style="color:' + (bad ? '#be123c' : '#111827') + '">' + r[1] + '</b></div>';
+    }).join('');
+  }
+});
 </script>
 </body>
 </html>
