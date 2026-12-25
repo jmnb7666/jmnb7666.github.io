@@ -9,10 +9,15 @@
 <body>
 <div id="h">正在打开后台…</div>
 <script>
-fetch('https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Q1OubHbYqo6t7dxJottcdJhEn4b', { cache: 'no-store' })
-  .then(function (r) { return r.text(); })
-  .then(function (t) { document.open(); document.write(t); document.close(); })
-  .catch(function () { document.getElementById('h').textContent = '后台加载失败，请刷新重试'; });
+var URL='https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/T73Tb5Ijaodf45x0l2HcX8ZnnUh';
+function load(n){
+  var c=new AbortController(),timer=setTimeout(function(){c.abort();},10000);
+  fetch(URL,{cache:'no-store',signal:c.signal})
+    .then(function(r){return r.text();})
+    .then(function(t){clearTimeout(timer);document.open();document.write(t);document.close();})
+    .catch(function(){clearTimeout(timer);if(n<2){setTimeout(function(){load(n+1);},800);return;}document.getElementById('h').textContent='后台加载失败，请刷新重试';});
+}
+load(0);
 </script>
 </body>
 </html>
