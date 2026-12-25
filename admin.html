@@ -1777,7 +1777,15 @@ function enterReadonly(){
   $('app').style.display = '';
   $('bar').style.display = 'none';
   $('logout').style.display = 'none';
-  document.querySelector('.topbar .ttl').insertAdjacentHTML('afterend', '<span class="lnk" style="background:#fef3c7;border-color:#fde68a;color:#92400e">只读</span>');
+  document.querySelector('.topbar .ttl').insertAdjacentHTML('afterend',
+    '<span class="lnk" style="background:#fef3c7;border-color:#fde68a;color:#92400e">只读</span>' +
+    '<a class="lnk" id="toEdit" style="background:#2563eb;border-color:#2563eb;color:#fff;cursor:pointer">进入可编辑</a>');
+  // 一进来就把「这是只读、怎么改」说清楚，不然会以为没有保存按钮
+  var tip = document.createElement('div');
+  tip.style.cssText = 'margin:10px 12px 0;padding:11px 13px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:13px;line-height:1.6';
+  tip.innerHTML = '现在是<b>只读视图</b>，只能看不能改，所以没有「保存并发布」。<br>要改内容：点右上角蓝色 <b>「进入可编辑」</b> → 粘贴 GitHub 令牌 → 连接仓库，保存按钮就出来了。';
+  var tb = document.querySelector('.topbar');
+  if (tb) tb.insertAdjacentElement('afterend', tip);
   loadPublic();
 }
 
@@ -1799,6 +1807,7 @@ function resetLocal(go){
 var RESET = /[?&]reset=1/.test(location.search);
 if (RESET) { resetLocal(true); }
 document.addEventListener('click', function(e){
+  if (e.target && e.target.id === 'toEdit') { e.preventDefault(); location.href = location.pathname; return; }
   if (e.target && e.target.id === 'resetLS') { e.preventDefault(); resetLocal(true); }
   if (e.target && e.target.id === 'bulkAcc') { bulkStaffAccounts(); }
   if (e.target && e.target.id === 'copyAccs') { copyAllStaffAccounts(); }
