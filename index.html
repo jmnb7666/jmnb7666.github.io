@@ -3406,7 +3406,8 @@ var PRESET = {
         if (k === 'gifts') { switchTab('players'); toast('点打手卡片上的「送礼」即可'); }
         if (k === 'logout') {
           confirmBox('清除本机登录状态？下次进入需要重新登录。', () => {
-            Api.setUserToken(''); S.user = null; S.orders = []; renderMe(); toast('已退出'); ensureLogin();
+            Api.setUserToken(''); try { localStorage.removeItem('jm_wx_token'); } catch (e) {}
+            S.user = null; S.orders = []; renderMe(); toast('已退出'); ensureLogin();
           });
         }
         return;
