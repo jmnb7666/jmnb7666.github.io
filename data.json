@@ -125,6 +125,23 @@
       "img": "img/p2.jpg",
       "detail": "半天在线代肝，产出物资全部归你，账号安全由平台担保。",
       "id": "p6"
+    },
+    {
+      "name": "jmnb",
+      "desc": "",
+      "price": 1,
+      "oldPrice": 0,
+      "stock": 10,
+      "sales": 0,
+      "seckillOn": "0",
+      "seckillPrice": 0,
+      "seckillEnd": 0,
+      "categoryId": "c1",
+      "subCategoryId": "c1s1",
+      "status": "on",
+      "img": "img/uploads/my30nvxx.png",
+      "detail": "",
+      "id": "pmy30n58f"
     }
   ],
   "players": [
