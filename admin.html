@@ -147,6 +147,7 @@ body.ro [data-del],body.ro [data-add],body.ro .quick{display:none}
         <a class="ditem sub" data-tab="banner">首页轮播</a>
         <a class="ditem sub" data-tab="goods">商品与服务</a>
         <a class="ditem sub" data-tab="player">打手管理</a>
+        <a class="ditem sub" data-tab="agents">员工账号<em class="hot" style="background:#dbeafe;color:#1d4ed8">新</em></a>
         <a class="ditem sub" data-tab="applies">打手申请<em class="hot" id="apDot" style="display:none">待审</em></a>
         <a class="ditem sub" data-tab="level">会员等级</a>
         <a class="ditem sub" data-tab="wxlogin">微信登录</a>
@@ -1301,6 +1302,24 @@ var MODULES = {
     def:function(){return {title:'新文章',cat:'公告',date:'',views:0,status:'草稿',cover:'',body:''};},
     demo:[{title:'双十二护航活动说明',cat:'活动',date:'2026-12-12',views:1280,status:'已发布',cover:'',body:'活动期间下单满两单送一局补位。'},
           {title:'萤火突击撤离点位速查',cat:'攻略',date:'2026-12-08',views:864,status:'已发布',cover:'',body:'工厂东侧二楼优先，撤离点切换要看信号。'}]
+  },
+  agents: {
+    name:'员工账号', sub:'员工 / 客服登录前台用的账号，保存并发布后前台才能登',
+    add:'+ 新增员工账号',
+    title:function(r){return r.name || '未命名员工';},
+    sub2:function(r){return (r.role||'员工') + ' · ' + (r.account ? ('账号 ' + r.account) : '未开账号') + ' · ' + (r.status||'在职');},
+    fields:function(i){
+      return '<div class="row">' + field('agents',i,'name','姓名 / 昵称') +
+        field('agents',i,'role','角色',{type:'select',options:['员工','客服']}) +
+        field('agents',i,'status','状态',{type:'select',options:['在职','停用']}) + '</div>' +
+        '<div class="row">' + field('agents',i,'account','登录账号') +
+        field('agents',i,'pwd','登录密码') +
+        field('agents',i,'phone','手机号') + '</div>' +
+        field('agents',i,'note','备注（岗位、负责时段等）',{type:'area'});
+    },
+    def:function(){ return {name:'新员工', role:'客服', account:genStaffAccount(), pwd:genStaffPwd(), phone:'', status:'在职', note:''}; },
+    demo:[{name:'玖米小客服', role:'客服', account:'jm8001', pwd:'KEFU8888', phone:'', status:'在职', note:'10:00-24:00 在线，负责留言与新单对接'},
+          {name:'玖米阿凯', role:'员工', account:'jm8002', pwd:'STAFF888', phone:'', status:'在职', note:'员工后台：接单、订单处理'}]
   },
   giftlog: {
     name:'送礼记录', sub:'前台送出的每一笔礼物，自动进打手账户流水',

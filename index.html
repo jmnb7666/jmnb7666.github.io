@@ -805,6 +805,9 @@ var PRESET = {
   ],
 
   /* 打手：avatar 留空就显示人形图标 */
+  /* 员工/客服账号（后台「员工账号」里加，保存发布后生效；role: 员工 / 客服） */
+  agents: [],
+
   players: [
     { id: 'pl1', nickname: '夜枭', gender: '男', avatar: 'img/av1.jpg', giftPrice: 1, status: 'approved', online: true, rating: 4.9, orders: 812, intro: '萤火/三角洲双修，枪法稳，夜里基本都在线。' },
     { id: 'pl2', nickname: '小柚', gender: '女', avatar: 'img/av2.jpg', giftPrice: 10, status: 'approved', online: true, rating: 5.0, orders: 536, intro: '声音甜、话多不冷场，王者陪你上分。' },
@@ -1077,6 +1080,7 @@ var PRESET = {
         if (Array.isArray(d.banners) && d.banners.length) P.banners = d.banners;
         if (Array.isArray(d.products) && d.products.length) P.products = d.products;
         if (Array.isArray(d.players)) P.players = d.players;
+        if (Array.isArray(d.agents)) P.agents = d.agents;
         if (Array.isArray(d.gifts) && d.gifts.length) P.gifts = d.gifts;
         if (Array.isArray(d.levels) && d.levels.length) P.levels = d.levels;
         if (d.pay && typeof d.pay === 'object') { for (var kp in d.pay) { if (d.pay[kp] !== undefined) P.pay[kp] = d.pay[kp]; } }
@@ -1377,6 +1381,20 @@ var PRESET = {
         var list = P.players || [];
         var p = list.filter(function (x) { return String(x.account || '').toLowerCase() === a.toLowerCase(); })[0];
         if (!p) {
+          // 员工 / 客服账号（后台「员工账号」里开的）
+          var ags = P.agents || [];
+          var g = ags.filter(function (x) { return String(x.account || '').toLowerCase() === a.toLowerCase(); })[0];
+          if (g) {
+            if (String(g.pwd || '') !== w) return Promise.reject(new Error('密码不对，注意区分大小写'));
+            if (String(g.status || '') === '停用') return Promise.reject(new Error('这个账号已停用，找店主开通'));
+            var isKefu = String(g.role || '').indexOf('客服') >= 0;
+            var gprof = (DB.staffProfiles || {})[g.account] || {};
+            return {
+              account: g.account, name: gprof.name || g.name || g.account, gender: gprof.gender || '男',
+              avatar: gprof.avatar || '', intro: gprof.intro || '', game: '',
+              role: isKefu ? 'kefu' : 'staff', agent: true
+            };
+          }
           var noAcc = list.filter(function (x) { return !x.account; }).length;
           return Promise.reject(new Error('没有这个账号，找店主确认' + (noAcc ? '（还有 ' + noAcc + ' 个打手没开账号）' : '')));
         }
@@ -1450,6 +1468,28 @@ var PRESET = {
       });
     },
     staffNotices: function () { return Promise.resolve(DB.staffNotices || []); },
+
+    /* ---------- 客服工作台 ---------- */
+    kefuFeedback: function () { return Promise.resolve((DB.feedback || []).slice()); },
+    kefuReply: function (id, text) {
+      var f = (DB.feedback || []).filter(function (x) { return x.id === id; })[0];
+      if (!f) return Promise.reject(new Error('这条留言不见了'));
+      if (!String(text || '').trim()) return Promise.reject(new Error('回复不能空'));
+      f.reply = String(text).trim(); f.status = 'replied'; f.repliedAt = now();
+      save(); fire('jm:feedback-changed');
+      return Promise.resolve({ ok: true });
+    },
+    kefuOrders: function () { return Promise.resolve(DB.orders.map(viewOrder)); },
+    kefuOrderCount: function () {
+      var list = DB.orders || [];
+      return Promise.resolve({
+        all: list.length,
+        waiting: list.filter(function (o) { return o.status === 'waiting'; }).length,
+        doing: list.filter(function (o) { return o.status === 'grabbed' || o.status === 'doing'; }).length,
+        done: list.filter(function (o) { return o.status === 'done'; }).length,
+        refund: list.filter(function (o) { return Number(o.applyRefundStatus) === 1 && Number(o.applyRefundResult) === 0; }).length
+      });
+    },
     staffNoticeRead: function () {
       (DB.staffNotices || []).forEach(function (n) { n.read = true; });
       save();
@@ -2269,7 +2309,8 @@ var PRESET = {
     wait: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.8"/></svg>',
     doing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 3.4 5.6 13.4h5.2l-1 7.2 7.6-10h-5.2z"/></svg>',
     done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="m8.2 12.2 2.6 2.6 5-5.4"/></svg>',
-    all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 7h15.2M4.4 12h15.2M4.4 17h9.6"/></svg>'
+    all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 7h15.2M4.4 12h15.2M4.4 17h9.6"/></svg>',
+    kefu2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.4a8 8 0 0 1-8 8H8l-4 3v-6.2A8 8 0 1 1 20 12.4Z"/><path d="M9 11h6M9 14.4h4"/></svg>'
   };
 
   function renderMe() {
@@ -2312,8 +2353,8 @@ var PRESET = {
 
     // 更多功能：4 列两行
     const g2 = [
-      ['wallet', '钱包', 'grid'], ['level', '会员等级', 'grid'], ['complain', '订单投诉', 'grid'], ['staff', '打手后台', 'grid'],
-      ['fav', '我的关注', 'grid'], ['goods', '商品', 'grid'], ['feedback', '我的留言', 'me'], ['gifts', '礼物记录', 'me']
+      ['wallet', '钱包', 'grid'], ['staff', '员工后台', 'grid'], ['kefu2', '客服后台', 'grid'], ['level', '会员等级', 'grid'],
+      ['complain', '订单投诉', 'grid'], ['fav', '我的关注', 'grid'], ['goods', '商品', 'grid'], ['feedback', '我的留言', 'me']
     ];
     if (el('meGrid2')) {
       el('meGrid2').innerHTML = g2.map(function (it) {
@@ -3131,7 +3172,10 @@ var PRESET = {
 
   function openStaffLogin() {
     const sess = staffSession();
-    if (sess && sess.account) { ST.staff = sess; openStaffDesk(); return; }
+    if (sess && sess.account) {
+      if (sess.role === 'kefu') { KT.agent = sess; setAgentSession(sess); openKefuDesk(); return; }
+      ST.staff = sess; openStaffDesk(); return;
+    }
     if (!S.user) { ensureLogin(); return; }
     if (window.__jmRefreshRemote) window.__jmRefreshRemote().catch(() => {});
     openSheet('打手员工后台',
@@ -3149,6 +3193,12 @@ var PRESET = {
           if (!acc || !pwd) { toast('账号密码都要填'); return; }
           try {
             const me = await Api.staffLogin(acc, pwd);
+            if (me.role === 'kefu') {
+              KT.agent = me; setAgentSession(me);
+              closeSheet(); openKefuDesk();
+              toast('这是客服账号，已为你打开客服工作台');
+              return;
+            }
             ST.staff = me; setStaffSession(me);
             closeSheet(); openStaffDesk();
             toast('欢迎回来，' + fullName(me.name));
@@ -3202,6 +3252,230 @@ var PRESET = {
     if (d) { d.classList.remove('on'); setTimeout(() => d.remove(), 280); }
     document.body.style.overflow = '';
     if (ST.timer) { clearInterval(ST.timer); ST.timer = null; }
+  }
+
+  /* ================= 客服工作台 ================= */
+  const KT = { agent: null, tab: 'fb', fb: [], orders: [], stats: {}, timer: null };
+  const AGENT_SESS = 'jm_agent_session';
+  function agentSession() { try { return JSON.parse(localStorage.getItem(AGENT_SESS) || 'null'); } catch (e) { return null; } }
+  function setAgentSession(v) { v ? localStorage.setItem(AGENT_SESS, JSON.stringify(v)) : localStorage.removeItem(AGENT_SESS); }
+
+  function openKefuLogin() {
+    const sess = agentSession();
+    if (sess && sess.account && sess.role === 'kefu') { KT.agent = sess; openKefuDesk(); return; }
+    if (!S.user) { ensureLogin(); return; }
+    if (window.__jmRefreshRemote) window.__jmRefreshRemote().catch(() => {});
+    openSheet('客服后台',
+      '<div class="hint" style="margin-bottom:12px">账号由店主在后台「员工账号」里添加，角色要选<b>客服</b>；保存并发布后才能登。</div>' +
+      '<div class="field"><label>客服账号</label><input id="kfAcc" placeholder="jm8001" autocomplete="off"></div>' +
+      '<div class="field"><label>密码</label><input id="kfPwd" type="password" placeholder="8 位密码" autocomplete="off"></div>' +
+      '<button class="btn red block" id="kfGo">登录客服工作台</button>' +
+      '<p class="hint" style="margin-top:10px">员工（打手）账号请走「员工后台」。</p>',
+      (m) => {
+        m.querySelector('#kfGo').addEventListener('click', async () => {
+          const acc = (m.querySelector('#kfAcc').value || '').trim();
+          const pwd = (m.querySelector('#kfPwd').value || '').trim();
+          if (!acc || !pwd) { toast('账号密码都要填'); return; }
+          try {
+            const me = await Api.staffLogin(acc, pwd);
+            if (me.role !== 'kefu') { toast('这是员工账号，请从「员工后台」登录'); return; }
+            KT.agent = me; setAgentSession(me);
+            closeSheet(); openKefuDesk();
+            toast('欢迎，' + (me.name || '客服'));
+          } catch (e) { toast(e.message); }
+        });
+      });
+  }
+
+  function kefuShell() {
+    const me = KT.agent || {};
+    const tab = KT.tab;
+    return '<div class="sdb"><button class="bk" data-kfclose>‹</button><b>客服工作台</b>' +
+        '<span class="nm">' + esc(me.name || '客服') + '</span>' +
+        '<button class="out" data-kfout>退出</button></div>' +
+      '<div class="sdbody">' +
+        '<div class="sdview' + (tab === 'fb' ? ' on' : '') + '" data-kv="fb"><div id="kfFb"></div></div>' +
+        '<div class="sdview' + (tab === 'order' ? ' on' : '') + '" data-kv="order"><div id="kfOrder"></div></div>' +
+        '<div class="sdview' + (tab === 'chat' ? ' on' : '') + '" data-kv="chat"><div id="kfChat"></div></div>' +
+        '<div class="sdview' + (tab === 'me' ? ' on' : '') + '" data-kv="me"><div id="kfMe"></div></div>' +
+      '</div>' +
+      '<nav class="sdtb">' +
+        '<div class="si' + (tab === 'fb' ? ' on' : '') + '" data-kft="fb"><b>💬</b>客户留言</div>' +
+        '<div class="si' + (tab === 'order' ? ' on' : '') + '" data-kft="order"><b>🎯</b>订单</div>' +
+        '<div class="si' + (tab === 'chat' ? ' on' : '') + '" data-kft="chat"><b>🗨</b>咨询会话</div>' +
+        '<div class="si' + (tab === 'me' ? ' on' : '') + '" data-kft="me"><b>👤</b>我的</div>' +
+      '</nav>';
+  }
+
+  async function openKefuDesk() {
+    if (!KT.agent) { openKefuLogin(); return; }
+    let d = document.getElementById('kefuDesk');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'kefuDesk'; d.className = 'sdesk';
+      d.innerHTML = kefuShell();
+      document.body.appendChild(d);
+      d.addEventListener('click', onKefuClick);
+      requestAnimationFrame(() => d.classList.add('on'));
+    }
+    document.body.style.overflow = 'hidden';
+    await kefuRefresh();
+    if (KT.timer) clearInterval(KT.timer);
+    KT.timer = setInterval(() => { if (document.getElementById('kefuDesk')) kefuRefresh(); }, 25000);
+  }
+
+  function closeKefuDesk() {
+    const d = document.getElementById('kefuDesk');
+    if (d) { d.classList.remove('on'); setTimeout(() => d.remove(), 280); }
+    document.body.style.overflow = '';
+    if (KT.timer) { clearInterval(KT.timer); KT.timer = null; }
+  }
+
+  async function kefuRefresh() {
+    try {
+      KT.fb = await Api.kefuFeedback();
+      KT.orders = await Api.kefuOrders();
+      KT.stats = await Api.kefuOrderCount();
+    } catch (e) { /* ignore */ }
+    kefuPaint();
+  }
+
+  function kefuPaint() {
+    const me = KT.agent || {};
+    const fb = KT.fb || [], orders = KT.orders || [], st = KT.stats || {};
+    const fbBox = el('kfFb');
+    if (fbBox) {
+      const pend = fb.filter((f) => f.status !== 'replied').length;
+      fbBox.innerHTML =
+        '<div class="sdstats"><div class="sdstat"><b>' + pend + '</b><span>待回复</span></div>' +
+          '<div class="sdstat"><b>' + fb.length + '</b><span>留言总数</span></div>' +
+          '<div class="sdstat"><b>' + (st.waiting || 0) + '</b><span>待接单</span></div></div>' +
+        (fb.length ? fb.map((f) => {
+          const done = f.status === 'replied';
+          return '<div class="scard"><div class="t">' + esc((f.contact || '客户') + ' 的留言') +
+            '<em class="' + (done ? 'on' : 'wait') + '">' + (done ? '已回复' : '待回复') + '</em></div>' +
+            '<div class="m">' + esc(f.content || '') + '</div>' +
+            (f.reply ? '<div class="m" style="background:#fff1f2;border-radius:10px;padding:8px 10px;margin-top:8px;color:#be123c">我的回复：' + esc(f.reply) + '</div>' : '') +
+            '<div class="m" style="color:#9aa1ae;margin-top:8px">' + (fmtTime(f.created_at) || '') + '</div>' +
+            '<div class="act" style="margin-top:8px"><button class="btn red sm" data-kfreply="' + esc(f.id) + '" style="flex:1">' +
+              (done ? '再回一次' : '回复这条') + '</button></div></div>';
+        }).join('') : '<div class="sd-empty">还没有客户留言</div>');
+    }
+
+    const odBox = el('kfOrder');
+    if (odBox) {
+      odBox.innerHTML =
+        '<div class="sdstats"><div class="sdstat"><b>' + (st.all || 0) + '</b><span>全部订单</span></div>' +
+          '<div class="sdstat"><b>' + (st.doing || 0) + '</b><span>进行中</span></div>' +
+          '<div class="sdstat"><b>' + (st.done || 0) + '</b><span>已完成</span></div>' +
+          '<div class="sdstat"><b>' + (st.refund || 0) + '</b><span>退款待审</span></div></div>' +
+        (orders.length ? orders.map((o) => {
+          const s = statusText(o);
+          return '<div class="scard" data-kforder="' + esc(o.id) + '">' +
+            '<div class="t">' + esc(o.title || '订单') + '<em class="' + (s.cls || '') + '">' + esc(s.text) + '</em></div>' +
+            '<div class="m">' + esc(o.orderNo || '') + ' · ¥' + money(o.payAmount || 0) +
+              (o.gameId ? (' · 游戏ID ' + esc(o.gameId)) : '') + '</div>' +
+            '<div class="m" style="color:#9aa1ae">' + (fmtTime(o.createdAt) || '') + ' · 点开看详情</div></div>';
+        }).join('') : '<div class="sd-empty">还没有订单</div>');
+    }
+
+    const chatBox = el('kfChat');
+    if (chatBox) {
+      const arr = chats().kefu || [];
+      chatBox.innerHTML =
+        '<div class="scard"><div class="t">客户咨询<em class="on">实时</em></div>' +
+          '<div class="m">这里就是客户在「消息 → 客服」里发的消息，回复会直接出现在客户手机上。</div></div>' +
+        '<div id="kfMsgs" style="padding:2px 12px 8px">' +
+          (arr.length ? arr.map((m) =>
+            '<div class="bub ' + (m.me ? 'r' : 'l') + '">' + esc(m.text) + '</div>').join('')
+            : '<div class="sd-empty">客户还没发消息</div>') +
+        '</div>' +
+        '<div style="display:flex;gap:8px;padding:8px 12px 4px;position:sticky;bottom:0;background:#f6f4f1">' +
+          '<input id="kfInput" placeholder="回复客户…" autocomplete="off">' +
+          '<button class="btn red" id="kfSend" style="flex:0 0 80px">发送</button>' +
+        '</div>';
+      const msgs = el('kfMsgs');
+      if (msgs) msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    const meBox = el('kfMe');
+    if (meBox) {
+      meBox.innerHTML =
+        '<div class="scard"><div class="t">我的资料</div>' +
+          '<div class="sdtl" style="border-top:0;padding-top:4px">' +
+            '<div><span>姓名</span><b>' + esc(me.name || '—') + '</b></div>' +
+            '<div><span>登录账号</span><b>' + esc(me.account || '') + '</b></div>' +
+            '<div><span>角色</span><b>客服</b></div>' +
+            '<div><span>待回复留言</span><b>' + (fb.filter((f) => f.status !== 'replied').length) + ' 条</b></div>' +
+          '</div></div>' +
+        '<div class="scard"><div class="t">改名</div>' +
+          '<div class="field" style="margin-top:8px"><label>显示名（只在工作台里显示）</label>' +
+            '<input id="kfName" maxlength="12" value="' + esc(String(me.name || '').replace(prefixOf() || '\u0000', '')) + '"></div>' +
+          '<button class="btn red block" id="kfSaveName">保存</button></div>';
+    }
+  }
+
+  function onKefuClick(e) {
+    if (e.target.closest('[data-kfclose]')) { closeKefuDesk(); return; }
+    if (e.target.closest('[data-kfout]')) {
+      confirmBox('退出客服后台？下次要用账号密码重新登录。', () => {
+        setAgentSession(null); KT.agent = null; closeKefuDesk(); toast('已退出');
+      });
+      return;
+    }
+    const t = e.target.closest('[data-kft]');
+    if (t) {
+      KT.tab = t.dataset.kft;
+      const d = document.getElementById('kefuDesk');
+      if (d) {
+        d.querySelectorAll('[data-kft]').forEach((x) => x.classList.toggle('on', x === t));
+        d.querySelectorAll('[data-kv]').forEach((x) => x.classList.toggle('on', x.dataset.kv === KT.tab));
+      }
+      kefuPaint();
+      return;
+    }
+    const rp = e.target.closest('[data-kfreply]');
+    if (rp) {
+      const id = rp.dataset.kfreply;
+      openSheet('回复客户留言',
+        '<div class="field"><label>回复内容</label><textarea id="kfRpText" rows="4" placeholder="例如：收到，这单我已经安排打手上号，稍后把房间号发你。"></textarea></div>' +
+        '<button class="btn red block" id="kfRpOk">发出回复</button>',
+        (m) => {
+          m.querySelector('#kfRpOk').addEventListener('click', async () => {
+            try {
+              await Api.kefuReply(id, m.querySelector('#kfRpText').value);
+              closeSheet(); toast('已回复，客户在「消息」里能看到'); await kefuRefresh();
+            } catch (err) { toast(err.message); }
+          });
+        });
+      return;
+    }
+    const od = e.target.closest('[data-kforder]');
+    if (od) { openOrderDetail(od.dataset.kforder); return; }
+    if (e.target.id === 'kfSend') {
+      const inp = el('kfInput');
+      const v = (inp && inp.value || '').trim();
+      if (!v) { toast('先写点什么'); return; }
+      const d = chats();
+      (d.kefu = d.kefu || []).push({ me: true, t: Date.now(), text: v });
+      saveChats(d);
+      if (inp) inp.value = '';
+      kefuPaint();
+      if (S.tab === 'message') renderChats();
+      toast('已发给客户');
+      return;
+    }
+    if (e.target.id === 'kfSaveName') {
+      const nm = ((el('kfName') && el('kfName').value) || '').trim();
+      if (!nm) { toast('名字不能空'); return; }
+      Api.staffSaveProfile(KT.agent.account, { name: nm }).then(() => {
+        KT.agent = Object.assign({}, KT.agent, { name: nm }); setAgentSession(KT.agent);
+        const d = document.getElementById('kefuDesk');
+        if (d) { const nmEl = d.querySelector('.sdb .nm'); if (nmEl) nmEl.textContent = fullName(nm); }
+        kefuPaint(); toast('已保存');
+      }).catch((err) => toast(err.message));
+      return;
+    }
   }
 
   async function sdRefresh() {
@@ -3637,6 +3911,7 @@ var PRESET = {
         else if (gk === 'kefu') { el('btnKefu').click(); }
         else if (gk === 'apply') { if (S.user) openApply(); else ensureLogin(); }
         else if (gk === 'staff') { openStaffLogin(); }
+        else if (gk === 'kefu2') { openKefuLogin(); }
         return;
       }
 
