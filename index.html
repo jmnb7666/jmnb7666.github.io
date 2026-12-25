@@ -835,6 +835,30 @@ var PRESET = {
     for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin);
   }
+  function fullNameWx(n) {
+    var pre = (P.brand && P.brand.prefix) || '', name = String(n || '');
+    if (!pre || name.indexOf(pre) === 0) return name;
+    return pre + name;
+  }
+  function nfTpl(tpl, o) {
+    return String(tpl || '').replace('{商品}', (o && o.title) || '').replace('{订单号}', (o && o.orderNo) || '').replace('{打手}', (o && o.grabbedBy) || '');
+  }
+  /* 企业微信推送：有中转地址才发，静默失败，不影响主流程 */
+  function notifyWx(text) {
+    var sv = (typeof P !== 'undefined' && P.service) || {};
+    if (!sv.wxEnabled || !sv.proxyUrl) return;
+    try {
+      fetch(sv.proxyUrl, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          key: sv.pushKey || '', text: String(text || '').slice(0, 500),
+          corpId: sv.corpId || '', secret: sv.corpSecret || '', agentId: sv.agentId || '',
+          toUser: sv.toUser || '@all', webhook: sv.webhook || ''
+        })
+      }).catch(function () {});
+    } catch (e) { /* ignore */ }
+  }
+
   function pushNotice(title, text, key) {
     DB.staffNotices = DB.staffNotices || [];
     if (key && DB.staffNotices.some(function (n) { return n.key === key; })) return;
@@ -1047,6 +1071,8 @@ var PRESET = {
       if (pp) pp.sales = (pp.sales || 0) + o.qty;
       save();
       orderFlow(o);
+      notifyWx('【新订单】' + nfTpl(P.service.textNew, o) + '\n订单号 ' + (o.orderNo || '') +
+        '，金额 ¥' + (o.payAmount || 0) + '\n顾客游戏ID ' + (o.gameId || '—') + '，去接单');
       return Promise.resolve({ paid: true });
     },
     balancePay: function (id) {
@@ -1200,6 +1226,7 @@ var PRESET = {
       o.status = 'grabbed'; o.staffAccount = staff.account; o.grabbedBy = staff.name; o.grabbedAt = now();
       save();
       pushNotice('接单成功', '你接了「' + (o.title || '') + '」，订单号 ' + (o.orderNo || '') + '，记得按时上号。', 'grab:' + o.id);
+      notifyWx('【已接单】' + (staff && staff.name ? fullNameWx(staff.name) : '打手') + ' 接了 ' + (o.orderNo || '') + '（' + (o.title || '') + '）');
       fire('jm:orders-changed');
       return Promise.resolve({ ok: true, order: o });
     },
@@ -1218,6 +1245,8 @@ var PRESET = {
       DB.staffStats = DB.staffStats || {};
       DB.staffStats[account] = (DB.staffStats[account] || 0) + 1;
       pushNotice('订单完成', '「' + (o.title || '') + '」已完成，完成时间 ' + new Date().toLocaleString('zh-CN', { hour12: false }) + '。', 'done:' + o.id);
+      notifyWx('【已完成】' + (o.title || '') + ' ' + (o.orderNo || '') +
+        '\n完成时间 ' + new Date().toLocaleString('zh-CN', { hour12: false }));
       fire('jm:orders-changed');
       return Promise.resolve({ ok: true, doneAt: o.doneAt });
     },
