@@ -241,27 +241,27 @@
     "ret": "https://jmnb7666.github.io/"
   },
   "refund": {
-    "mode": "manual",
+    "mode": "api",
     "auto": false,
-    "apiUrl": "",
+    "apiUrl": "https://pay.tzyzkj.com/",
     "reuse": true,
-    "pid": "",
-    "key": "",
+    "pid": "1479",
+    "key": "m9cF67OtaMW9u7vzAEf7COazA7a3mcE1",
     "max": 0,
     "hours": 0,
     "rules": {
       "r1": true,
       "r2": true,
-      "r3": true,
-      "r4": false
+      "r3": false,
+      "r4": true
     },
     "note": "",
-    "settle": "T1",
+    "settle": "T0",
     "rate": 0,
-    "min": 0,
-    "withdraw": "alipay",
-    "support": "no",
-    "autoCond": "unaccepted",
+    "min": 0.5,
+    "withdraw": "wechat",
+    "support": "yes",
+    "autoCond": "any",
     "manualGuide": ""
   },
   "article": [
