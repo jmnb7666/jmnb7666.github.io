@@ -298,7 +298,7 @@ td .act{display:flex;gap:6px;flex-wrap:wrap}
   padding:2px 7px;border-radius:8px}
 .player .av{position:relative}
 .player .av{position:relative;overflow:visible}
-.player .on-dot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;
+.player .on-dot{position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;
   background:#22c55e;border:2px solid #fff;z-index:2;box-shadow:0 0 0 1px rgba(0,0,0,.04)}
 .player .meta{display:flex;gap:12px;font-size:12px;color:var(--muted);margin:6px 0 2px;flex-wrap:wrap}
 .tag-on{font-size:11px;color:#16a34a;background:#eafaf0;border-radius:6px;padding:1px 6px;margin-left:6px}
@@ -332,6 +332,82 @@ td .act{display:flex;gap:6px;flex-wrap:wrap}
 .tl-item.ok .tl-t{font-weight:600}
 .tl-d{font-size:11.5px;color:var(--muted)}
 .tabbar{padding-bottom:env(safe-area-inset-bottom)}
+/* ===== 版式 v2：按笔记逐页对齐 ===== */
+.actbar{margin:14px 12px 0;background:linear-gradient(135deg,#fff1f2,#fff7ed);border:1px solid #ffe2e6;
+  border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow)}
+.actbar .t{font-size:14px;font-weight:800;color:#be123c;letter-spacing:.3px}
+.actbar .t::before{content:"⚡";margin-right:4px}
+.actbar .s{font-size:11.5px;color:#a1662f}
+.actbar .cd{margin-left:auto}
+.product .go{margin-left:auto;font-size:11px;color:#8b94a5;border:1px solid var(--line);border-radius:20px;padding:2px 8px;line-height:1.5}
+.product .ft{align-items:center}
+.rows{padding:10px 12px 4px}
+.rowcard{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px;
+  margin-bottom:10px;box-shadow:var(--shadow)}
+.rowcard .th{width:78px;height:78px;border-radius:12px;background:#f1f3f7 center/cover no-repeat;flex:0 0 auto;
+  position:relative;display:flex;align-items:center;justify-content:center;color:#c8cdd8;font-size:22px}
+.rowcard .th .tag-s{position:absolute;left:4px;top:4px;background:var(--red);color:#fff;font-size:10px;
+  padding:1px 5px;border-radius:5px;font-weight:700}
+.rowcard .rc{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.rowcard .rc .nm{font-size:13.5px;font-weight:700;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rowcard .rc .ds{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowcard .rc .fl{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.rowcard .rc .pr{color:var(--red);font-weight:800;font-size:16px}
+.rowcard .rc .pr small{font-size:10px}
+.rowcard .rc .op{color:var(--muted);font-size:11px;text-decoration:line-through}
+.rowcard .rc .go{margin-left:auto;flex:0 0 auto;white-space:nowrap;font-size:11px;color:#8b94a5;
+  border:1px solid var(--line);border-radius:20px;padding:2px 9px}
+.rowcard .rc .fl{align-items:center;gap:6px;min-width:0}
+.rowcard .rc .ds{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sortrow{display:flex;gap:6px;padding:8px 12px 0;align-items:center}
+.sortrow .chip{padding:4px 12px}
+.sortrow .cnt{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.filterbar{padding:12px 12px 0;display:flex;flex-direction:column;gap:8px}
+.filterbar .fr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.filterbar .fr .lab{font-size:11.5px;color:var(--muted);width:34px;flex:0 0 auto}
+.filterbar .src{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.player .acts .btn{padding:5px 13px;border-radius:18px;font-size:12px;font-weight:700}
+.player .acts{margin-top:9px;justify-content:flex-end}
+.player .nm{font-size:14.5px}
+.chatrow{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;
+  margin:0 12px 10px;box-shadow:var(--shadow)}
+.chatrow .cav{width:46px;height:46px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;
+  justify-content:center;font-size:20px;background:#f6f7fa}
+.chatrow .tt{flex:1;min-width:0}
+.chatrow .tt .nm{font-size:14px;font-weight:800}
+.chatrow .tt .sb{font-size:12px;color:var(--muted);margin-top:3px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.chatrow .btn{flex:0 0 auto;padding:6px 14px;border-radius:18px;font-size:12px;font-weight:700}
+.chatview{position:fixed;inset:0;z-index:90;background:#f5f6f8;display:none;flex-direction:column}
+.chatview.on{display:flex}
+.chatview .ch{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;
+  border-bottom:1px solid var(--line);padding-top:calc(12px + env(safe-area-inset-top))}
+.chatview .ch .bk{font-size:22px;line-height:1;color:#111827;width:26px;text-align:left}
+.chatview .ch .nm{font-weight:800;font-size:15px}
+.chatview .ch .st{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.chatbody{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:76%;padding:9px 13px;border-radius:14px;font-size:13.5px;line-height:1.55;
+  word-break:break-word;white-space:pre-wrap}
+.bub.l{background:#fff;border-top-left-radius:5px;align-self:flex-start;box-shadow:var(--shadow)}
+.bub.r{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;border-top-right-radius:5px;align-self:flex-end}
+.chatfoot{display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  background:#fff;border-top:1px solid var(--line)}
+.chatfoot .em{font-size:20px;line-height:1;padding:0 2px;flex:0 0 auto}
+.chatfoot input{flex:1;border:1px solid var(--line);background:#f6f7fa;border-radius:20px;
+  padding:9px 14px;font-size:13.5px}
+.chatfoot .btn{padding:8px 16px;border-radius:20px;font-size:13px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);margin:0 12px;background:#fff;border-radius:16px;
+  padding:14px 4px;box-shadow:var(--shadow)}
+.g4{text-align:center;padding:4px 2px;border-radius:12px}
+.g4 .ic{font-size:22px;line-height:1.2}
+.g4 .lb{font-size:11.5px;color:var(--ink2);margin-top:7px;font-weight:600}
+.g4:active{background:#f6f7fa}
+.me-head .vip{display:inline-block;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#442b00;
+  font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:20px;margin-right:5px;vertical-align:1px}
+.me-head .set{display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:11.5px;
+  padding:5px 10px;border-radius:18px}
+.me-head .lv{line-height:1.5;max-width:190px}
 </style>
 </head>
 <body>
@@ -353,8 +429,9 @@ td .act{display:flex;gap:6px;flex-wrap:wrap}
       <span class="tag">公告</span><span class="txt" id="noticeTxt"></span><span class="arw">›</span>
     </div>
     <div class="entries" id="entries"></div>
-    <div class="sec" id="skHead" style="display:none">
-      <h2>限时秒杀</h2><span class="sub">抢购优惠，数量有限</span><span class="more countdown" id="skTimer" style="color:#fff;background:#111827">00:00:00</span>
+    <div class="actbar" id="skHead" style="display:none">
+      <span class="t">限时活动</span><span class="s" id="skOff">名额有限，先到先得</span>
+      <span class="cd countdown" id="skTimer">00:00:00</span>
     </div>
     <div class="seckill" id="seckill" style="display:none"></div>
     <div class="sec"><h2>热门好单</h2><span class="sub" id="prodCount"></span></div>
@@ -367,7 +444,8 @@ td .act{display:flex;gap:6px;flex-wrap:wrap}
       <aside class="cat-rail" id="catRail"></aside>
       <div class="cat-main">
         <div class="ct" id="catChips"></div>
-        <div class="products" id="catProducts"></div>
+        <div class="sortrow" id="catSort"></div>
+        <div class="rows" id="catProducts"></div>
       </div>
     </div>
   </section>
@@ -380,8 +458,10 @@ td .act{display:flex;gap:6px;flex-wrap:wrap}
 
   <!-- 消息 -->
   <section class="view" id="view-message">
-    <div class="kefu" id="kefuCard"></div>
-    <div class="sec"><h2>留言 / 反馈</h2><span class="sub">客服看到会在这里回复你</span></div>
+    <div class="sec" style="margin-top:14px"><h2>消息</h2><span class="sub">客服、公告、接单打手</span></div>
+    <div class="kefu" id="kefuCard" style="display:none"></div>
+    <div id="chatList" style="margin-top:12px"></div>
+    <div class="sec"><h2>留言 / 反馈</h2><span class="sub" id="fbHint">客服看到会在这里回复你</span></div>
     <div style="padding:12px 12px 0">
       <textarea id="fbContent" rows="3" placeholder="写下你的问题或需求，例如：想指定某位打手、订单异常……"></textarea>
       <div style="display:flex;gap:10px;margin-top:10px">
@@ -397,18 +477,32 @@ td .act{display:flex;gap:6px;flex-wrap:wrap}
   <!-- 我 -->
   <section class="view" id="view-me">
     <div class="me-head" id="meHead"></div>
-    <div class="me-cards" id="meCards"></div>
+    <div class="grid4" id="meGrid1" style="margin-top:12px"></div>
+    <div class="grid4" id="meGrid2" style="margin-top:10px"></div>
+    <div class="sec" style="margin-top:18px"><h2>我的订单</h2><span class="sub" id="orderHint"></span></div>
     <div class="tabs" id="orderTabs">
       <div class="tab on" data-tab="active">进行中</div>
       <div class="tab" data-tab="done">已完成</div>
       <div class="tab" data-tab="favorite">收藏</div>
     </div>
     <div id="orderList"></div>
+    <div class="sec"><h2>设置</h2></div>
     <div class="mlist" id="meMenu"></div>
   </section>
 
   <!-- 底部导航 -->
   <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<div class="chatview" id="chatView">
+  <div class="ch"><span class="bk" id="chatBack">‹</span><span class="nm" id="chatName">消息</span>
+    <span class="st" id="chatSub"></span></div>
+  <div class="chatbody" id="chatBody"></div>
+  <div class="chatfoot">
+    <span class="em" id="chatEmo">😊</span>
+    <input id="chatInput" placeholder="说点什么…" autocomplete="off">
+    <button class="btn red" id="chatSend">发送</button>
+  </div>
 </div>
 
 <!-- 登录 / 引导弹层容器由 JS 动态插入 -->
@@ -1021,7 +1115,7 @@ var PRESET = {
   const S = {
     boot: null, user: null, tab: 'home',
     products: [], keyword: '', catId: '', subId: '',
-    players: [], gifts: [], orderTab: 'active', orders: [], sort: 'default', pGender: ''
+    players: [], gifts: [], orderTab: 'active', orders: [], sort: 'default', pGender: '', pOnline: ''
   };
 
   const el = (id) => document.getElementById(id);
@@ -1041,6 +1135,7 @@ var PRESET = {
       renderCategory();
       renderPlayers();
       renderKefu();
+      renderChats();
       renderMe();
     } catch (e) {
       toast(e.message || '加载失败，请确认后端已启动');
@@ -1153,7 +1248,7 @@ var PRESET = {
       loadOrders(); refreshWallet();
       if (S.user) { Api.me().then(function (u) { S.user = u; renderMe(); }).catch(function () {}); }
     }
-    if (key === 'message') loadFeedback();
+    if (key === 'message') { renderChats(); loadFeedback(); }
   }
 
   /* ---------------- 首页 ---------------- */
@@ -1224,6 +1319,15 @@ var PRESET = {
     const head = el('skHead');
     if (!list.length) { box.style.display = 'none'; head.style.display = 'none'; return; }
     box.style.display = 'flex'; head.style.display = 'flex';
+    var offEl = el('skOff');
+    if (offEl) {
+      var best = 0;
+      list.forEach(function (p) {
+        var gp = Number(p.price) || 0, sp = Number(p.seckillPrice) || 0;
+        if (gp > 0 && sp > 0) best = Math.max(best, Math.round((gp - sp) / gp * 100));
+      });
+      offEl.textContent = best > 0 ? ('限时直降 ' + best + '% · 先到先得') : '名额有限，先到先得';
+    }
     box.innerHTML = list.map((p) =>
       '<div class="sk-card" data-product="' + esc(p.id) + '">' +
         '<div class="im" style="background-image:url(\'' + (p.img || '') + '\')"></div>' +
@@ -1273,6 +1377,7 @@ var PRESET = {
       '<div class="ft">' + (sk ? '<span class="pill red">秒杀</span>' : '') +
         '<span class="pr"><small>¥</small>' + money(price) + '</span>' +
         (sk || (p.oldPrice && Number(p.oldPrice) > price) ? '<span class="op">¥' + money(sk ? p.price : p.oldPrice) + '</span>' : '') +
+        '<span class="go">详细 ›</span>' +
       '</div></div></div>';
   }
 
@@ -1328,20 +1433,55 @@ var PRESET = {
       subs.map((s) => '<span class="chip' + (S.subId === s.id ? ' on' : '') + '" data-sub="' + esc(s.id) + '">' + esc(s.name) + '</span>').join('');
     renderCatProducts();
   }
+  function catRow(p) {
+    const sk = p.seckillOn && Number(p.seckillEnd) > Date.now() && Number(p.seckillPrice) > 0;
+    const price = sk ? Number(p.seckillPrice) : Number(p.price);
+    return '<div class="rowcard" data-product="' + esc(p.id) + '">' +
+      '<div class="th" style="background-image:url(\'' + (p.img || '') + '\')">' +
+        (p.img ? '' : '🎯') + (sk ? '<span class="tag-s">秒杀</span>' : '') + '</div>' +
+      '<div class="rc"><div class="nm">' + esc(p.name) + '</div>' +
+        '<div class="ds">' + esc(p.desc || '专业打手 · 安全护航') +
+          (p.sales ? ' · 已接 ' + Number(p.sales) + ' 单' : '') + '</div>' +
+        '<div class="fl"><span class="pr"><small>¥</small>' + money(price) + '</span>' +
+          (sk || (p.oldPrice && Number(p.oldPrice) > price) ? '<span class="op">¥' + money(sk ? p.price : p.oldPrice) + '</span>' : '') +
+          '<span class="go">详细 ›</span></div></div></div>';
+  }
+  function renderCatSort() {
+    if (!el('catSort')) return;
+    const cur = S.sort || 'default';
+    const chips = [['default', '综合'], ['sales', '销量'], ['price', '价格']]
+      .map(function (it) {
+        return '<span class="chip' + (cur === it[0] ? ' on' : '') + '" data-sort="' + it[0] + '">' + it[1] + '</span>';
+      }).join('');
+    el('catSort').innerHTML = chips + '<span class="cnt">共 ' + sortList(filteredProducts(true)).length + ' 个</span>';
+  }
   function renderCatProducts() {
     const list = sortList(filteredProducts(true));
-    el('catProducts').innerHTML = list.length ? list.map(productCard).join('') : '<div class="empty" style="grid-column:1/-1">这个栏目还没上架商品</div>';
+    el('catProducts').innerHTML = list.length ? list.map(catRow).join('') : '<div class="empty">这个栏目还没上架商品</div>';
+    renderCatSort();
   }
 
   /* ---------------- 选人 ---------------- */
   function renderPlayers() {
     const prefix = (S.boot.meta && S.boot.meta.prefix) || '';
     const g = S.pGender || '';
-    const list = S.players.filter(function (p) { return !g || p.gender === g; });
-    const bar = '<div class="sortbar">' +
-      [['', '全部'], ['男', '男打手'], ['女', '女打手']].map(function (it) {
-        return '<span class="chip' + (g === it[0] ? ' on' : '') + '" data-pgender="' + it[0] + '">' + it[1] + '</span>';
-      }).join('') + '<span class="sb-tip">共 ' + list.length + ' 位</span></div>';
+    const on = S.pOnline || '';
+    const list = S.players.filter(function (p) {
+      if (g && p.gender !== g) return false;
+      if (on === 'on' && !p.online) return false;
+      if (on === 'off' && p.online) return false;
+      return true;
+    });
+    const chip = function (attr, val, label, cur) {
+      return '<span class="chip' + (cur === val ? ' on' : '') + '" ' + attr + '="' + val + '">' + label + '</span>';
+    };
+    const bar = '<div class="filterbar">' +
+      '<div class="fr"><span class="lab">性别</span>' +
+        chip('data-pgender', '', '全部', g) + chip('data-pgender', '男', '男', g) + chip('data-pgender', '女', '女', g) +
+        '<span class="src">共 ' + list.length + ' 位</span></div>' +
+      '<div class="fr"><span class="lab">状态</span>' +
+        chip('data-ponline', '', '全部', on) + chip('data-ponline', 'on', '在线', on) + chip('data-ponline', 'off', '休息', on) +
+      '</div></div>';
     el('players').innerHTML = bar + (list.length ? list.map(function (p) {
       return '<div class="player">' +
         '<div class="av" style="background-image:url(\'' + (p.avatar || '') + '\')">' + (p.avatar ? '' : '👤') +
@@ -1356,10 +1496,111 @@ var PRESET = {
             '<span>礼物 ¥' + money(p.giftPrice || 0) + ' 起</span>' +
           '</div>' +
           '<div class="acts">' +
-            '<button class="btn gold sm" data-gift="' + esc(p.id) + '">送个礼物</button>' +
-            '<button class="btn red sm" data-specify="' + esc(p.id) + '">指定 TA 下单</button>' +
+            '<button class="btn gold" data-gift="' + esc(p.id) + '">送礼</button>' +
+            '<button class="btn red" data-specify="' + esc(p.id) + '">指定</button>' +
           '</div></div></div>';
     }).join('') : '<div class="empty">这个筛选下暂时没有打手</div>');
+  }
+
+  /* ---------------- 消息会话 + 聊天 ---------------- */
+  function chatSeed() {
+    const k = (S.boot && S.boot.meta && S.boot.meta.kefu) || (S.boot && S.boot.kefu) || {};
+    const nt = (S.boot && S.boot.notice) || (S.boot && S.boot.meta && S.boot.meta.notice) || {};
+    const now = Date.now();
+    return {
+      kefu: [{ me: false, t: now - 3600e3, text: '你好，这里是客服。' + (k.workTime ? '工作时间 ' + k.workTime + '。' : '') + '下单、改价、掉线补局都可以直接在这里说。' }],
+      notice: [{ me: false, t: now - 7200e3, text: (nt.title ? '【' + nt.title + '】' : '') + (nt.content || '暂无公告') }],
+      worker: [{ me: false, t: now - 1800e3, text: '接单后打手会在这里联系你，上号时间、房间号都可以在这里说。' }]
+    };
+  }
+  function chats() {
+    try {
+      const raw = localStorage.getItem('jm_chats_v1');
+      if (raw) return JSON.parse(raw);
+    } catch (e) { /* ignore */ }
+    const d = chatSeed();
+    try { localStorage.setItem('jm_chats_v1', JSON.stringify(d)); } catch (e) { /* ignore */ }
+    return d;
+  }
+  function saveChats(d) { try { localStorage.setItem('jm_chats_v1', JSON.stringify(d)); } catch (e) { /* ignore */ } }
+
+  const CHAT_META = {
+    kefu: { av: '🎧', name: '客服', btn: '咨询' },
+    notice: { av: '📢', name: '平台公告', btn: '反馈' },
+    worker: { av: '🎮', name: '接单打手', btn: '前往' }
+  };
+
+  function renderChats() {
+    const host = el('chatList');
+    if (!host) return;
+    const d = chats();
+    const k = (S.boot && S.boot.meta && S.boot.meta.kefu) || {};
+    const nt = (S.boot && S.boot.notice) || (S.boot && S.boot.meta && S.boot.meta.notice) || {};
+    const subs = {
+      kefu: k.workTime ? ('工作时间 ' + k.workTime) : '在线为你答疑',
+      notice: nt.content || '暂无公告',
+      worker: '订单进度、上号时间在这里沟通'
+    };
+    host.innerHTML = ['kefu', 'notice', 'worker'].map(function (key) {
+      const m = CHAT_META[key];
+      const arr = d[key] || [];
+      const last = arr.length ? arr[arr.length - 1].text : subs[key];
+      return '<div class="chatrow" data-chat="' + key + '">' +
+        '<div class="cav">' + m.av + '</div>' +
+        '<div class="tt"><div class="nm">' + esc(key === 'notice' ? (nt.title || m.name) : m.name) + '</div>' +
+        '<div class="sb">' + esc(last) + '</div></div>' +
+        '<button class="btn line" data-chat="' + key + '">' + m.btn + '</button></div>';
+    }).join('');
+  }
+
+  let chatKey = null;
+  function openChat(key) {
+    chatKey = key;
+    const m = CHAT_META[key] || { name: '消息' };
+    const nt = (S.boot && S.boot.notice) || {};
+    el('chatName').textContent = key === 'notice' ? (nt.title || m.name) : m.name;
+    el('chatSub').textContent = key === 'kefu' ? ((S.boot.meta && S.boot.meta.kefu && S.boot.meta.kefu.workTime) || '') : '';
+    el('chatView').classList.add('on');
+    paintChat();
+  }
+  function paintChat() {
+    const body = el('chatBody');
+    if (!body || !chatKey) return;
+    const arr = chats()[chatKey] || [];
+    body.innerHTML = arr.map(function (m) {
+      return '<div class="bub ' + (m.me ? 'r' : 'l') + '">' + esc(m.text) + '</div>';
+    }).join('');
+    body.scrollTop = body.scrollHeight;
+  }
+  function closeChat() {
+    el('chatView').classList.remove('on');
+    chatKey = null;
+    renderChats();
+  }
+  function sendChat() {
+    const inp = el('chatInput');
+    const v = (inp.value || '').trim();
+    if (!v || !chatKey) return;
+    const d = chats();
+    (d[chatKey] = d[chatKey] || []).push({ me: true, t: Date.now(), text: v });
+    saveChats(d);
+    inp.value = '';
+    paintChat();
+    const key = chatKey;
+    const reply = {
+      kefu: '收到，客服看到会尽快回你。急单把订单号发过来，处理更快。',
+      worker: '收到，我马上看下你的订单，稍等。',
+      notice: ''
+    }[key];
+    if (reply) {
+      setTimeout(function () {
+        const dd = chats();
+        (dd[key] = dd[key] || []).push({ me: false, t: Date.now(), text: reply });
+        saveChats(dd);
+        if (chatKey === key) paintChat();
+        renderChats();
+      }, 1100);
+    }
   }
 
   /* ---------------- 客服 / 留言 ---------------- */
@@ -1417,28 +1658,32 @@ var PRESET = {
   function renderMe() {
     const u = S.user;
     const lv = levelInfo();
-    el('meHead').innerHTML = u
-      ? '<div class="av" style="background-image:url(\'' + (u.avatar || '') + '\')">' + (u.avatar ? '' : '👤') + '</div>' +
-        '<div><div class="nm">' + esc(u.nickname || '玩家') + '</div>' +
-        '<div class="lv">' + esc(lv.name) + ' · ' + esc(lv.tip) + '</div></div>' +
-        '<button class="set" id="btnProfile">设置</button>'
-      : '<div class="av">👤</div><div><div class="nm">未登录</div>' +
-        '<div class="lv">登录后可下单、查看订单</div></div>' +
-        '<button class="set" id="btnProfile">登录</button>';
-
     const activeCount = S.orders.filter((o) => ['pending_pay', 'pending_verify', 'waiting', 'grabbed', 'doing'].indexOf(o.status) >= 0).length;
-    el('meCards').innerHTML =
-      '<div class="mcard"><div class="v">' + activeCount + '</div><div class="k">进行中</div></div>' +
-      '<div class="mcard"><div class="v">¥' + money(u ? u.balance : 0) + '</div><div class="k">余额</div></div>' +
-      '<div class="mcard"><div class="v">' + esc(lv.name) + '</div><div class="k">等级</div></div>';
+
+    el('meHead').innerHTML =
+      '<div class="av" style="background-image:url(\'' + (u && u.avatar ? u.avatar : '') + '\')">' + (u && u.avatar ? '' : '👤') + '</div>' +
+      '<div><div class="nm">' + esc(u ? (u.nickname || '玩家') : '未登录') + '</div>' +
+        '<div class="lv"><span class="vip">VIP ' + esc(lv.name) + '</span>' +
+        esc(u ? lv.tip : '登录后可下单查订单') + '</div></div>' +
+      '<button class="set" id="btnProfile">⚙ 编辑资料</button>';
+
+    const g1 = [['🧾', '我的订单', 'orders'], ['💰', '钱包', 'wallet'], ['🎖️', '等级', 'level'], ['📣', '投诉', 'complain']];
+    const g2 = [['⭐', '关注', 'fav'], ['📦', '商品', 'goods'], ['🎧', '客服', 'kefu'], ['🎯', '入驻', 'apply']];
+    const cell = (it) => '<div class="g4" data-grid="' + it[2] + '"><div class="ic">' + it[0] + '</div><div class="lb">' + it[1] + '</div></div>';
+    el('meGrid1').innerHTML = g1.map(cell).join('');
+    el('meGrid2').innerHTML = g2.map(cell).join('');
+
+    if (el('orderHint')) {
+      el('orderHint').textContent = u
+        ? ('进行中 ' + activeCount + ' 单 · 余额 ¥' + money(u.balance))
+        : '登录后查看你的订单';
+    }
 
     el('meMenu').innerHTML = [
-      ['💰', '我的钱包', 'wallet'],
-      ['🧾', '我的留言', 'feedback'],
-      ['🎖️', '入驻申请（打手 / 客服）', 'apply'],
+      ['⚙️', '设置资料', 'profile'],
+      ['💬', '我的留言', 'feedback'],
       ['🎁', '礼物记录', 'gifts'],
-      ['🎧', '联系客服', 'kefu'],
-      ['⚙️', '清除本地登录状态', 'logout']
+      ['🧹', '清除本地登录状态', 'logout']
     ].map(([ic, lb, k]) => '<div class="mli" data-me="' + k + '"><span class="ic">' + ic + '</span>' +
       '<span>' + lb + '</span><span class="arw">›</span></div>').join('');
 
@@ -1456,6 +1701,20 @@ var PRESET = {
     const btn = el('btnProfile');
     if (btn) btn.addEventListener('click', () => (S.user ? openProfile() : ensureLogin()));
     loadOrders();
+  }
+
+  function openLevels() {
+    const levels = (S.boot.meta && S.boot.meta.levels) || [];
+    const cur = levelInfo();
+    const consume = Number((S.user && S.user.consume) || 0);
+    const html = '<div style="font-size:13px;margin-bottom:10px">当前累计消费 <b style="color:#e11d48">¥' + money(consume) + '</b></div>' +
+      levels.map(function (l) {
+        const on = l.name === cur.name;
+        return '<div style="display:flex;justify-content:space-between;padding:9px 11px;border-radius:10px;margin-bottom:6px;' +
+          (on ? 'background:#fff1f2;color:#be123c;font-weight:700' : 'background:#f6f7fa;color:#3c4150') + '">' +
+          '<span>' + esc(l.name) + (on ? ' · 当前' : '') + '</span><span>满 ¥' + money(l.need) + '</span></div>';
+      }).join('');
+    openSheet('会员等级', html);
   }
 
   async function refreshWallet() {
@@ -1977,6 +2236,8 @@ var PRESET = {
 
       const pgEl = closest('[data-pgender]');
       if (pgEl) { S.pGender = pgEl.dataset.pgender; renderPlayers(); return; }
+      const poEl = closest('[data-ponline]');
+      if (poEl) { S.pOnline = poEl.dataset.ponline; renderPlayers(); return; }
 
       const catEl = closest('[data-cat]');
       if (catEl) { S.catId = catEl.dataset.cat; S.subId = ''; renderCategory(); return; }
@@ -2049,10 +2310,35 @@ var PRESET = {
       const odEl = closest('[data-order]');
       if (odEl) { openOrderDetail(odEl.dataset.order); return; }
 
+      const gEl = closest('[data-grid]');
+      if (gEl) {
+        const gk = gEl.dataset.grid;
+        if (gk === 'orders') { switchTab('me'); el('orderTabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        else if (gk === 'wallet') { if (S.user) openWallet(); else ensureLogin(); }
+        else if (gk === 'level') { openLevels(); }
+        else if (gk === 'complain') {
+          switchTab('message');
+          setTimeout(function () { el('fbContent').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 260);
+        }
+        else if (gk === 'fav') {
+          S.orderTab = 'favorite';
+          Array.from(document.querySelectorAll('#orderTabs .tab')).forEach((x) => x.classList.toggle('on', x.dataset.tab === 'favorite'));
+          loadOrders();
+        }
+        else if (gk === 'goods') { switchTab('home'); }
+        else if (gk === 'kefu') { el('btnKefu').click(); }
+        else if (gk === 'apply') { if (S.user) openApply(); else ensureLogin(); }
+        return;
+      }
+
+      const chatEl = closest('[data-chat]');
+      if (chatEl) { openChat(chatEl.dataset.chat); return; }
+
       const meEl = closest('[data-me]');
       if (meEl) {
         const k = meEl.dataset.me;
         if (k === 'wallet') { if (S.user) openWallet(); else ensureLogin(); }
+        if (k === 'profile') { if (S.user) openProfile(); else ensureLogin(); }
         if (k === 'feedback') switchTab('message');
         if (k === 'apply') { if (S.user) openApply(); else ensureLogin(); }
         if (k === 'kefu') el('btnKefu').click();
@@ -2079,6 +2365,16 @@ var PRESET = {
             m.querySelector('#goFb').addEventListener('click', () => { closeSheet(); switchTab('message'); });
           });
       } catch (e) { toast(e.message); }
+    });
+
+    if (el('chatBack')) el('chatBack').addEventListener('click', closeChat);
+    if (el('chatSend')) el('chatSend').addEventListener('click', sendChat);
+    if (el('chatInput')) el('chatInput').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') { ev.preventDefault(); sendChat(); }
+    });
+    if (el('chatEmo')) el('chatEmo').addEventListener('click', () => {
+      const inp = el('chatInput');
+      if (inp) { inp.value = inp.value + '😊'; inp.focus(); }
     });
 
     el('notice').addEventListener('click', () => {
