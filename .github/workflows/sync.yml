@@ -22,10 +22,10 @@ jobs:
         with:
           ref: main
       - name: fetch site
-        run: curl -fsSL --max-time 40 --retry 2 -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IueWbu4NCoox6Hx0IqdcIU6pnjd"
+        run: curl -fsSL --max-time 40 --retry 2 -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Du2eb07ZvoHlMnxmSlPcvkuMn7e"
       - name: fetch admin
         run: |
-          curl -fsSL --max-time 60 --retry 3 -o admin.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YPhjbhToWol67LxfdJfcSbkNn7d"
+          curl -fsSL --max-time 60 --retry 3 -o admin.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Qqb8bZT0loWvrox5dXOcXE9hnyd"
           test -s admin.html.tmp
           head -c 200 admin.html.tmp | grep -qi '<!doctype'
           mv admin.html.tmp admin.html
