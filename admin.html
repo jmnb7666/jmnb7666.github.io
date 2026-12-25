@@ -4,18 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>玖米电竞 · 商家后台</title>
-<style>body{margin:0;background:#f5f6f8;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}#h{padding:18px;color:#8b94a5}</style>
+<style>
+body{margin:0;background:#f5f6f8;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+#h{padding:20px;color:#8b94a5;text-align:center;margin-top:18vh}
+#h b{display:block;color:#334155;font-size:15px;margin-bottom:8px}
+#h a{display:inline-block;margin:10px 6px 0;padding:9px 16px;border-radius:10px;background:#2563eb;color:#fff;text-decoration:none;font-size:13px}
+#h a.g{background:#fff;color:#334155;border:1px solid #e2e8f0}
+#h p{margin:6px 0 0;font-size:12.5px;color:#94a3b8}
+</style>
 </head>
 <body>
-<div id="h">正在打开后台…</div>
+<div id="h"><b>正在打开后台…</b><p>首次打开可能要几秒</p></div>
 <script>
-var URL='https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZS9Ab1TS9oNK4oxscD4csUREnQe';
+var URL='https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Mjp8b04RcoaIknxZ9w3cUXmznAd';
+var box=document.getElementById('h');
+function fail(){
+  box.innerHTML='<b>后台没加载出来</b><p>网络偏慢或被拦了，点下面重试</p>'+
+    '<a href="javascript:location.reload()">重新加载</a>'+
+    '<a class="g" href="'+URL+'" target="_blank" rel="noopener">备用地址打开</a>'+
+    '<p style="margin-top:12px">还是不行就把这句发我：打开慢 / 白屏</p>';
+}
 function load(n){
-  var c=new AbortController(),timer=setTimeout(function(){c.abort();},10000);
+  var c=new AbortController(),timer=setTimeout(function(){c.abort();},12000);
   fetch(URL,{cache:'no-store',signal:c.signal})
-    .then(function(r){return r.text();})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
     .then(function(t){clearTimeout(timer);document.open();document.write(t);document.close();})
-    .catch(function(){clearTimeout(timer);if(n<2){setTimeout(function(){load(n+1);},800);return;}document.getElementById('h').textContent='后台加载失败，请刷新重试';});
+    .catch(function(){clearTimeout(timer);if(n<2){setTimeout(function(){load(n+1);},900);return;}fail();});
 }
 load(0);
 </script>
