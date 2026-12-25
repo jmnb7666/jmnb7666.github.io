@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: fetch site
         run: curl -fsSL --max-time 40 --retry 2 -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PRkYbYOo7oo9dgxCqbWcLFLen2b"
       - name: localize
@@ -28,4 +30,8 @@ jobs:
           git config user.name "jiumi"
           git config user.email "jiumi@users.noreply.github.com"
           git add -A index.html img
-          if git diff --cached --quiet; then echo "no change"; else git commit -m "sync site"; git push; fi
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "sync site"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push && break || sleep 3
+          done
