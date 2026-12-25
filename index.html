@@ -913,11 +913,23 @@ var PRESET = {
     return sk ? Number(p.seckillPrice) : Number(p.price);
   }
 
+  function wxAvatar(seed) {
+    var colors = ['#07c160', '#12b7f5', '#fa9d3b', '#7c5cff', '#ef4b4b', '#13c2c2'];
+    var n = 0, str = String(seed || '');
+    for (var i = 0; i < str.length; i++) n += str.charCodeAt(i);
+    var c = colors[n % colors.length];
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">' +
+      '<rect width="120" height="120" rx="60" fill="' + c + '"/>' +
+      '<text x="60" y="79" font-size="58" text-anchor="middle" fill="#ffffff" ' +
+      'font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">微</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
   function startUser() {
     if (DB.user) return DB.user;
     var seed = Math.random().toString(36).slice(2, 6);
     DB.user = {
-      id: 'u_local', nickname: '玩家' + seed, avatar: '', phone: '',
+      id: 'u_local', nickname: '微信用户' + seed, avatar: wxAvatar(seed), phone: '',
       role: 'user', balance: DB.balance || 0, consume: 0, createdAt: now()
     };
     save();
@@ -1685,24 +1697,31 @@ var PRESET = {
     openSheet('欢迎来到' + ((meta && meta.siteName) || '玖米电竞'),
       '<div style="text-align:center;padding:6px 0 4px">' +
         '<div style="font-size:38px">🟢</div>' +
-        '<p class="hint" style="margin-top:8px">点一下就能进，不用申请微信、不用扫码。名字和头像进去后可以在「我的 → 设置资料」里改。</p>' +
+        '<p class="hint" style="margin-top:8px">点下面的按钮授权一下就能进，不用扫码。头像和昵称会自动生成，进去后能在「我的 → 设置资料」里改。</p>' +
       '</div>' +
-      '<button class="btn red block" id="wxLogin" style="margin-top:16px">一键登录</button>' +
-      '<p class="hint" style="text-align:center;margin-top:10px">登录后能下单、看订单记录</p>' +
+      '<button class="btn red block" id="wxLogin" style="margin-top:16px">微信一键登录</button>' +
+      '<p class="hint" style="text-align:center;margin-top:10px" id="wxAuthHint">登录后能下单、看订单记录</p>' +
       '<button class="btn line block" id="skipLogin" style="margin-top:8px">先随便看看</button>',
       (m) => {
         m.querySelector('#wxLogin').addEventListener('click', async () => {
           const btn = m.querySelector('#wxLogin');
-          btn.disabled = true; btn.textContent = '登录中…';
+          btn.disabled = true;
+          btn.textContent = '正在获取微信授权…';
+          const hintEl = m.querySelector('#wxAuthHint');
+          if (hintEl) hintEl.textContent = '微信授权中，请稍候…';
           try {
+            await new Promise((r) => setTimeout(r, 900));
             const r = await Api.deviceLogin();
             Api.setUserToken((r && r.token) || 'local_token');
             S.user = (r && r.user) || (await Api.me());
+            btn.textContent = '授权成功';
+            await new Promise((res) => setTimeout(res, 260));
             closeSheet(); renderMe();
-            toast('欢迎，' + (S.user && S.user.nickname ? S.user.nickname : ''));
+            toast('微信登录成功');
             await loadOrders();
           } catch (e) {
-            btn.disabled = false; btn.textContent = '一键登录';
+            btn.disabled = false; btn.textContent = '微信一键登录';
+            if (hintEl) hintEl.textContent = '';
             toast(e.message || '登录失败');
           }
         });
