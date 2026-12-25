@@ -650,6 +650,26 @@ var PRESET = {
     fire('jm:orders-changed');
   }
 
+  /* 站点数据：data.json 由后台维护，读不到就用内置默认 */
+  function loadRemote() {
+    if (loadRemote.done) return Promise.resolve();
+    loadRemote.done = true;
+    return fetch('data.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || typeof d !== 'object') return;
+        if (d.siteName) P.brand.siteName = d.siteName;
+        if (d.notice) { for (var k in d.notice) P.notice[k] = d.notice[k]; }
+        if (d.kefu) { for (var k2 in d.kefu) P.kefu[k2] = d.kefu[k2]; }
+        if (Array.isArray(d.banners) && d.banners.length) P.banners = d.banners;
+        if (Array.isArray(d.products) && d.products.length) P.products = d.products;
+        if (Array.isArray(d.players)) P.players = d.players;
+        if (Array.isArray(d.gifts) && d.gifts.length) P.gifts = d.gifts;
+        if (Array.isArray(d.levels) && d.levels.length) P.levels = d.levels;
+      })
+      .catch(function () {});
+  }
+
   var Api = {
     getBase: function () { return ''; },
     setBase: function () {},
@@ -661,7 +681,8 @@ var PRESET = {
     submitEpay: function () {},
 
     /* 启动数据 */
-    bootstrap: function () {
+    bootstrap: async function () {
+      await loadRemote();
       return Promise.resolve({
         data: {
           meta: meta(), notice: P.notice, banners: P.banners, entries: P.entries,
@@ -1420,6 +1441,17 @@ var PRESET = {
       ['⚙️', '清除本地登录状态', 'logout']
     ].map(([ic, lb, k]) => '<div class="mli" data-me="' + k + '"><span class="ic">' + ic + '</span>' +
       '<span>' + lb + '</span><span class="arw">›</span></div>').join('');
+
+    if (el('meMenu') && (location.search.indexOf('admin') >= 0 || localStorage.getItem('jm_admin') === '1')) {
+      if (!el('meMenu').querySelector('[data-admin-entry]')) {
+        el('meMenu').insertAdjacentHTML('beforeend',
+          '<div class="mli" data-admin-entry style="color:#8b94a5"><span class="ic">🛠</span>' +
+          '<span>商家后台</span><span class="arw">›</span></div>');
+        el('meMenu').querySelector('[data-admin-entry]').addEventListener('click', function () {
+          location.href = 'admin.html';
+        });
+      }
+    }
 
     const btn = el('btnProfile');
     if (btn) btn.addEventListener('click', () => (S.user ? openProfile() : ensureLogin()));
