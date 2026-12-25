@@ -170,6 +170,30 @@ a{color:inherit;text-decoration:none}
 .mcard{background:#fff;border-radius:14px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
 .mcard .v{font-size:16px;font-weight:800;color:var(--ink)}
 .mcard .k{font-size:11.5px;color:var(--muted);margin-top:2px}
+/* 我的页 v2：订单五入口 / 双卡 / 更多功能 / 底部授权 */
+.mecard{margin:12px;background:#fff;border-radius:18px;padding:14px 14px 6px;box-shadow:var(--shadow)}
+.mech{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mech b{font-size:14.5px;font-weight:800}
+.mech .more{font-size:12px;color:#9aa1ae}
+.meo5{display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:8px}
+.meo5 .io{text-align:center;padding:2px 0;border-radius:12px}
+.meo5 .io:active{background:#f6f7fa}
+.meo5 .io .ic{width:26px;height:26px;margin:0 auto;color:#E23A2A;display:flex;align-items:center;justify-content:center}
+.meo5 .io .ic svg{width:23px;height:23px}
+.meo5 .io .lb{font-size:11.5px;color:var(--ink2);margin-top:6px;font-weight:600}
+.meduo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 12px}
+.meduo > div{border-radius:18px;padding:14px;color:#fff;box-shadow:var(--shadow)}
+.medk{background:linear-gradient(135deg,#20242e,#3a2028)}
+.medk .t{font-size:12px;opacity:.72}
+.medk .v{font-size:23px;font-weight:900;margin-top:6px;letter-spacing:-.5px}
+.mekf{background:linear-gradient(135deg,#E23A2A,#b5142a)}
+.mekf .t{font-size:12px;opacity:.85}
+.mekf .v{font-size:17px;font-weight:900;margin-top:9px}
+.megrid{display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:8px}
+.megrid .g4{padding:6px 2px}
+.mever{text-align:center;font-size:11.5px;color:#a9b0bd;padding:12px 12px 2px}
+.sitefooter{text-align:center;font-size:11.5px;color:#b3b9c5;padding:18px 12px 28px;letter-spacing:.4px}
+
 .mlist{margin:12px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
 .mli{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line);font-size:13.5px}
 .mli:last-child{border-bottom:0}
@@ -576,6 +600,14 @@ input:focus,textarea:focus,select:focus{border-color:#E23A2A}
 .sdtb .si i{position:absolute;top:-1px;left:50%;margin-left:6px;font-style:normal;display:inline-block;
   min-width:15px;height:15px;line-height:15px;border-radius:8px;background:#E23A2A;color:#fff;font-size:9.5px;padding:0 3px}
 .sdpre{font-size:13px;font-weight:800;color:#E23A2A;background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:0 8px;line-height:34px;flex:0 0 auto}
+
+/* 宽屏（平板 / 电脑）：整站居中成手机宽度，像小程序窗口 */
+@media (min-width:760px){
+  body{background:#f0e6d2}
+  .shell{max-width:600px;box-shadow:0 0 0 1px rgba(120,60,20,.10),0 24px 70px rgba(80,40,10,.16);border-radius:0}
+  .tabbar{left:50%;right:auto;width:calc(100% - 24px);max-width:576px;transform:translateX(-50%)}
+  .topbar,.mecard,.meduo,.mlist,.grid4,.order,.sec,.tabs,.me-head,.cat-row,.hero{margin-left:auto;margin-right:auto;max-width:576px}
+}
 </style>
 </head>
 <body>
@@ -647,9 +679,31 @@ input:focus,textarea:focus,select:focus{border-color:#E23A2A}
   <!-- 我 -->
   <section class="view" id="view-me">
     <div class="me-head" id="meHead"></div>
-    <div class="grid4" id="meGrid1" style="margin-top:12px"></div>
-    <div class="grid4" id="meGrid2" style="margin-top:10px"></div>
-    <div class="sec" style="margin-top:18px"><h2>我的订单</h2><span class="sub" id="orderHint"></span></div>
+
+    <div class="mecard">
+      <div class="mech"><b>我的订单</b><span class="more" data-me-all>全部 ›</span></div>
+      <div class="meo5" id="meO5"></div>
+    </div>
+
+    <div class="meduo">
+      <div class="medk" data-grid="wallet">
+        <div class="t">我的余额 ›</div>
+        <div class="v">¥<span id="meBal">0</span></div>
+      </div>
+      <div class="mekf" data-grid="kefu">
+        <div class="t">实时在线</div>
+        <div class="v">联系客服</div>
+      </div>
+    </div>
+
+    <div class="mecard">
+      <div class="mech"><b>更多功能</b></div>
+      <div class="megrid" id="meGrid2"></div>
+    </div>
+
+    <div class="mever">当前版本 <b id="meVer">1.1</b></div>
+
+    <div class="sec" style="margin-top:14px"><h2>订单记录</h2><span class="sub" id="orderHint"></span></div>
     <div class="tabs" id="orderTabs">
       <div class="tab on" data-tab="active">进行中</div>
       <div class="tab" data-tab="done">已完成</div>
@@ -1217,6 +1271,7 @@ var PRESET = {
       var list = DB.orders.map(viewOrder);
       if (tab === 'done') return Promise.resolve(list.filter(function (o) { return o.status === 'done' || Number(o.refundStatus) === 2; }));
       if (tab === 'favorite') return Promise.resolve(list.filter(function (o) { return o.favorite; }));
+      if (tab === 'all') return Promise.resolve(list);
       return Promise.resolve(list.filter(function (o) { return ['pending_pay', 'pending_verify', 'waiting', 'grabbed', 'doing'].indexOf(o.status) >= 0; }));
     },
     orderDetail: function (id) {
@@ -1630,6 +1685,7 @@ var PRESET = {
       renderKefu();
       renderChats();
       renderMe();
+      mountFooters();
     } catch (e) {
       toast(e.message || '加载失败，请确认后端已启动');
       document.body.insertAdjacentHTML('afterbegin',
@@ -1758,6 +1814,16 @@ var PRESET = {
       return '<div class="ti' + (n.key === S.tab ? ' on' : '') + '" data-tab="' + esc(n.key) + '">' +
         ic + '<span>' + esc(n.label) + '</span></div>';
     }).join('');
+  }
+
+  /* 每个 tab 页面底部统一挂版权行（玖梦网络科技 正版授权） */
+  function mountFooters() {
+    ['home', 'category', 'players', 'message', 'me'].forEach(function (k) {
+      const v = el('view-' + k);
+      if (v && !v.querySelector('.sitefooter')) {
+        v.insertAdjacentHTML('beforeend', '<div class="sitefooter">玖梦网络科技 · 正版授权</div>');
+      }
+    });
   }
 
   function switchTab(key) {
@@ -2197,7 +2263,13 @@ var PRESET = {
     goods: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.4 8 4.2v8.8l-8 4.2-8-4.2V7.6z"/><path d="m4 7.6 8 4.2 8-4.2M12 11.8v8.8"/></svg>',
     kefu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 13.6v-1.4a7.4 7.4 0 0 1 14.8 0v1.4"/><rect x="3" y="12.8" width="3.6" height="6" rx="1.6"/><rect x="17.4" y="12.8" width="3.6" height="6" rx="1.6"/><path d="M19.2 18.8v.6a2.6 2.6 0 0 1-2.6 2.6h-2.4"/></svg>',
     apply: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>',
-    staff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="5.2" width="17.2" height="13.6" rx="2.6"/><circle cx="8.8" cy="11" r="1.9"/><path d="M5.6 16.2c.5-1.6 1.7-2.4 3.2-2.4s2.7.8 3.2 2.4M14.6 9.8h3.6M14.6 12.8h3.6"/></svg>'
+    staff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="5.2" width="17.2" height="13.6" rx="2.6"/><circle cx="8.8" cy="11" r="1.9"/><path d="M5.6 16.2c.5-1.6 1.7-2.4 3.2-2.4s2.7.8 3.2 2.4M14.6 9.8h3.6M14.6 12.8h3.6"/></svg>',
+    feedback: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 11.6a7.4 7.4 0 0 1-7.4 7.4H7.8L4 22v-5.9a7.4 7.4 0 0 1 7.4-10.9 7.4 7.4 0 0 1 8.8 6.4Z"/></svg>',
+    gifts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="9.2" width="16.8" height="11.2" rx="2"/><path d="M3.6 13.4h16.8M12 9.2v11.2"/><path d="M8.4 9.2a2.4 2.4 0 1 1 0-4.8c1.9 0 3.6 4.8 3.6 4.8s1.7-4.8 3.6-4.8a2.4 2.4 0 1 1 0 4.8"/></svg>',
+    wait: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.8"/></svg>',
+    doing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 3.4 5.6 13.4h5.2l-1 7.2 7.6-10h-5.2z"/></svg>',
+    done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="m8.2 12.2 2.6 2.6 5-5.4"/></svg>',
+    all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 7h15.2M4.4 12h15.2M4.4 17h9.6"/></svg>'
   };
 
   function renderMe() {
@@ -2223,13 +2295,34 @@ var PRESET = {
         '<div><b>' + esc(lv.name) + '</b><span>会员等级</span></div>' +
       '</div>';
 
-    const g1 = [['orders', '我的订单'], ['wallet', '钱包'], ['level', '等级'], ['complain', '投诉']];
-    const g2 = [['staff', '打手后台'], ['fav', '关注'], ['goods', '商品'], ['kefu', '客服']];
-    const cell = (it) => '<div class="g4" data-grid="' + it[0] + '"><div class="ic">' +
-      (ME_ICON[it[0]] || '') + '</div><div class="lb">' + it[1] + '</div></div>';
-    el('meGrid1').innerHTML = g1.map(cell).join('');
-    el('meGrid2').innerHTML = g2.map(cell).join('');
+    // 订单五入口（参考商城"我的"结构）
+    const o5 = [
+      ['wait', '待接单', 'active'],
+      ['doing', '服务中', 'active'],
+      ['done', '已完成', 'done'],
+      ['fav', '收藏', 'favorite'],
+      ['all', '全部', 'all']
+    ];
+    if (el('meO5')) {
+      el('meO5').innerHTML = o5.map(function (it) {
+        return '<div class="io" data-o5="' + it[2] + '"><div class="ic">' + (ME_ICON[it[0]] || '') +
+          '</div><div class="lb">' + it[1] + '</div></div>';
+      }).join('');
+    }
 
+    // 更多功能：4 列两行
+    const g2 = [
+      ['wallet', '钱包', 'grid'], ['level', '会员等级', 'grid'], ['complain', '订单投诉', 'grid'], ['staff', '打手后台', 'grid'],
+      ['fav', '我的关注', 'grid'], ['goods', '商品', 'grid'], ['feedback', '我的留言', 'me'], ['gifts', '礼物记录', 'me']
+    ];
+    if (el('meGrid2')) {
+      el('meGrid2').innerHTML = g2.map(function (it) {
+        return '<div class="g4" data-' + it[2] + '="' + it[0] + '"><div class="ic">' + (ME_ICON[it[0]] || '') +
+          '</div><div class="lb">' + it[1] + '</div></div>';
+      }).join('');
+    }
+
+    if (el('meBal')) el('meBal').textContent = money(u ? u.balance : 0);
     if (el('orderHint')) {
       el('orderHint').textContent = u
         ? ('进行中 ' + activeCount + ' 单 · 余额 ¥' + money(u.balance))
@@ -3495,6 +3588,22 @@ var PRESET = {
       const favEl = closest('[data-fav]');
       if (favEl) {
         Api.favoriteOrder(favEl.dataset.fav).then(() => loadOrders()).catch((err) => toast(err.message));
+        return;
+      }
+
+      const o5El = closest('[data-o5]');
+      if (o5El) {
+        S.orderTab = o5El.dataset.o5;
+        Array.from(document.querySelectorAll('#orderTabs .tab')).forEach((x) => x.classList.toggle('on', x.dataset.tab === S.orderTab));
+        loadOrders();
+        if (el('orderTabs')) el('orderTabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (closest('[data-me-all]')) {
+        S.orderTab = 'all';
+        Array.from(document.querySelectorAll('#orderTabs .tab')).forEach((x) => x.classList.remove('on'));
+        loadOrders();
+        if (el('orderTabs')) el('orderTabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
 
