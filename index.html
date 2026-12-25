@@ -13,15 +13,15 @@
    手机竖屏满宽 / 平板横屏 4 列 / 桌面居中限宽 4 列
    ============================================================ */
 :root{
-  --red:#e11d48; --red-d:#be123c; --ink:#111827; --ink2:#374151;
-  --bg:#f4f5f7; --card:#fff; --line:#e9ebf0; --muted:#8b94a5;
-  --gold:#f59e0b; --green:#16a34a; --radius:14px;
-  --nav-h:58px; --shadow:0 4px 16px rgba(17,24,39,.06);
+  --red:#E23A2A; --red-d:#C22A1C; --ink:#171310; --ink2:#4A423C;
+  --bg:#FBF2DE; --card:#fff; --line:#F0E4CB; --muted:#9A8F80;
+  --gold:#F0A32A; --green:#1FA45B; --radius:14px;
+  --nav-h:60px; --shadow:0 6px 18px rgba(120,60,20,.10);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-  background:#e7e9ee;color:var(--ink);font-size:14px;line-height:1.55}
+  background:#EDE2CC;color:var(--ink);font-size:14px;line-height:1.55}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit;font-size:inherit}
 input,textarea,select{font-family:inherit;font-size:14px;color:var(--ink);width:100%;
   padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none}
@@ -32,23 +32,26 @@ a{color:inherit;text-decoration:none}
 
 /* ---------- 外壳 ---------- */
 .shell{max-width:1180px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;
-  box-shadow:0 0 40px rgba(17,24,39,.08);padding-bottom:calc(var(--nav-h) + 16px)}
+  padding-bottom:96px}
 .view{display:none}
 .view.active{display:block;animation:fade .16s ease}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 /* ---------- 顶部 ---------- */
-.topbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);
-  padding:10px 12px;display:flex;align-items:center;gap:10px}
-.brand{font-weight:800;font-size:16px;white-space:nowrap;letter-spacing:.5px}
-.brand i{color:var(--red);font-style:normal}
-.search{flex:1;display:flex;align-items:center;gap:8px;background:#f1f3f7;border-radius:20px;padding:7px 14px}
-.search input{border:0;background:none;padding:0;font-size:13px}
-.ico-btn{width:34px;height:34px;border-radius:10px;background:#f1f3f7;display:flex;
-  align-items:center;justify-content:center;font-size:16px;flex:0 0 auto}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(251,242,222,.94);backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);border:0;padding:12px 12px 8px;display:flex;align-items:center;gap:10px}
+.brand{display:none}
+.search{flex:1;display:flex;align-items:center;gap:9px;background:#fff;border-radius:999px;height:46px;
+  padding:0 16px;box-shadow:0 3px 12px rgba(150,90,30,.09)}
+.search span{font-size:16px;opacity:.32;line-height:1}
+.search input{border:0;background:none;padding:0;font-size:13.5px;height:100%}
+.search input::placeholder{color:#B6AC9A}
+.ico-btn{width:46px;height:46px;border-radius:50%;background:#fff;display:flex;
+  align-items:center;justify-content:center;font-size:18px;flex:0 0 auto;box-shadow:0 3px 12px rgba(150,90,30,.09)}
 
 /* ---------- 轮播 ---------- */
-.swiper{position:relative;margin:12px;border-radius:18px;overflow:hidden;height:172px;background:#1b1f27}
+.swiper{position:relative;margin:10px 12px 0;border-radius:16px;overflow:hidden;height:174px;
+  background:#171310;box-shadow:0 8px 22px rgba(90,30,10,.16)}
 .swiper .track{display:flex;height:100%;transition:transform .42s ease}
 .slide{min-width:100%;height:100%;position:relative;background:#1b1f27 center/cover no-repeat;
   display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff}
@@ -61,20 +64,20 @@ a{color:inherit;text-decoration:none}
 .dots i.on{width:14px;background:#fff}
 
 /* ---------- 公告 ---------- */
-.notice{margin:0 12px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;
-  padding:10px 12px;box-shadow:var(--shadow);font-size:13px;color:var(--ink2)}
-.notice .tag{flex:0 0 auto;background:#fff1f2;color:var(--red);font-size:11px;font-weight:700;
-  padding:2px 7px;border-radius:6px}
+.notice{margin:10px 12px 0;display:flex;align-items:center;gap:9px;background:#fff;border-radius:999px;
+  padding:11px 15px;box-shadow:0 4px 14px rgba(150,90,30,.07);font-size:12.5px;color:#6B6154}
+.notice .tag{flex:0 0 auto;color:var(--red);font-size:13px;font-weight:700;background:none;padding:0}
 .notice .txt{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .notice .arw{color:var(--muted);font-size:12px}
 
 /* ---------- 四宫格 ---------- */
-.entries{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px}
-.entry{background:#fff;border-radius:14px;padding:12px 6px;text-align:center;box-shadow:var(--shadow)}
-.entry .sq{width:38px;height:38px;margin:0 auto 6px;border-radius:12px;background:#fff1f2;
-  display:flex;align-items:center;justify-content:center;font-size:19px;overflow:hidden}
+.entries{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:14px 12px 4px}
+.entry{background:none;border-radius:0;padding:0;text-align:center;box-shadow:none}
+.entry .sq{width:100%;aspect-ratio:1/1;margin:0 0 7px;border-radius:11px;background:#171310;
+  display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;
+  box-shadow:0 6px 16px rgba(80,30,10,.20)}
 .entry .sq img{width:100%;height:100%;object-fit:cover}
-.entry .lb{font-size:12px;color:var(--ink2);font-weight:600}
+.entry .lb{font-size:12.5px;color:#D8382A;font-weight:700;letter-spacing:.3px}
 
 /* ---------- 限时秒杀 ---------- */
 .sec{margin:16px 12px 0;display:flex;align-items:center;gap:8px}
@@ -400,7 +403,9 @@ td .act{display:flex;gap:6px;flex-wrap:wrap}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);margin:0 12px;background:#fff;border-radius:16px;
   padding:14px 4px;box-shadow:var(--shadow)}
 .g4{text-align:center;padding:4px 2px;border-radius:12px}
-.g4 .ic{font-size:22px;line-height:1.2}
+.g4 .ic{width:30px;height:30px;margin:0 auto;color:#E23A2A;display:flex;align-items:center;justify-content:center}
+.g4 .ic svg{width:24px;height:24px}
+.g4{position:relative}
 .g4 .lb{font-size:11.5px;color:var(--ink2);margin-top:7px;font-weight:600}
 .g4:active{background:#f6f7fa}
 .me-head .vip{display:inline-block;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#442b00;
@@ -408,6 +413,93 @@ td .act{display:flex;gap:6px;flex-wrap:wrap}
 .me-head .set{display:flex;align-items:center;gap:3px;white-space:nowrap;font-size:11.5px;
   padding:5px 10px;border-radius:18px}
 .me-head .lv{line-height:1.5;max-width:190px}
+/* ===== 主题 v3：对齐参考站 ===== */
+.sec{margin:18px 14px 2px}
+.sec h2{font-size:19px;font-weight:900;letter-spacing:.2px;color:#171310}
+.sec .sub{font-size:12px;color:#A2957F}
+.skwrap{margin:14px 12px 0;background:#fff;border-radius:16px;padding:14px 0 12px;
+  box-shadow:0 6px 18px rgba(120,60,20,.09)}
+.skhead{display:flex;align-items:center;padding:0 14px 10px}
+.skhead .hl{display:flex;align-items:baseline;gap:9px;min-width:0}
+.skhead h2{font-size:21px;font-weight:900;letter-spacing:.5px;color:#171310;white-space:nowrap}
+.skhead .hl span{font-size:12px;color:#A2957F;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skhead .cd{margin-left:auto;flex:0 0 auto;background:#171310;color:#fff;font-size:11.5px;
+  padding:3px 9px;border-radius:20px;font-variant-numeric:tabular-nums}
+.seckill{display:flex;gap:10px;overflow-x:auto;padding:2px 14px 2px;scroll-snap-type:x mandatory}
+.sk-card{flex:0 0 290px;background:#FFFDF8;border:1px solid #F4E8D0;border-radius:14px;padding:10px;
+  display:flex;gap:11px;scroll-snap-align:start;align-items:center}
+.sk-card .im{width:86px;height:86px;border-radius:10px;flex:0 0 auto;background:#F2EAD8 center/cover no-repeat}
+.sk-card .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.sk-card .nm{font-size:14px;font-weight:700;line-height:1.35;color:#171310;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sk-card .pr{color:#E23A2A;font-weight:900;font-size:21px;display:flex;align-items:baseline;gap:6px}
+.sk-card .pr small{font-size:12px;font-weight:700}
+.sk-card .pr s{color:#B6AC9A;font-weight:400;font-size:11.5px;text-decoration:line-through}
+.sk-card .buy{align-self:flex-start;background:linear-gradient(135deg,#F04A34,#D02A17);color:#fff;
+  font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;box-shadow:0 4px 12px rgba(208,42,23,.26)}
+.product{border-radius:13px;box-shadow:0 5px 16px rgba(120,60,20,.09);background:#fff}
+.product .nm{font-size:13.5px;font-weight:700;color:#171310}
+.product .ds{color:#A2957F}
+.product .pr{font-size:17px;font-weight:900;color:#E23A2A}
+.product .go{color:#B08663;border-color:#F0E4CB;background:#FFFDF8}
+.sortrow{padding:10px 12px 0}
+.chip{background:#fff;border-color:#F0E4CB;color:#6B6154}
+.chip.on{background:#E23A2A;border-color:#E23A2A;color:#fff}
+.cat-rail{background:#FFFDF8;border-right:1px solid #F0E4CB}
+.cat-rail .ri{color:#6B6154}
+.cat-rail .ri.on{color:#E23A2A;background:#fff;font-weight:800}
+.cat-rail .ri.on::before{background:#E23A2A}
+.cat-main{background:#FBF2DE}
+.rowcard{background:#fff;border-radius:13px;box-shadow:0 5px 16px rgba(120,60,20,.08)}
+.rowcard .rc .pr{color:#E23A2A;font-weight:900}
+.rowcard .rc .nm{color:#171310}
+.filterbar .fr .lab{color:#A2957F}
+.player{background:#fff;border-radius:14px;box-shadow:0 5px 16px rgba(120,60,20,.08)}
+.player .nm{color:#171310}
+.player .in{color:#A2957F}
+.player .acts .btn.gold{background:linear-gradient(135deg,#FFC24A,#F0A32A);color:#4A2A00}
+.player .acts .btn.red{background:linear-gradient(135deg,#F04A34,#D02A17);box-shadow:0 4px 12px rgba(208,42,23,.26)}
+.chatrow{border-radius:14px;box-shadow:0 5px 16px rgba(120,60,20,.08)}
+.chatrow .cav{background:#FBF2DE}
+.chatrow .tt .nm{color:#171310}
+.chatview{background:#F7EEDB}
+.chatview .ch{background:#fff;border-bottom:1px solid #F0E4CB}
+.bub.l{background:#fff;box-shadow:0 4px 14px rgba(120,60,20,.08)}
+.bub.r{background:linear-gradient(135deg,#F04A34,#D02A17)}
+.chatfoot{background:#fff;border-top:1px solid #F0E4CB}
+.chatfoot input{background:#F7F1E3;border-color:#EFE2C8}
+.me-head{background:linear-gradient(135deg,#1C1512,#3C1109 55%,#7E1B0E);border-radius:18px;
+  box-shadow:0 10px 26px rgba(120,40,10,.22)}
+.me-head::after{background:radial-gradient(circle,rgba(240,74,52,.55),transparent 70%)}
+.me-head .nm{font-size:17px;font-weight:900}
+.me-head .vip{background:linear-gradient(135deg,#FFC24A,#F0A32A);color:#4A2A00}
+.me-head .set{background:rgba(255,255,255,.16);color:#fff}
+.grid4{background:#fff;border-radius:16px;box-shadow:0 5px 16px rgba(120,60,20,.08)}
+.g4 .lb{color:#4A423C}
+.g4:active{background:#FBF2DE}
+.mlist{background:#fff;border-radius:16px;box-shadow:0 5px 16px rgba(120,60,20,.08)}
+.mli{color:#3A332D;border-color:#F6EDDB}
+.mli .ic{background:#FDF2E4;color:#E23A2A}
+.mli .ic svg{width:17px;height:17px}
+.tabs .tab{background:#fff;color:#6B6154;box-shadow:0 3px 10px rgba(120,60,20,.06)}
+.tabs .tab.on{background:#E23A2A;color:#fff}
+.order{background:#fff;border-radius:14px;box-shadow:0 5px 16px rgba(120,60,20,.08)}
+.kefu{background:#fff;box-shadow:0 5px 16px rgba(120,60,20,.08)}
+.fb{background:#fff;box-shadow:0 5px 16px rgba(120,60,20,.08)}
+.btn.red{background:linear-gradient(135deg,#F04A34,#D02A17);box-shadow:0 4px 12px rgba(208,42,23,.26)}
+.btn.line{background:#fff;border-color:#F0E4CB;color:#6B6154}
+.empty{color:#A2957F}
+input,textarea,select{background:#fff;border-color:#EFE2C8}
+input:focus,textarea:focus,select:focus{border-color:#E23A2A}
+
+/* 悬浮胶囊 tabbar */
+.tabbar{left:12px;right:12px;bottom:10px;border:0;border-radius:26px;height:60px;padding:0;
+  background:rgba(255,255,255,.97);box-shadow:0 10px 28px rgba(120,60,20,.20)}
+.tabbar .ti{color:#9C9078;font-weight:600;gap:3px}
+.tabbar .ti svg{width:23px;height:23px;display:block}
+.tabbar .ti span{font-size:11px;letter-spacing:.2px}
+.tabbar .ti.on{color:#E23A2A;font-weight:800}
+.tabbar .ti .em{display:none}
 </style>
 </head>
 <body>
@@ -429,11 +521,13 @@ td .act{display:flex;gap:6px;flex-wrap:wrap}
       <span class="tag">公告</span><span class="txt" id="noticeTxt"></span><span class="arw">›</span>
     </div>
     <div class="entries" id="entries"></div>
-    <div class="actbar" id="skHead" style="display:none">
-      <span class="t">限时活动</span><span class="s" id="skOff">名额有限，先到先得</span>
-      <span class="cd countdown" id="skTimer">00:00:00</span>
+    <div class="skwrap" id="skWrap" style="display:none">
+      <div class="skhead" id="skHead">
+        <div class="hl"><h2>限时秒杀</h2><span id="skOff">抢购优惠，数量有限</span></div>
+        <span class="cd countdown" id="skTimer">00:00:00</span>
+      </div>
+      <div class="seckill" id="seckill"></div>
     </div>
-    <div class="seckill" id="seckill" style="display:none"></div>
     <div class="sec"><h2>热门好单</h2><span class="sub" id="prodCount"></span></div>
     <div class="products" id="products"></div>
   </section>
@@ -542,10 +636,10 @@ var PRESET = {
 
   /* 四宫格入口 */
   entries: [
-    { id: 'e1', label: '在线客服', icon: '🎧', type: 'page', value: 'kefu' },
-    { id: 'e2', label: '考核入驻', icon: '🎖️', type: 'page', value: 'players' },
-    { id: 'e3', label: '老板权益', icon: '👑', type: 'page', value: 'me' },
-    { id: 'e4', label: '售后客服', icon: '🛠️', type: 'page', value: 'message' }
+    { id: 'e1', label: '在线客服', icon: '🎧', img: 'img/e1.jpg', type: 'page', value: 'kefu' },
+    { id: 'e2', label: '考核入驻', icon: '🎖️', img: 'img/e2.jpg', type: 'page', value: 'players' },
+    { id: 'e3', label: '老板权益', icon: '👑', img: 'img/e3.jpg', type: 'page', value: 'me' },
+    { id: 'e4', label: '售后客服', icon: '🛠️', img: 'img/e4.jpg', type: 'page', value: 'message' }
   ],
 
   /* 栏目 + 子栏目（子栏目 id 会被商品的 subCategoryId 用到） */
@@ -1226,12 +1320,20 @@ var PRESET = {
   }
 
   /* ---------------- 底部导航 ---------------- */
+  const NAV_ICON = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 10.6 12 3.4l8.6 7.2"/><path d="M5.7 9.6V20.2h12.6V9.6"/><path d="M10 20.2v-5.6h4v5.6"/></svg>',
+    category: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.6" y="3.6" width="7" height="7" rx="1.8"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.8"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.8"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.8"/></svg>',
+    players: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="7.4" width="18.8" height="10.6" rx="4.2"/><path d="M7.4 11.2v3.6M5.6 13h3.6"/><circle cx="16.4" cy="11.9" r="1.05" fill="currentColor" stroke="none"/><circle cx="18.6" cy="14.1" r="1.05" fill="currentColor" stroke="none"/></svg>',
+    message: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 11.8a7.7 7.7 0 0 1-7.7 7.7H7.6L3.6 22v-6.1a7.7 7.7 0 0 1 7.7-11.3 7.7 7.7 0 0 1 9.1 7.2Z"/></svg>',
+    me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20.2c.8-3.9 3.7-5.9 7.4-5.9s6.6 2 7.4 5.9"/></svg>'
+  };
   function renderNav() {
     const nav = ((S.boot.meta && S.boot.meta.nav) || []).filter((n) => n.show !== false);
-    el('tabbar').innerHTML = nav.map((n) =>
-      '<div class="ti' + (n.key === S.tab ? ' on' : '') + '" data-tab="' + esc(n.key) + '">' +
-        (n.img ? '<img src="' + esc(n.img) + '" alt="">' : '<span class="em">' + esc(n.icon || '•') + '</span>') +
-        '<span>' + esc(n.label) + '</span></div>').join('');
+    el('tabbar').innerHTML = nav.map((n) => {
+      const ic = NAV_ICON[n.key] || '<span class="em">' + esc(n.icon || '•') + '</span>';
+      return '<div class="ti' + (n.key === S.tab ? ' on' : '') + '" data-tab="' + esc(n.key) + '">' +
+        ic + '<span>' + esc(n.label) + '</span></div>';
+    }).join('');
   }
 
   function switchTab(key) {
@@ -1317,8 +1419,14 @@ var PRESET = {
     const list = seckillList();
     const box = el('seckill');
     const head = el('skHead');
-    if (!list.length) { box.style.display = 'none'; head.style.display = 'none'; return; }
-    box.style.display = 'flex'; head.style.display = 'flex';
+    if (!list.length) {
+      box.style.display = 'none';
+      if (head) head.style.display = 'none';
+      if (el('skWrap')) el('skWrap').style.display = 'none';
+      return;
+    }
+    if (el('skWrap')) el('skWrap').style.display = 'block';
+    box.style.display = 'flex';
     var offEl = el('skOff');
     if (offEl) {
       var best = 0;
@@ -1332,7 +1440,8 @@ var PRESET = {
       '<div class="sk-card" data-product="' + esc(p.id) + '">' +
         '<div class="im" style="background-image:url(\'' + (p.img || '') + '\')"></div>' +
         '<div class="bd"><div class="nm">' + esc(p.name) + '</div>' +
-        '<div class="pr">¥' + money(p.seckillPrice) + '<s>¥' + money(p.price) + '</s></div></div></div>').join('');
+        '<div class="pr"><small>¥</small>' + money(p.seckillPrice) + '<s>¥' + money(p.price) + '</s></div>' +
+        '<span class="buy">去抢购</span></div></div>').join('');
     tickSeckill();
   }
   let skTimer = null;
@@ -1655,6 +1764,17 @@ var PRESET = {
     return { name: cur.name, percent, tip };
   }
 
+  const ME_ICON = {
+    orders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.6h9.2L19 7.4v13H6z"/><path d="M9 8.4h5M9 12h6M9 15.6h4"/></svg>',
+    wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="6.2" width="17.6" height="12.4" rx="3"/><path d="M3.2 10.2h17.6"/><circle cx="16.6" cy="14.2" r="1.15" fill="currentColor" stroke="none"/></svg>',
+    level: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 17.4V9.2l3.6 2.2L12 6l3.8 5.4 3.6-2.2v8.2z"/><path d="M4.6 20.4h14.8"/></svg>',
+    complain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.6v4.2l9.2 5.2V4.4z"/><path d="M17 8.6a5 5 0 0 1 0 6.8"/></svg>',
+    fav: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4.4 2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8z"/></svg>',
+    goods: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.4 8 4.2v8.8l-8 4.2-8-4.2V7.6z"/><path d="m4 7.6 8 4.2 8-4.2M12 11.8v8.8"/></svg>',
+    kefu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 13.6v-1.4a7.4 7.4 0 0 1 14.8 0v1.4"/><rect x="3" y="12.8" width="3.6" height="6" rx="1.6"/><rect x="17.4" y="12.8" width="3.6" height="6" rx="1.6"/><path d="M19.2 18.8v.6a2.6 2.6 0 0 1-2.6 2.6h-2.4"/></svg>',
+    apply: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>'
+  };
+
   function renderMe() {
     const u = S.user;
     const lv = levelInfo();
@@ -1667,9 +1787,10 @@ var PRESET = {
         esc(u ? lv.tip : '登录后可下单查订单') + '</div></div>' +
       '<button class="set" id="btnProfile">⚙ 编辑资料</button>';
 
-    const g1 = [['🧾', '我的订单', 'orders'], ['💰', '钱包', 'wallet'], ['🎖️', '等级', 'level'], ['📣', '投诉', 'complain']];
-    const g2 = [['⭐', '关注', 'fav'], ['📦', '商品', 'goods'], ['🎧', '客服', 'kefu'], ['🎯', '入驻', 'apply']];
-    const cell = (it) => '<div class="g4" data-grid="' + it[2] + '"><div class="ic">' + it[0] + '</div><div class="lb">' + it[1] + '</div></div>';
+    const g1 = [['orders', '我的订单'], ['wallet', '钱包'], ['level', '等级'], ['complain', '投诉']];
+    const g2 = [['fav', '关注'], ['goods', '商品'], ['kefu', '客服'], ['apply', '入驻']];
+    const cell = (it) => '<div class="g4" data-grid="' + it[0] + '"><div class="ic">' +
+      (ME_ICON[it[0]] || '') + '</div><div class="lb">' + it[1] + '</div></div>';
     el('meGrid1').innerHTML = g1.map(cell).join('');
     el('meGrid2').innerHTML = g2.map(cell).join('');
 
@@ -1679,12 +1800,18 @@ var PRESET = {
         : '登录后查看你的订单';
     }
 
+    const MICON = {
+      profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.6v2.2M12 18.2v2.2M4.8 12H2.6M21.4 12h-2.2M6.9 6.9 5.3 5.3M18.7 18.7l-1.6-1.6M17.1 6.9l1.6-1.6M5.3 18.7l1.6-1.6"/></svg>',
+      feedback: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 11.6a7.4 7.4 0 0 1-7.4 7.4H7.8L4 22v-5.9a7.4 7.4 0 0 1 7.4-10.9 7.4 7.4 0 0 1 8.8 6.4Z"/></svg>',
+      gifts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="9.2" width="16.8" height="11.2" rx="2"/><path d="M3.6 13.4h16.8M12 9.2v11.2"/><path d="M8.4 9.2a2.4 2.4 0 1 1 0-4.8c1.9 0 3.6 4.8 3.6 4.8s1.7-4.8 3.6-4.8a2.4 2.4 0 1 1 0 4.8"/></svg>',
+      logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 4.4H6.2v15.2h8.4"/><path d="M13.4 12h7.4M18.2 8.8 21.4 12l-3.2 3.2"/></svg>'
+    };
     el('meMenu').innerHTML = [
-      ['⚙️', '设置资料', 'profile'],
-      ['💬', '我的留言', 'feedback'],
-      ['🎁', '礼物记录', 'gifts'],
-      ['🧹', '清除本地登录状态', 'logout']
-    ].map(([ic, lb, k]) => '<div class="mli" data-me="' + k + '"><span class="ic">' + ic + '</span>' +
+      ['设置资料', 'profile'],
+      ['我的留言', 'feedback'],
+      ['礼物记录', 'gifts'],
+      ['清除本地登录状态', 'logout']
+    ].map(([lb, k]) => '<div class="mli" data-me="' + k + '"><span class="ic">' + (MICON[k] || '') + '</span>' +
       '<span>' + lb + '</span><span class="arw">›</span></div>').join('');
 
     if (el('meMenu') && (location.search.indexOf('admin') >= 0 || localStorage.getItem('jm_admin') === '1')) {
