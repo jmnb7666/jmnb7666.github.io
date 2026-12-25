@@ -12,6 +12,10 @@ IMG = {
     'av2': 'Gi2rb1Pxfou9enxWyE2ceQgRnne',
     'av3': 'JjxrbIVEyofTeIx12TEcMAdfngc',
     'av4': 'ShrNbrBE2oEH1ExgKBuch0nKnke',
+    'e1': 'S3DwbGVJaoZNTtxuFB5cDqJan2d',
+    'e2': 'LdOfbfoFuovL5AxIovFcmfvVnGb',
+    'e3': 'LTtibJsUzoSg1hxM8kKc8HpEn7f',
+    'e4': 'HAOnbrm3uoUi66xu9CmcqEhTnDh',
 }
 
 os.makedirs('img', exist_ok=True)
