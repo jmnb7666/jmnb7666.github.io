@@ -795,6 +795,12 @@ var PRESET = {
     timeout: 15, notify: '', ret: ''
   },
 
+  /* 微信登录：后台「微信登录」保存后覆盖；enabled 且有 apiBase 才会真跳转 */
+  wechat: {
+    enabled: false, appId: '', apiBase: '', scope: 'snsapi_userinfo',
+    home: 'https://jmnb7666.github.io/', tip: '微信登录还在配置中，先随便看看或联系客服'
+  },
+
   /* 服务通知：后台「服务通知」保存后覆盖 */
   service: {
     enabled: true, title: '服务通知',
@@ -873,7 +879,7 @@ var PRESET = {
   function meta() {
     return {
       siteName: P.brand.siteName, prefix: P.brand.prefix, notice: P.notice,
-      kefu: P.kefu, levels: P.levels, nav: P.nav, wechat: { enabled: false },
+      kefu: P.kefu, levels: P.levels, nav: P.nav, wechat: P.wechat || { enabled: false },
       kefuQr: P.kefu.qr, service: P.service
     };
   }
@@ -986,6 +992,7 @@ var PRESET = {
         if (d.pay && typeof d.pay === 'object') { for (var kp in d.pay) { if (d.pay[kp] !== undefined) P.pay[kp] = d.pay[kp]; } }
         if (d.refund && typeof d.refund === 'object') { P.refund = d.refund; }
         if (d.prefix) P.brand.prefix = String(d.prefix);
+        if (d.wechat && typeof d.wechat === 'object') { for (var kw in d.wechat) { if (d.wechat[kw] !== undefined) P.wechat[kw] = d.wechat[kw]; } }
         if (d.service && typeof d.service === 'object') { for (var ks in d.service) { if (d.service[ks] !== undefined) P.service[ks] = d.service[ks]; } }
       })
       .catch(function () {});
@@ -1018,7 +1025,28 @@ var PRESET = {
     kefu: function () { return Promise.resolve(P.kefu); },
     gateStatus: function () { return Promise.resolve({ enabled: false, passed: true, gate: {} }); },
     gateAck: function () { return Promise.resolve({ ok: true }); },
-    wechatLogin: function () { return Promise.resolve({ reason: '微信授权未开启' }); },
+    wechatLogin: function (code) {
+      var w = P.wechat || {};
+      if (!w.apiBase) return Promise.reject(new Error('微信登录后端还没配置'));
+      return fetch(w.apiBase.replace(/\/+$/, '') + '/api/wx/exchange', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('后端返回 ' + r.status);
+        return r.json();
+      }).then(function (j) {
+        if (!j || !j.token) throw new Error('没拿到登录凭证');
+        localStorage.setItem('jm_wx_token', j.token);
+        localStorage.setItem('jm_user_token', 'wx');
+        var u = j.user || {};
+        DB.user = {
+          id: 'wx_' + (u.openid || ''), nickname: u.nickname || '微信用户', avatar: u.avatar || '',
+          role: 'user', balance: DB.balance || 0, consume: 0, openid: u.openid || ''
+        };
+        save();
+        return { token: j.token, user: DB.user };
+      });
+    },
 
     /* 登录 / 用户 */
     deviceLogin: function () {
@@ -1026,6 +1054,30 @@ var PRESET = {
       return Promise.resolve({ token: 'local_token', user: u });
     },
     me: function () {
+      var wt = localStorage.getItem('jm_wx_token') || '';
+      var w = P.wechat || {};
+      if (wt && w.apiBase) {
+        return fetch(w.apiBase.replace(/\/+$/, '') + '/api/user/info', { headers: { Authorization: 'Bearer ' + wt } })
+          .then(function (r) {
+            if (r.status === 401) { localStorage.removeItem('jm_wx_token'); throw new Error('微信登录已过期，请重新登录'); }
+            if (!r.ok) throw new Error('后端 ' + r.status);
+            return r.json();
+          })
+          .then(function (j) {
+            var u = (j && j.user) || {};
+            DB.user = Object.assign({}, DB.user || {}, {
+              id: 'wx_' + (u.openid || ''), nickname: u.nickname || '微信用户',
+              avatar: u.avatar || '', openid: u.openid || '', role: 'user'
+            });
+            save();
+            return Object.assign({}, DB.user, { balance: DB.balance, consume: (DB.user && DB.user.consume) || 0 });
+          })
+          .catch(function (e) {
+            if (/过期/.test(e.message || '')) throw e;
+            if (DB.user) return Object.assign({}, DB.user, { balance: DB.balance, consume: (DB.user && DB.user.consume) || 0 });
+            throw e;
+          });
+      }
       if (!DB.user) return Promise.reject(new Error('未登录'));
       return Promise.resolve(Object.assign({}, DB.user, { balance: DB.balance, consume: DB.user.consume || 0 }));
     },
@@ -1522,65 +1574,70 @@ var PRESET = {
     return id;
   }
 
+  /* ---------------- 微信登录：真跳转授权（snsapi_userinfo） ---------------- */
+  function wxCfg() { return (S.boot && S.boot.meta && S.boot.meta.wechat) || {}; }
+  function wxReady() {
+    const c = wxCfg();
+    return !!(c.enabled && c.apiBase && /^https?:\/\//i.test(String(c.apiBase)));
+  }
+  function wxTip() { return wxCfg().tip || '微信登录还在配置中，先随便看看或联系客服'; }
+  function doWxAuth() {
+    if (!wxReady()) { toast(wxTip()); return; }
+    const st = 's' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    try { sessionStorage.setItem('jm_wx_state', st); } catch (e) {}
+    location.href = String(wxCfg().apiBase).replace(/\/+$/, '') + '/api/wx/authorize?state=' + st;
+  }
+
+  // 页面落地时先摘掉 ?jm_token= / ?code= / ?wx_err=，避免刷新重复
+  function pickWxToken() {
+    const sp = new URLSearchParams(location.search);
+    const jt = sp.get('jm_token'), err = sp.get('wx_err'), code = sp.get('code');
+    if (!jt && !err && !code) return false;
+    if (jt) { localStorage.setItem('jm_wx_token', jt); localStorage.setItem('jm_user_token', 'wx'); }
+    if (code) { try { sessionStorage.setItem('jm_pending_code', code); } catch (e) { S.pendingCode = code; } }
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (err) {
+      setTimeout(() => toast(err === 'cancel' ? '你取消了微信授权' : '微信授权失败，请再试一次'), 700);
+      return false;
+    }
+    return true;
+  }
+  async function afterWx() {
+    let code = '';
+    try { code = sessionStorage.getItem('jm_pending_code') || ''; } catch (e) { code = S.pendingCode || ''; }
+    if (code) {
+      try { sessionStorage.removeItem('jm_pending_code'); } catch (e) {}
+      try {
+        const r = await Api.wechatLogin(code);
+        S.user = r.user || (await Api.me());
+        renderMe(); toast('微信登录成功'); await loadOrders(); return;
+      } catch (e) { toast(e.message || '微信登录失败'); }
+    }
+    if (localStorage.getItem('jm_wx_token')) {
+      try { S.user = await Api.me(); renderMe(); toast('微信登录成功'); await loadOrders(); }
+      catch (e) { toast(e.message || '登录信息读取失败'); }
+    }
+  }
+
   async function ensureLogin() {
     if (Api.getUserToken()) {
-      try { S.user = await Api.me(); renderMe(); return; } catch (e) { /* token 过期，继续走登录 */ }
+      try { S.user = await Api.me(); renderMe(); return; }
+      catch (e) { if (/过期/.test(e.message || '')) Api.setUserToken(''); }
     }
     const meta = S.boot && S.boot.meta;
-    const wxOn = meta && meta.wechat && meta.wechat.enabled;
+    const on = wxReady();
     openSheet('欢迎来到' + ((meta && meta.siteName) || '玖米电竞'),
       '<div style="text-align:center;padding:6px 0 4px">' +
-        '<div style="font-size:40px">🎮</div>' +
-        '<p class="hint" style="margin-top:8px">登录后可下单、查看订单与钱包，登录状态保持 7 天。</p>' +
+        '<div style="font-size:38px">🟢</div>' +
+        '<p class="hint" style="margin-top:8px">点下面的按钮会跳到微信授权页，同意后自动回到这里，直接拿到你的头像和昵称。</p>' +
       '</div>' +
-      '<button class="btn red block" id="wxLogin" style="margin-top:16px">微信登录</button>' +
-      (wxOn
-        ? '<p class="hint" style="text-align:center;margin-top:10px">将跳转微信授权获取头像昵称</p>'
-        : '<p class="hint" style="text-align:center;margin-top:10px">登录后订单、余额、留言都会存在「我的」里，登录状态保持 7 天。</p>') +
+      '<button class="btn red block" id="wxLogin" style="margin-top:16px">' + (on ? '微信一键登录' : '微信登录（待配置）') + '</button>' +
+      '<p class="hint" style="text-align:center;margin-top:10px">' + esc(on ? '跳转微信 → 点「允许」→ 自动回来' : wxTip()) + '</p>' +
       '<button class="btn line block" id="skipLogin" style="margin-top:8px">先随便看看</button>',
       (m) => {
-        m.querySelector('#wxLogin').addEventListener('click', () => doLogin(wxOn));
+        m.querySelector('#wxLogin').addEventListener('click', () => { if (on) doWxAuth(); else toast(wxTip()); });
         m.querySelector('#skipLogin').addEventListener('click', closeSheet);
       });
-  }
-
-  async function doLogin(wxOn) {
-    try {
-      if (wxOn) {
-        // 有公众号配置：跳转微信授权，回调带 code 回来
-        const redirect = location.origin + location.pathname;
-        location.href = Api.getBase() + '/api/auth/wechat/authorize?redirect=' + encodeURIComponent(redirect);
-        return;
-      }
-      const res = await Api.deviceLogin({ deviceId: deviceId() });
-      Api.setUserToken(res.token);
-      S.user = res.user;
-      closeSheet();
-      toast('登录成功');
-      await loadOrders();
-      renderMe();
-    } catch (e) {
-      toast(e.message || '登录失败');
-    }
-  }
-
-  // 微信授权回调：?code= 或 #/login?wxcode=
-  async function handleWechatCode() {
-    const sp = new URLSearchParams(location.search);
-    const hp = new URLSearchParams(location.hash.split('?')[1] || '');
-    const code = sp.get('code') || hp.get('wxcode');
-    if (!code) return false;
-    try {
-      const res = await Api.wechatLogin(code);
-      if (res && res.token) {
-        Api.setUserToken(res.token); S.user = res.user;
-        history.replaceState(null, '', location.pathname);
-        closeSheet(); toast('微信登录成功'); renderMe(); loadOrders();
-        return true;
-      }
-      toast(res && res.reason ? res.reason : '微信登录未开启');
-    } catch (e) { toast(e.message || '微信登录失败'); }
-    return false;
   }
 
   /* ---------------- 底部导航 ---------------- */
@@ -3407,9 +3464,10 @@ var PRESET = {
 
   /* ---------------- 启动 ---------------- */
   document.addEventListener('DOMContentLoaded', async () => {
-    const ok = await handleWechatCode();
+    const picked = pickWxToken();
     await init();
-    if (!ok && S.boot && S.boot.gate && S.boot.gate.enabled) checkGate();
+    if (picked) await afterWx();
+    if (!picked && S.boot && S.boot.gate && S.boot.gate.enabled) checkGate();
   });
 
   async function checkGate() {
