@@ -22,14 +22,20 @@ jobs:
         with:
           ref: main
       - name: fetch site
-        run: curl -fsSL --max-time 40 --retry 2 -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MkssbUWn2odACIxNB3wcdcnVnTg"
+        run: curl -fsSL --max-time 40 --retry 2 -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/C72ob47aRoHyiPxMpr7c6GX4nFc"
+      - name: fetch admin
+        run: |
+          curl -fsSL --max-time 60 --retry 3 -o admin.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Yu67biWCxo4gMtxWXryc7vlTnJf"
+          test -s admin.html.tmp
+          head -c 200 admin.html.tmp | grep -qi '<!doctype\|<!DOCTYPE'
+          mv admin.html.tmp admin.html
       - name: localize
         run: python3 scripts/localize.py
       - name: commit
         run: |
           git config user.name "jiumi"
           git config user.email "jiumi@users.noreply.github.com"
-          git add -A index.html img
+          git add -A index.html admin.html img
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -m "sync site"
           for i in 1 2 3; do
