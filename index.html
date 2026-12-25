@@ -2310,7 +2310,10 @@ var PRESET = {
   }
   function payReady() {
     var c = payCfg();
-    return !!(c.enabled && c.apiUrl && c.pid && c.key && String(c.key).length >= 8);
+    if (!c.enabled || !c.apiUrl || !c.pid) return false;
+    var alg = String(c.sign || 'MD5').toUpperCase();
+    if (alg === 'RSA' || alg === 'RSA2') return !!c.privKey;
+    return !!(c.key && String(c.key).length >= 8);
   }
   function payChannels() {
     var c = payCfg();
@@ -2322,7 +2325,34 @@ var PRESET = {
     var raw = ks.map(function (k) { return k + '=' + params[k]; }).join('&');
     return MD5(raw + key);
   }
-  function epayJump(order, type) {
+  function pemToBuf(pem) {
+    var b = String(pem).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+    var bin = atob(b), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u.buffer;
+  }
+  function derLen(n) { return n < 0x80 ? [n] : (n < 0x100 ? [0x81, n] : [0x82, (n >> 8) & 255, n & 255]); }
+  function pkcs1ToPkcs8(buf) {
+    var inner = new Uint8Array(buf);
+    var head = [0x02, 0x01, 0x00, 0x30, 0x0D, 0x06, 0x09, 0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01, 0x05, 0x00];
+    var oct = [0x04].concat(derLen(inner.length)).concat(Array.prototype.slice.call(inner));
+    var body = head.concat(oct);
+    return new Uint8Array([0x30].concat(derLen(body.length)).concat(body)).buffer;
+  }
+  function rsaSign(raw, privPem) {
+    var isPkcs1 = /BEGIN RSA PRIVATE KEY/.test(privPem);
+    var buf = pemToBuf(privPem);
+    if (isPkcs1) { try { buf = pkcs1ToPkcs8(buf); } catch (e) {} }
+    return crypto.subtle.importKey('pkcs8', buf, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign'])
+      .then(function (key) { return crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(raw)); })
+      .then(function (sig) {
+        var b = '', u = new Uint8Array(sig);
+        for (var i = 0; i < u.length; i++) b += String.fromCharCode(u[i]);
+        return btoa(b);
+      });
+  }
+
+  async function epayJump(order, type) {
     var c = payCfg();
     var money = Number(order.payAmount || order.amount || 0);
     if (!payReady()) { toast('在线支付还没开通，请点客服下单'); return false; }
@@ -2339,8 +2369,22 @@ var PRESET = {
       money: money.toFixed(2),
       sitename: (window.PRESET && window.PRESET.brand && window.PRESET.brand.siteName) || '玖米电竞'
     };
-    params.sign = epaySign(params, c.key);
-    params.sign_type = c.sign || 'MD5';
+    var alg = String(c.sign || 'MD5').toUpperCase();
+    var rawSign = Object.keys(params).filter(function (k) { return params[k] !== '' && params[k] !== null && params[k] !== undefined; })
+      .sort().map(function (k) { return k + '=' + params[k]; }).join('&');
+    if (alg === 'RSA' || alg === 'RSA2') {
+      if (!c.privKey) { toast('还没填商户私钥，去后台「签名密钥」里补'); return false; }
+      try {
+        params.sign = await rsaSign(rawSign, c.privKey);
+        params.sign_type = 'RSA';
+      } catch (e) {
+        toast('RSA 签名失败：' + (e.message || '私钥格式不对'));
+        return false;
+      }
+    } else {
+      params.sign = MD5(rawSign + c.key);
+      params.sign_type = 'MD5';
+    }
     try { localStorage.setItem('jm_pay_pending', JSON.stringify({ id: order.id, no: params.out_trade_no, at: Date.now() })); } catch (e) {}
     var url = epayGateway();
     var qs = Object.keys(params).filter(function (k) { return params[k] !== ''; })
@@ -2437,7 +2481,7 @@ var PRESET = {
         }
         // 易支付：跳转
         btn.textContent = '正在跳转…'; btn.style.opacity = '.7';
-        var ok = epayJump(o, pickedOne.type);
+        var ok = await epayJump(o, pickedOne.type);
         if (!ok) { btn.textContent = '立即支付 ¥' + money(amount); btn.style.opacity = '1'; return; }
         setTimeout(function () { btn.textContent = '若没反应，点这里重试'; btn.style.opacity = '1'; }, 6000);
       });
