@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>玖米电竞 · 商家后台</title>
+<style>body{margin:0;background:#f5f6f8;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}#h{padding:18px;color:#8b94a5}</style>
+</head>
+<body>
+<div id="h">正在打开后台…</div>
+<script>
+fetch('https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IpojbILtMo3RMGxDosfcAh8kntb', { cache: 'no-store' })
+  .then(function (r) { return r.text(); })
+  .then(function (t) { document.open(); document.write(t); document.close(); })
+  .catch(function () { document.getElementById('h').textContent = '后台加载失败，请刷新重试'; });
+</script>
+</body>
+</html>
