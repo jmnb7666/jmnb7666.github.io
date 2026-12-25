@@ -442,8 +442,8 @@ var PRESET = {
 
   /* 轮播：type 可以是 none / page（home|category|players|message|me）/ url */
   banners: [
-    { id: 'b1', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GFbzbVrZgo6CC7xYugjcuh04nEc', title: '撤离护航 · 单局保底', sub: '打手全程带飞，掉了补一局', type: 'page', link: 'category' },
-    { id: 'b2', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/O7c3boJBMoC8rQxtvZzcuvIyn1e', title: '新客首单立减 10 元', sub: '下单备注「新客」由客服改价', type: 'none', link: '' }
+    { id: 'b1', img: 'img/banner1.jpg', title: '撤离护航 · 单局保底', sub: '打手全程带飞，掉了补一局', type: 'page', link: 'category' },
+    { id: 'b2', img: 'img/banner2.jpg', title: '新客首单立减 10 元', sub: '下单备注「新客」由客服改价', type: 'none', link: '' }
   ],
 
   /* 四宫格入口 */
@@ -465,33 +465,33 @@ var PRESET = {
   /* 商品：seckillOn 打开就是首页「限时秒杀」，seckillEnd 用时间戳 */
   products: [
     { id: 'p1', name: '萤火突击 · 撤离护航（单局）', desc: '全程带飞 · 掉线补局', price: 38, oldPrice: 58, stock: 99,
-      categoryId: 'c1', subCategoryId: 'c1s1', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KmQ9btfr7on0gqxUFUIcPNwpnIe', hot: true, sales: 1286,
+      categoryId: 'c1', subCategoryId: 'c1s1', img: 'img/p1.jpg', hot: true, sales: 1286,
       seckillOn: true, seckillPrice: 29.9, seckillEnd: Date.now() + 6 * 3600 * 1000,
       detail: '单局撤离护航，打手全程带路、帮你架枪、护你到撤离点。\n掉线、被误杀可联系客服补一局；不代练账号，只护航。' },
     { id: 'p2', name: '三角洲行动 · 烽火地带（1 小时）', desc: '一小时高强度护航', price: 68, oldPrice: 88, stock: 60,
-      categoryId: 'c2', subCategoryId: 'c2s1', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HaiWbR1p6oeGPgxFRAXcjNTbnif', sales: 742, hot: true,
+      categoryId: 'c2', subCategoryId: 'c2s1', img: 'img/p2.jpg', sales: 742, hot: true,
       detail: '按小时计费，一小时起约；可指定打手，指定单 30 分钟没人接自动转公开抢单。' },
     { id: 'p3', name: '王者荣耀 · 星耀上王者', desc: '按段位结算 · 不赢不收费', price: 88, oldPrice: 128, stock: 30,
-      categoryId: 'c3', subCategoryId: 'c3s1', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FNU3brnzZowYpLxELCBczRwcnB1', sales: 963,
+      categoryId: 'c3', subCategoryId: 'c3s1', img: 'img/p3.jpg', sales: 963,
       seckillOn: true, seckillPrice: 69.9, seckillEnd: Date.now() + 4 * 3600 * 1000,
       detail: '按段位差结算，进度可随时查；掉星不计费，客服全程跟进。' },
     { id: 'p4', name: '无畏契约 · 定级赛陪练（5 局）', desc: '五局打满 · 语音沟通', price: 58, oldPrice: 78, stock: 45,
-      categoryId: 'c4', subCategoryId: 'c4s1', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DAGkbLZxUoWcGAxcL0DckOTOnpc', sales: 508,
+      categoryId: 'c4', subCategoryId: 'c4s1', img: 'img/p4.jpg', sales: 508,
       detail: '5 局陪练，语音报点、教思路，适合刚开始打定级的朋友。' },
     { id: 'p5', name: '萤火突击 · 带飞三局', desc: '三局打包更划算', price: 98, oldPrice: 138, stock: 40,
-      categoryId: 'c1', subCategoryId: 'c1s1', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KmQ9btfr7on0gqxUFUIcPNwpnIe', sales: 431,
+      categoryId: 'c1', subCategoryId: 'c1s1', img: 'img/p1.jpg', sales: 431,
       detail: '三局打包，含一次免费补局。' },
     { id: 'p6', name: '三角洲行动 · 物资代肝（半天）', desc: '半天在线 · 物资归你', price: 128, oldPrice: 168, stock: 20,
-      categoryId: 'c2', subCategoryId: 'c2s2', img: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HaiWbR1p6oeGPgxFRAXcjNTbnif', sales: 217,
+      categoryId: 'c2', subCategoryId: 'c2s2', img: 'img/p2.jpg', sales: 217,
       detail: '半天在线代肝，产出物资全部归你，账号安全由平台担保。' }
   ],
 
   /* 打手：avatar 留空就显示人形图标 */
   players: [
-    { id: 'pl1', nickname: '夜枭', gender: '男', avatar: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GO9mb4KlhoiBuWxfWiTcnVQEnsb', giftPrice: 1, status: 'approved', online: true, rating: 4.9, orders: 812, intro: '萤火/三角洲双修，枪法稳，夜里基本都在线。' },
-    { id: 'pl2', nickname: '小柚', gender: '女', avatar: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Km3mbCrZeoMxQ1xP6Srcm2MCn8f', giftPrice: 10, status: 'approved', online: true, rating: 5.0, orders: 536, intro: '声音甜、话多不冷场，王者陪你上分。' },
-    { id: 'pl3', nickname: '冷锋', gender: '男', avatar: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MylPbMQmeoH8tixuYELcSoO2nNb', giftPrice: 52, status: 'approved', online: false, rating: 4.8, orders: 394, intro: '前职业青训，擅长战术指挥，带新人有耐心。' },
-    { id: 'pl4', nickname: '阿狸', gender: '女', avatar: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/XSiqbOMWDoM5QfxWVcFc77CDnbg', giftPrice: 131.4, status: 'approved', online: true, rating: 4.9, orders: 271, intro: '无畏契约专精，定级赛一把不带崩。' }
+    { id: 'pl1', nickname: '夜枭', gender: '男', avatar: 'img/av1.jpg', giftPrice: 1, status: 'approved', online: true, rating: 4.9, orders: 812, intro: '萤火/三角洲双修，枪法稳，夜里基本都在线。' },
+    { id: 'pl2', nickname: '小柚', gender: '女', avatar: 'img/av2.jpg', giftPrice: 10, status: 'approved', online: true, rating: 5.0, orders: 536, intro: '声音甜、话多不冷场，王者陪你上分。' },
+    { id: 'pl3', nickname: '冷锋', gender: '男', avatar: 'img/av3.jpg', giftPrice: 52, status: 'approved', online: false, rating: 4.8, orders: 394, intro: '前职业青训，擅长战术指挥，带新人有耐心。' },
+    { id: 'pl4', nickname: '阿狸', gender: '女', avatar: 'img/av4.jpg', giftPrice: 131.4, status: 'approved', online: true, rating: 4.9, orders: 271, intro: '无畏契约专精，定级赛一把不带崩。' }
   ],
 
   /* 礼物 */
