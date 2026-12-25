@@ -537,6 +537,45 @@ input:focus,textarea:focus,select:focus{border-color:#E23A2A}
 .paych{display:flex;align-items:center;gap:8px;border:1px solid #e9ebf0;border-radius:12px;padding:11px 12px;font-size:13.5px;background:#fff}
 .paych input{width:auto;margin:0;accent-color:#e11d48}
 .payoff{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:12px;font-size:13px;line-height:1.7;margin-top:14px}
+
+/* ===== 打手工作台 ===== */
+.sdesk{position:fixed;inset:0;z-index:80;background:#f6f4f1;display:flex;flex-direction:column;
+  transform:translateY(101%);transition:transform .27s cubic-bezier(.3,.8,.3,1)}
+.sdesk.on{transform:none}
+.sdb{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-bottom:1px solid var(--line)}
+.sdb .bk{width:28px;height:28px;border:0;background:#f2f3f6;border-radius:9px;font-size:16px;line-height:1;color:#4b5563}
+.sdb b{font-size:15px;font-weight:800}
+.sdb .nm{margin-left:auto;font-size:12px;color:#8b94a5;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sdb .out{font-size:11.5px;color:#be123c;border:1px solid #fecdd3;background:#fff1f2;border-radius:999px;padding:4px 9px}
+.sdbody{flex:1;overflow-y:auto;padding:12px 12px 100px}
+.sdview{display:none}
+.sdview.on{display:block}
+.sdstats{display:flex;gap:10px;margin-bottom:12px}
+.sdstat{flex:1;background:#fff;border-radius:14px;padding:11px 12px;box-shadow:0 3px 12px rgba(120,60,20,.06)}
+.sdstat b{display:block;font-size:19px;font-weight:900;color:#171310;line-height:1.25}
+.sdstat span{font-size:11px;color:#8b94a5}
+.scard{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:0 3px 12px rgba(120,60,20,.06)}
+.scard .t{font-size:14px;font-weight:700;color:#171310;display:flex;align-items:center;gap:7px}
+.scard .t em{font-style:normal;font-size:10.5px;padding:2px 7px;border-radius:6px;background:#eef0f4;color:#4b5563;font-weight:600}
+.scard .t em.wait{background:#fff7e6;color:#b45309}
+.scard .t em.on{background:#eafaf0;color:#15803d}
+.scard .t em.done{background:#eef0f4;color:#6b7280}
+.scard .m{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.7}
+.scard .m b{color:#e11d48;font-weight:800}
+.sdtl{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;font-size:12px;color:#4b5563}
+.sdtl div{display:flex;justify-content:space-between;padding:3px 0}
+.sdtl div span{color:#8b94a5}
+.sdtl div b{font-weight:600;color:#171310}
+.scard .act{display:flex;gap:8px;margin-top:10px}
+.sd-empty{text-align:center;color:#9aa1ae;font-size:12.5px;padding:26px 10px;background:#fff;border-radius:14px;border:1px dashed #e6e2dc}
+.sdtb{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);
+  padding:7px 0 calc(7px + env(safe-area-inset-bottom));z-index:81}
+.sdtb .si{flex:1;position:relative;text-align:center;font-size:10.5px;color:#9aa1ae;padding:2px 0}
+.sdtb .si b{display:block;font-size:17px;font-weight:400;line-height:1.35}
+.sdtb .si.on{color:#E23A2A;font-weight:700}
+.sdtb .si i{position:absolute;top:-1px;left:50%;margin-left:6px;font-style:normal;display:inline-block;
+  min-width:15px;height:15px;line-height:15px;border-radius:8px;background:#E23A2A;color:#fff;font-size:9.5px;padding:0 3px}
+.sdpre{font-size:13px;font-weight:800;color:#E23A2A;background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:0 8px;line-height:34px;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -756,11 +795,18 @@ var PRESET = {
     timeout: 15, notify: '', ret: ''
   },
 
+  /* 服务通知：后台「服务通知」保存后覆盖 */
+  service: {
+    enabled: true, title: '服务通知',
+    textNew: '有新订单可接：{商品}', textGrab: '订单已被接走：{商品}', textDone: '订单已完成：{商品}',
+    appId: '', appSecret: '', tplNew: '', tplGrab: '', tplDone: '', link: ''
+  },
+
   /* 本站开关 */
   demo: {
     autoRefundSeconds: 10,   // 顾客申请退款后多少秒自动通过并退到余额；填 0 表示不自动（一直待审核）
     autoReplySeconds: 6,     // 留言后多少秒收到一条自动回复；0 表示不回复
-    autoFlow: true          // true 时订单会自己走 已接单→服务中→已完成
+    autoFlow: false         // true 时订单会自己走 已接单→服务中→已完成（打手端上线后要关掉，订单等真人接）
   }
 };
 
@@ -781,7 +827,21 @@ var PRESET = {
   DB.balance = Number(DB.balance || 0);
   DB.balanceLogs = DB.balanceLogs || [];
   DB.user = DB.user || null;
+  DB.staffProfiles = DB.staffProfiles || {};
+  DB.staffNotices = DB.staffNotices || [];
   function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} }
+  function b64u(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function pushNotice(title, text, key) {
+    DB.staffNotices = DB.staffNotices || [];
+    if (key && DB.staffNotices.some(function (n) { return n.key === key; })) return;
+    DB.staffNotices.unshift({ id: 'sn' + now() + Math.floor(Math.random() * 99), title: title, text: text, key: key || '', at: now(), read: false });
+    DB.staffNotices = DB.staffNotices.slice(0, 60);
+    save();
+  }
   function fire(name, detail) { document.dispatchEvent(new CustomEvent(name, { detail: detail || {} })); }
   var now = function () { return Date.now(); };
   var r2 = function (n) { return Math.round(Number(n) * 100) / 100; };
@@ -790,7 +850,7 @@ var PRESET = {
     return {
       siteName: P.brand.siteName, prefix: P.brand.prefix, notice: P.notice,
       kefu: P.kefu, levels: P.levels, nav: P.nav, wechat: { enabled: false },
-      kefuQr: P.kefu.qr
+      kefuQr: P.kefu.qr, service: P.service
     };
   }
 
@@ -901,6 +961,8 @@ var PRESET = {
         if (Array.isArray(d.levels) && d.levels.length) P.levels = d.levels;
         if (d.pay && typeof d.pay === 'object') { for (var kp in d.pay) { if (d.pay[kp] !== undefined) P.pay[kp] = d.pay[kp]; } }
         if (d.refund && typeof d.refund === 'object') { P.refund = d.refund; }
+        if (d.prefix) P.brand.prefix = String(d.prefix);
+        if (d.service && typeof d.service === 'object') { for (var ks in d.service) { if (d.service[ks] !== undefined) P.service[ks] = d.service[ks]; } }
       })
       .catch(function () {});
   }
@@ -1084,9 +1146,103 @@ var PRESET = {
 
     /* 入驻 / 留言 */
     submitApplication: function (body) {
-      DB.applications.unshift(Object.assign({ id: 'ap' + now(), status: 'pending', createdAt: now() }, body));
+      var ap = Object.assign({ id: 'ap' + now(), status: 'pending', createdAt: now() }, body);
+      DB.applications.unshift(ap);
+      save();
+      var d = new Date();
+      var pad2 = function (n) { return String(n).padStart(2, '0'); };
+      var at = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      var payload = {
+        name: ap.name || '', gender: ap.gender || '男', game: ap.game || '',
+        phone: ap.phone || '', intro: ap.intro || '', avatar: ap.avatar || '', at: at
+      };
+      return Promise.resolve({ ok: true, code: 'JMAPP1:' + b64u(JSON.stringify(payload)) });
+    },
+
+    /* ---------- 打手端（账号密码登录 · 接单 · 资料） ---------- */
+    staffLogin: function (acc, pwd) {
+      var list = P.players || [];
+      var a = String(acc || '').trim(), w = String(pwd || '').trim();
+      if (!a) return Promise.reject(new Error('先填账号'));
+      var p = list.filter(function (x) { return String(x.account || '').toLowerCase() === a.toLowerCase(); })[0];
+      if (!p) return Promise.reject(new Error('没有这个账号，找店主确认'));
+      if (String(p.pwd || '') !== w) return Promise.reject(new Error('密码不对'));
+      if (p.status && p.status !== 'approved') return Promise.reject(new Error('这个账号还在审核'));
+      var prof = (DB.staffProfiles || {})[p.account] || {};
+      return Promise.resolve({
+        account: p.account, name: prof.name || p.nickname || '', gender: prof.gender || p.gender || '男',
+        avatar: prof.avatar || p.avatar || '', intro: prof.intro || p.intro || '', game: p.game || ''
+      });
+    },
+    staffSaveProfile: function (account, body) {
+      DB.staffProfiles = DB.staffProfiles || {};
+      DB.staffProfiles[account] = Object.assign({}, DB.staffProfiles[account] || {}, body || {});
+      save();
+      return Promise.resolve(DB.staffProfiles[account]);
+    },
+    staffPool: function () {
+      return Promise.resolve(DB.orders.filter(function (o) { return o.status === 'waiting'; }).map(function (o) {
+        return { id: o.id, orderNo: o.orderNo, title: o.title, img: o.img, qty: o.qty, payAmount: o.payAmount,
+          gameId: o.gameId || '', remark: o.remark || '', createdAt: o.createdAt };
+      }).sort(function (a, b) { return b.createdAt - a.createdAt; }));
+    },
+    staffMine: function (account) {
+      return Promise.resolve(DB.orders.filter(function (o) { return o.staffAccount === account; }).map(function (o) {
+        return { id: o.id, orderNo: o.orderNo, title: o.title, payAmount: o.payAmount, status: o.status,
+          gameId: o.gameId || '', createdAt: o.createdAt, grabbedAt: o.grabbedAt || 0,
+          startedAt: o.startedAt || 0, doneAt: o.doneAt || 0 };
+      }).sort(function (a, b) { return (b.grabbedAt || b.createdAt) - (a.grabbedAt || a.createdAt); }));
+    },
+    staffGrab: function (id, staff) {
+      var o = DB.orders.filter(function (x) { return x.id === id; })[0];
+      if (!o) return Promise.reject(new Error('这单不见了，刷新看看'));
+      if (o.status !== 'waiting') return Promise.reject(new Error('手慢了，这单已经被接走'));
+      o.status = 'grabbed'; o.staffAccount = staff.account; o.grabbedBy = staff.name; o.grabbedAt = now();
+      save();
+      pushNotice('接单成功', '你接了「' + (o.title || '') + '」，订单号 ' + (o.orderNo || '') + '，记得按时上号。', 'grab:' + o.id);
+      fire('jm:orders-changed');
+      return Promise.resolve({ ok: true, order: o });
+    },
+    staffStart: function (id, account) {
+      var o = DB.orders.filter(function (x) { return x.id === id; })[0];
+      if (!o || o.staffAccount !== account) return Promise.reject(new Error('订单不存在'));
+      o.status = 'doing'; o.startedAt = now(); save();
+      pushNotice('开始服务', '「' + (o.title || '') + '」已进入服务中。', 'start:' + o.id);
+      fire('jm:orders-changed');
+      return Promise.resolve({ ok: true });
+    },
+    staffDone: function (id, account) {
+      var o = DB.orders.filter(function (x) { return x.id === id; })[0];
+      if (!o || o.staffAccount !== account) return Promise.reject(new Error('订单不存在'));
+      o.status = 'done'; o.doneAt = now(); save();
+      DB.staffStats = DB.staffStats || {};
+      DB.staffStats[account] = (DB.staffStats[account] || 0) + 1;
+      pushNotice('订单完成', '「' + (o.title || '') + '」已完成，完成时间 ' + new Date().toLocaleString('zh-CN', { hour12: false }) + '。', 'done:' + o.id);
+      fire('jm:orders-changed');
+      return Promise.resolve({ ok: true, doneAt: o.doneAt });
+    },
+    staffStats: function (account) {
+      DB.staffStats = DB.staffStats || {};
+      var mine = DB.orders.filter(function (o) { return o.staffAccount === account; });
+      return Promise.resolve({
+        done: DB.staffStats[account] || mine.filter(function (o) { return o.status === 'done'; }).length,
+        doing: mine.filter(function (o) { return o.status === 'doing' || o.status === 'grabbed'; }).length,
+        income: mine.filter(function (o) { return o.status === 'done'; }).reduce(function (a, o) { return a + Number(o.payAmount || 0); }, 0)
+      });
+    },
+    staffNotices: function () { return Promise.resolve(DB.staffNotices || []); },
+    staffNoticeRead: function () {
+      (DB.staffNotices || []).forEach(function (n) { n.read = true; });
       save();
       return Promise.resolve({ ok: true });
+    },
+    staffNoticeNewOrder: function () {
+      var waiting = DB.orders.filter(function (o) { return o.status === 'waiting'; });
+      waiting.forEach(function (o) {
+        pushNotice('新订单可接', (P.service.textNew || '有新订单可接：{商品}')
+          .replace('{商品}', o.title || '').replace('{订单号}', o.orderNo || ''), 'new:' + o.id);
+      });
+      return Promise.resolve({ ok: true, count: waiting.length });
     },
     myApplications: function () { return Promise.resolve(DB.applications); },
     messages: function () {
@@ -1851,7 +2007,8 @@ var PRESET = {
     fav: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4.4 2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.6-5 2.6 1-5.6-4.1-4 5.6-.8z"/></svg>',
     goods: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.4 8 4.2v8.8l-8 4.2-8-4.2V7.6z"/><path d="m4 7.6 8 4.2 8-4.2M12 11.8v8.8"/></svg>',
     kefu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 13.6v-1.4a7.4 7.4 0 0 1 14.8 0v1.4"/><rect x="3" y="12.8" width="3.6" height="6" rx="1.6"/><rect x="17.4" y="12.8" width="3.6" height="6" rx="1.6"/><path d="M19.2 18.8v.6a2.6 2.6 0 0 1-2.6 2.6h-2.4"/></svg>',
-    apply: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>'
+    apply: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    staff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="5.2" width="17.2" height="13.6" rx="2.6"/><circle cx="8.8" cy="11" r="1.9"/><path d="M5.6 16.2c.5-1.6 1.7-2.4 3.2-2.4s2.7.8 3.2 2.4M14.6 9.8h3.6M14.6 12.8h3.6"/></svg>'
   };
 
   function renderMe() {
@@ -1878,7 +2035,7 @@ var PRESET = {
       '</div>';
 
     const g1 = [['orders', '我的订单'], ['wallet', '钱包'], ['level', '等级'], ['complain', '投诉']];
-    const g2 = [['fav', '关注'], ['goods', '商品'], ['kefu', '客服'], ['apply', '入驻']];
+    const g2 = [['fav', '关注'], ['goods', '商品'], ['kefu', '客服'], ['staff', '打手后台']];
     const cell = (it) => '<div class="g4" data-grid="' + it[0] + '"><div class="ic">' +
       (ME_ICON[it[0]] || '') + '</div><div class="lb">' + it[1] + '</div></div>';
     el('meGrid1').innerHTML = g1.map(cell).join('');
@@ -2609,13 +2766,34 @@ var PRESET = {
   }
 
   /* ---------------- 入驻 ---------------- */
+  function openApplyCode(code) {
+    openSheet('申请已提交',
+      '<div class="hint" style="margin-bottom:10px">最后一步：把下面这串<b>申请码</b>复制发给你店主（微信 / QQ 都行）。<br>他同意后会生成账号密码发给你，你用它在「我的 → 打手后台」登录接单。</div>' +
+      '<textarea id="apCodeBox" readonly rows="5" style="font-size:11.5px;line-height:1.6;word-break:break-all">' + esc(code) + '</textarea>' +
+      '<button class="btn red block" id="apCodeCopy" style="margin-top:10px">复制申请码</button>' +
+      '<p class="hint" style="margin-top:8px">申请码里只有姓名、游戏、手机号这些你刚填的内容，没有身份证号。</p>',
+      (m) => {
+        m.querySelector('#apCodeCopy').addEventListener('click', () => {
+          const box = m.querySelector('#apCodeBox');
+          box.select(); box.setSelectionRange(0, code.length);
+          const done = () => toast('已复制，去发给店主');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(done, () => { try { document.execCommand('copy'); done(); } catch (e) { toast('长按框里的文字手动复制'); } });
+          } else {
+            try { document.execCommand('copy'); done(); } catch (e) { toast('长按框里的文字手动复制'); }
+          }
+        });
+      });
+  }
+
   function openApply() {
     openSheet('入驻申请',
       '<div class="hint" style="margin-bottom:12px">提交后由后台审核，资料只用于身份核验，不对外展示。</div>' +
       '<div class="field"><label>入驻类型</label><select id="apType">' +
         '<option value="player">打手 / 陪玩</option><option value="kefu">客服</option></select></div>' +
-      '<div class="row2"><div class="field"><label>姓名</label><input id="apName"></div>' +
+      '<div class="row2"><div class="field"><label>姓名 / 昵称</label><input id="apName" maxlength="12" placeholder="夜枭"></div>' +
         '<div class="field"><label>性别</label><select id="apGender"><option>男</option><option>女</option></select></div></div>' +
+      '<div class="field"><label>擅长游戏</label><input id="apGame" placeholder="萤火突击 / 三角洲行动 / 王者荣耀"></div>' +
       '<div class="field"><label>身份证号</label><input id="apIdCard" maxlength="18" placeholder="请输入 18 位身份证号"></div>' +
       '<div class="field"><label>手机号</label><input id="apPhone" maxlength="11"></div>' +
       '<div class="field"><label>自我介绍 / 擅长游戏</label><textarea id="apIntro" rows="2"></textarea></div>' +
@@ -2627,19 +2805,342 @@ var PRESET = {
         m.querySelector('#apSubmit').addEventListener('click', async () => {
           if (!S.user) { closeSheet(); ensureLogin(); return; }
           try {
-            await Api.submitApplication({
+            const res = await Api.submitApplication({
               type: m.querySelector('#apType').value,
               name: m.querySelector('#apName').value.trim(),
               gender: m.querySelector('#apGender').value,
+              game: m.querySelector('#apGame').value.trim(),
               idCard: m.querySelector('#apIdCard').value.trim(),
               phone: m.querySelector('#apPhone').value.trim(),
               intro: m.querySelector('#apIntro').value.trim(),
+              avatar: up.get() || '',
               images: up.get() ? [up.get()] : []
             });
-            closeSheet(); toast('已提交，等待审核'); loadFeedback();
+            closeSheet();
+            openApplyCode(res.code || '');
           } catch (e) { toast(e.message); }
         });
       });
+  }
+
+  /* ================= 打手员工后台 ================= */
+  const ST = { staff: null, tab: 'pool', pool: [], mine: [], notices: [], stats: {}, timer: null };
+  const STAFF_SESS = 'jm_staff_session';
+
+  function staffSession() {
+    try { return JSON.parse(localStorage.getItem(STAFF_SESS) || 'null'); } catch (e) { return null; }
+  }
+  function setStaffSession(v) {
+    if (v) localStorage.setItem(STAFF_SESS, JSON.stringify(v));
+    else localStorage.removeItem(STAFF_SESS);
+  }
+  function prefixOf() { return (S.boot && S.boot.meta && S.boot.meta.prefix) || ''; }
+  function fullName(n) {
+    const pre = prefixOf(), name = String(n || '').trim();
+    if (!pre) return name;
+    if (name.indexOf(pre) === 0) return name;
+    return pre + name;
+  }
+  function svcText(k, order) {
+    const sv = (S.boot && S.boot.meta && S.boot.meta.service) || {};
+    const tpl = sv[k] || '';
+    return String(tpl).replace('{商品}', (order && order.title) || '').replace('{订单号}', (order && order.orderNo) || '');
+  }
+
+  function openStaffLogin() {
+    const sess = staffSession();
+    if (sess && sess.account) { ST.staff = sess; openStaffDesk(); return; }
+    if (!S.user) { ensureLogin(); return; }
+    openSheet('打手员工后台',
+      '<div class="hint" style="margin-bottom:12px">账号密码由店主在后台「打手申请 → 同意入驻」时生成，复制给你。<br>还没入驻就先点下面的「我要申请入驻」。</div>' +
+      '<div class="field"><label>登录账号</label><input id="stAcc" placeholder="jm1234" autocomplete="off"></div>' +
+      '<div class="field"><label>登录密码</label><input id="stPwd" type="password" placeholder="8 位密码" autocomplete="off"></div>' +
+      '<button class="btn red block" id="stGo">登录工作台</button>' +
+      '<div style="display:flex;gap:10px;margin-top:10px">' +
+        '<button class="btn line block" id="stApply">我要申请入驻</button>' +
+      '</div>',
+      (m) => {
+        m.querySelector('#stGo').addEventListener('click', async () => {
+          const acc = m.querySelector('#stAcc').value.trim();
+          const pwd = m.querySelector('#stPwd').value.trim();
+          if (!acc || !pwd) { toast('账号密码都要填'); return; }
+          try {
+            const me = await Api.staffLogin(acc, pwd);
+            ST.staff = me; setStaffSession(me);
+            closeSheet(); openStaffDesk();
+            toast('欢迎回来，' + fullName(me.name));
+          } catch (e) { toast(e.message); }
+        });
+        m.querySelector('#stApply').addEventListener('click', () => { closeSheet(); openApply(); });
+      });
+  }
+
+  function staffShell() {
+    const me = ST.staff || {};
+    return '<div class="sdb">' +
+        '<button class="bk" data-sdclose>‹</button><b>打手工作台</b>' +
+        '<span class="nm">' + esc(fullName(me.name || '打手')) + '</span>' +
+        '<button class="out" data-sdout>退出</button>' +
+      '</div>' +
+      '<div class="sdbody">' +
+        '<div class="sdview' + (ST.tab === 'pool' ? ' on' : '') + '" data-sv="pool"><div id="sdPool"></div></div>' +
+        '<div class="sdview' + (ST.tab === 'mine' ? ' on' : '') + '" data-sv="mine"><div id="sdMine"></div></div>' +
+        '<div class="sdview' + (ST.tab === 'notice' ? ' on' : '') + '" data-sv="notice"><div id="sdNotice"></div></div>' +
+        '<div class="sdview' + (ST.tab === 'prof' ? ' on' : '') + '" data-sv="prof"><div id="sdProf"></div></div>' +
+      '</div>' +
+      '<nav class="sdtb">' +
+        '<div class="si' + (ST.tab === 'pool' ? ' on' : '') + '" data-sdt="pool"><b>📋</b>接单大厅</div>' +
+        '<div class="si' + (ST.tab === 'mine' ? ' on' : '') + '" data-sdt="mine"><b>🎯</b>我的接单</div>' +
+        '<div class="si' + (ST.tab === 'notice' ? ' on' : '') + '" data-sdt="notice"><b>🔔</b>通知</div>' +
+        '<div class="si' + (ST.tab === 'prof' ? ' on' : '') + '" data-sdt="prof"><b>👤</b>我的</div>' +
+      '</nav>';
+  }
+
+  async function openStaffDesk() {
+    if (!ST.staff) { openStaffLogin(); return; }
+    let d = document.getElementById('staffDesk');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'staffDesk'; d.className = 'sdesk';
+      d.innerHTML = staffShell();
+      document.body.appendChild(d);
+      d.addEventListener('click', onStaffClick);
+      requestAnimationFrame(() => d.classList.add('on'));
+    }
+    document.body.style.overflow = 'hidden';
+    await sdRefresh();
+    if (ST.timer) clearInterval(ST.timer);
+    ST.timer = setInterval(() => { if (document.getElementById('staffDesk')) sdRefresh(); }, 20000);
+    staffNoticeUnread();
+  }
+
+  function closeStaffDesk() {
+    const d = document.getElementById('staffDesk');
+    if (d) { d.classList.remove('on'); setTimeout(() => d.remove(), 280); }
+    document.body.style.overflow = '';
+    if (ST.timer) { clearInterval(ST.timer); ST.timer = null; }
+  }
+
+  async function sdRefresh() {
+    if (!ST.staff) return;
+    try {
+      await Api.staffNoticeNewOrder();
+      ST.pool = await Api.staffPool();
+      ST.mine = await Api.staffMine(ST.staff.account);
+      ST.notices = await Api.staffNotices();
+      ST.stats = await Api.staffStats(ST.staff.account);
+    } catch (e) { /* ignore */ }
+    sdPaint();
+  }
+
+  function sdPaint() {
+    const me = ST.staff || {};
+    const unread = (ST.notices || []).filter((n) => !n.read).length;
+    const d = document.getElementById('staffDesk');
+    if (d) {
+      const nmEl = d.querySelector('.sdb .nm');
+      if (nmEl) nmEl.textContent = fullName(me.name || '打手');
+      const box = d.querySelector('[data-sv="pool"]');
+      if (box && !d.querySelector('#sdPool')) box.innerHTML = '<div id="sdPool"></div>';
+      const mine = d.querySelector('[data-sv="mine"]');
+      if (mine && !d.querySelector('#sdMine')) mine.innerHTML = '<div id="sdMine"></div>';
+      const nt = d.querySelector('[data-sv="notice"]');
+      if (nt && !d.querySelector('#sdNotice')) nt.innerHTML = '<div id="sdNotice"></div>';
+      const pf = d.querySelector('[data-sv="prof"]');
+      if (pf && !d.querySelector('#sdProf')) pf.innerHTML = '<div id="sdProf"></div>';
+      // tab 角标
+      const tPool = d.querySelector('[data-sdt="pool"]'), tMine = d.querySelector('[data-sdt="mine"]'), tNt = d.querySelector('[data-sdt="notice"]');
+      const badge = (el2, n) => { if (!el2) return; const old = el2.querySelector('i'); if (n > 0) { if (old) old.textContent = n; else el2.insertAdjacentHTML('beforeend', '<i>' + n + '</i>'); } else if (old) old.remove(); };
+      badge(tPool, (ST.pool || []).length);
+      badge(tMine, (ST.mine || []).filter((o) => o.status === 'grabbed' || o.status === 'doing').length);
+      badge(tNt, unread);
+    }
+    sdPool(); sdMine(); sdNotice(); sdProf();
+  }
+
+  function sdPool() {
+    const box = document.getElementById('sdPool');
+    if (!box) return;
+    const cards = (ST.pool || []).map((o) => {
+      return '<div class="scard"><div class="t">' + esc(o.title || '订单') + '<em class="wait">待接单</em></div>' +
+        '<div class="m">' + esc(o.orderNo || '') + ' · 金额 <b>¥' + money(o.payAmount) + '</b>' +
+        (o.gameId ? ' · 游戏ID ' + esc(o.gameId) : '') + '</div>' +
+        (o.remark ? '<div class="m">备注：' + esc(o.remark) + '</div>' : '') +
+        '<div class="m">下单时间 ' + (fmtTime(o.createdAt) || '—') + '</div>' +
+        '<div class="act"><button class="btn red sm" data-sgrab="' + esc(o.id) + '" style="flex:1">接这一单</button></div></div>';
+    }).join('');
+    box.innerHTML = '<div class="sdstats">' +
+        '<div class="sdstat"><b>' + (ST.pool || []).length + '</b><span>可接订单</span></div>' +
+        '<div class="sdstat"><b>' + (ST.stats.doing || 0) + '</b><span>进行中</span></div>' +
+        '<div class="sdstat"><b>' + (ST.stats.done || 0) + '</b><span>已完成</span></div>' +
+      '</div>' + (cards || '<div class="sd-empty">现在没有待接的单，等一下或下拉刷新。<br>有单进来会出现在「通知」里。</div>');
+  }
+
+  function sdStatusTag(st) {
+    if (st === 'grabbed') return '<em class="on">已接单</em>';
+    if (st === 'doing') return '<em class="on">服务中</em>';
+    if (st === 'done') return '<em class="done">已完成</em>';
+    if (st === 'cancelled') return '<em class="done">已取消</em>';
+    return '<em>' + esc(ORDER_STATUS[st] || st) + '</em>';
+  }
+
+  function sdMine() {
+    const box = document.getElementById('sdMine');
+    if (!box) return;
+    const rows = ST.mine || [];
+    const active = rows.filter((o) => o.status === 'grabbed' || o.status === 'doing');
+    const done = rows.filter((o) => o.status === 'done' || o.status === 'cancelled');
+    const card = (o) => {
+      let btns = '';
+      if (o.status === 'grabbed') btns = '<div class="act"><button class="btn red sm" data-sstart="' + esc(o.id) + '" style="flex:1">开始服务</button></div>';
+      else if (o.status === 'doing') btns = '<div class="act"><button class="btn red sm" data-sdone="' + esc(o.id) + '" style="flex:1">完成这一单</button></div>';
+      return '<div class="scard"><div class="t">' + esc(o.title || '订单') + sdStatusTag(o.status) + '</div>' +
+        '<div class="m">' + esc(o.orderNo || '') + ' · 金额 <b>¥' + money(o.payAmount) + '</b>' +
+        (o.gameId ? ' · 游戏ID ' + esc(o.gameId) : '') + '</div>' +
+        '<div class="sdtl">' +
+          '<div><span>下单时间</span><b>' + (fmtTime(o.createdAt) || '—') + '</b></div>' +
+          '<div><span>接单时间</span><b>' + (fmtTime(o.grabbedAt) || '—') + '</b></div>' +
+          '<div><span>开始时间</span><b>' + (fmtTime(o.startedAt) || '—') + '</b></div>' +
+          '<div><span>完成时间</span><b>' + (fmtTime(o.doneAt) || (o.status === 'done' ? '—' : '待完成')) + '</b></div>' +
+        '</div>' + btns + '</div>';
+    };
+    box.innerHTML =
+      '<div class="sdstats">' +
+        '<div class="sdstat"><b>' + active.length + '</b><span>进行中</span></div>' +
+        '<div class="sdstat"><b>' + done.filter((o) => o.status === 'done').length + '</b><span>已完成</span></div>' +
+        '<div class="sdstat"><b>¥' + money(ST.stats.income || 0) + '</b><span>完成金额</span></div>' +
+      '</div>' +
+      (active.length ? active.map(card).join('') : '<div class="sd-empty">还没有进行中的单，去「接单大厅」抢一单</div>') +
+      (done.length ? '<div class="sec" style="margin:14px 2px 8px"><h2 style="font-size:14px">历史接单</h2></div>' + done.map(card).join('') : '');
+  }
+
+  function sdNotice() {
+    const box = document.getElementById('sdNotice');
+    if (!box) return;
+    const sv = (S.boot && S.boot.meta && S.boot.meta.service) || {};
+    const rows = ST.notices || [];
+    box.innerHTML =
+      '<div class="scard" style="background:#fff8f0;border:1px solid #ffe2c2">' +
+        '<div class="t">' + esc(sv.title || '服务通知') + '<em class="on">' + (sv.enabled === false ? '已关闭' : '开启') + '</em></div>' +
+        '<div class="m">新单、接单、完成都会在这里提醒。要推到微信服务号需要后端中转，这里先做站内通知。</div>' +
+      '</div>' +
+      (rows.length ? rows.map((n) =>
+        '<div class="scard"><div class="t">' + esc(n.title || '通知') +
+          (!n.read ? '<em class="wait">新</em>' : '') + '</div>' +
+        '<div class="m">' + esc(n.text || '') + '</div>' +
+        '<div class="m" style="color:#9aa1ae">' + (fmtTime(n.at) || '') + '</div></div>').join('')
+        : '<div class="sd-empty">还没有通知</div>');
+  }
+
+  function sdProf() {
+    const box = document.getElementById('sdProf');
+    if (!box) return;
+    const me = ST.staff || {};
+    const stats = ST.stats || {};
+    box.innerHTML =
+      '<div class="scard">' +
+        '<div class="t">我的资料</div>' +
+        '<div class="field" style="margin-top:10px"><label>名字（前缀固定不可取消）</label>' +
+          '<div style="display:flex;gap:8px;align-items:center">' +
+            '<span class="sdpre">' + esc(prefixOf() || '玖米') + '</span>' +
+            '<input id="sdName" maxlength="12" value="' + esc(String(me.name || '').replace(prefixOf() || '\u0000', '')) + '" placeholder="夜枭">' +
+          '</div>' +
+          '<div class="hint" style="margin-top:6px">前台显示为「' + esc(fullName(me.name || '夜枭')) + '」，前缀由店主统一设置，去不掉。</div>' +
+        '</div>' +
+        '<div class="field"><label>性别</label><select id="sdGender">' +
+          '<option value="男"' + ((me.gender || '男') === '男' ? ' selected' : '') + '>男</option>' +
+          '<option value="女"' + (me.gender === '女' ? ' selected' : '') + '>女</option></select></div>' +
+        '<div class="field"><label>头像</label><div class="uploader" id="sdAv"><div class="pv"></div>' +
+          '<div style="display:flex;gap:8px"><button class="btn line sm" data-pick>上传头像</button>' +
+          '<button class="btn line sm" data-clear>清除</button></div></div></div>' +
+        '<div class="field"><label>介绍（会显示在打手卡片上）</label>' +
+          '<textarea id="sdIntro" rows="3" maxlength="120">' + esc(me.intro || '') + '</textarea></div>' +
+        '<button class="btn red block" id="sdSave">保存资料</button>' +
+      '</div>' +
+      '<div class="scard"><div class="t">我的数据</div>' +
+        '<div class="sdtl" style="border-top:0;padding-top:2px">' +
+          '<div><span>登录账号</span><b>' + esc(me.account || '') + '</b></div>' +
+          '<div><span>已完成</span><b>' + (stats.done || 0) + ' 单</b></div>' +
+          '<div><span>进行中</span><b>' + (stats.doing || 0) + ' 单</b></div>' +
+          '<div><span>完成金额</span><b>¥' + money(stats.income || 0) + '</b></div>' +
+        '</div>' +
+        '<div class="hint" style="margin-top:8px">资料只存在你这台手机上；要让店主看到，把改动告诉店主在后台同步。</div>' +
+      '</div>';
+    const av = UI.bindUploader(box.querySelector('#sdAv'), me.avatar || '');
+    box.querySelector('#sdSave').addEventListener('click', async () => {
+      let nm = (box.querySelector('#sdName').value || '').trim();
+      const pre = prefixOf();
+      if (pre && nm.indexOf(pre) === 0) nm = nm.slice(pre.length);
+      if (!nm) { toast('名字不能空'); return; }
+      try {
+        await Api.staffSaveProfile(me.account, {
+          name: nm, gender: box.querySelector('#sdGender').value,
+          avatar: av.get(), intro: box.querySelector('#sdIntro').value.trim()
+        });
+        ST.staff = Object.assign({}, me, {
+          name: nm, gender: box.querySelector('#sdGender').value,
+          avatar: av.get(), intro: box.querySelector('#sdIntro').value.trim()
+        });
+        setStaffSession(ST.staff);
+        sdRefresh(); toast('已保存，显示名 ' + fullName(nm));
+      } catch (e) { toast(e.message); }
+    });
+  }
+
+  function staffNoticeUnread() {
+    Api.staffNotices().then((ls) => { ST.notices = ls || []; sdPaint(); }).catch(() => {});
+  }
+
+  function onStaffClick(e) {
+    const t = e.target.closest('[data-sdclose]');
+    if (t) { closeStaffDesk(); return; }
+    const out = e.target.closest('[data-sdout]');
+    if (out) {
+      confirmBox('退出打手工作台？下次要用账号密码重新登录。', () => {
+        setStaffSession(null); ST.staff = null; closeStaffDesk(); toast('已退出');
+      });
+      return;
+    }
+    const tab = e.target.closest('[data-sdt]');
+    if (tab) {
+      ST.tab = tab.getAttribute('data-sdt');
+      document.querySelectorAll('.sdview').forEach((v) => v.classList.toggle('on', v.getAttribute('data-sv') === ST.tab));
+      document.querySelectorAll('.sdtb .si').forEach((v) => v.classList.toggle('on', v.getAttribute('data-sdt') === ST.tab));
+      if (ST.tab === 'notice') Api.staffNoticeRead().then(() => { ST.notices = (ST.notices || []).map((n) => Object.assign({}, n, { read: true })); sdPaint(); });
+      return;
+    }
+    const grab = e.target.closest('[data-sgrab]');
+    if (grab) {
+      const id = grab.getAttribute('data-sgrab');
+      grab.disabled = true; grab.textContent = '接单中…';
+      Api.staffGrab(id, ST.staff).then(async (r) => {
+        toast('接单成功，去「我的接单」开始服务');
+        ST.tab = 'mine';
+        await sdRefresh();
+        const d = document.getElementById('staffDesk');
+        if (d) { d.querySelectorAll('.sdview').forEach((v) => v.classList.toggle('on', v.getAttribute('data-sv') === 'mine'));
+          d.querySelectorAll('.sdtb .si').forEach((v) => v.classList.toggle('on', v.getAttribute('data-sdt') === 'mine')); }
+      }).catch((err) => { grab.disabled = false; grab.textContent = '接这一单'; toast(err.message); });
+      return;
+    }
+    const st = e.target.closest('[data-sstart]');
+    if (st) {
+      st.disabled = true;
+      Api.staffStart(st.getAttribute('data-sstart'), ST.staff.account)
+        .then(() => { toast('已开始服务'); return sdRefresh(); })
+        .catch((err) => { st.disabled = false; toast(err.message); });
+      return;
+    }
+    const dn = e.target.closest('[data-sdone]');
+    if (dn) {
+      confirmBox('确认这一单已经服务完成？完成后会记录完成时间。', () => {
+        dn.disabled = true;
+        Api.staffDone(dn.getAttribute('data-sdone'), ST.staff.account)
+          .then(() => { toast('已完成，完成时间已记录'); return sdRefresh(); })
+          .catch((err) => { dn.disabled = false; toast(err.message); });
+      });
+      return;
+    }
   }
 
   /* ---------------- 钱包 ---------------- */
@@ -2801,6 +3302,7 @@ var PRESET = {
         else if (gk === 'goods') { switchTab('home'); }
         else if (gk === 'kefu') { el('btnKefu').click(); }
         else if (gk === 'apply') { if (S.user) openApply(); else ensureLogin(); }
+        else if (gk === 'staff') { openStaffLogin(); }
         return;
       }
 
