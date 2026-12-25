@@ -1682,17 +1682,30 @@ var PRESET = {
       catch (e) { if (/过期/.test(e.message || '')) Api.setUserToken(''); }
     }
     const meta = S.boot && S.boot.meta;
-    const on = wxReady();
     openSheet('欢迎来到' + ((meta && meta.siteName) || '玖米电竞'),
       '<div style="text-align:center;padding:6px 0 4px">' +
         '<div style="font-size:38px">🟢</div>' +
-        '<p class="hint" style="margin-top:8px">点下面的按钮会跳到微信授权页，同意后自动回到这里，直接拿到你的头像和昵称。</p>' +
+        '<p class="hint" style="margin-top:8px">点一下就能进，不用申请微信、不用扫码。名字和头像进去后可以在「我的 → 设置资料」里改。</p>' +
       '</div>' +
-      '<button class="btn red block" id="wxLogin" style="margin-top:16px">' + (on ? '微信一键登录' : '微信登录（待配置）') + '</button>' +
-      '<p class="hint" style="text-align:center;margin-top:10px">' + esc(on ? '跳转微信 → 点「允许」→ 自动回来' : wxTip()) + '</p>' +
+      '<button class="btn red block" id="wxLogin" style="margin-top:16px">一键登录</button>' +
+      '<p class="hint" style="text-align:center;margin-top:10px">登录后能下单、看订单记录</p>' +
       '<button class="btn line block" id="skipLogin" style="margin-top:8px">先随便看看</button>',
       (m) => {
-        m.querySelector('#wxLogin').addEventListener('click', () => { if (on) doWxAuth(); else toast(wxTip()); });
+        m.querySelector('#wxLogin').addEventListener('click', async () => {
+          const btn = m.querySelector('#wxLogin');
+          btn.disabled = true; btn.textContent = '登录中…';
+          try {
+            const r = await Api.deviceLogin();
+            Api.setUserToken((r && r.token) || 'local_token');
+            S.user = (r && r.user) || (await Api.me());
+            closeSheet(); renderMe();
+            toast('欢迎，' + (S.user && S.user.nickname ? S.user.nickname : ''));
+            await loadOrders();
+          } catch (e) {
+            btn.disabled = false; btn.textContent = '一键登录';
+            toast(e.message || '登录失败');
+          }
+        });
         m.querySelector('#skipLogin').addEventListener('click', closeSheet);
       });
   }
