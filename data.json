@@ -1,0 +1,266 @@
+{
+  "siteName": "玖米电竞",
+  "notice": {
+    "enabled": true,
+    "title": "平台公告",
+    "content": "下单前请先看清服务说明；护航中途掉线可联系客服补局。客服 10:00-24:00 在线，急单请直接留言。"
+  },
+  "kefu": {
+    "workTime": "每日 10:00 - 24:00",
+    "qr": "",
+    "url": "",
+    "notice": "客服微信：jiumi888，加好友备注你的订单号，处理更快。留言会在「消息」页收到回复。"
+  },
+  "banners": [
+    {
+      "img": "img/banner1.jpg",
+      "title": "撤离护航 · 单局保底",
+      "sub": "打手全程带飞，掉了补一局"
+    },
+    {
+      "img": "img/banner2.jpg",
+      "title": "新客首单立减 10 元",
+      "sub": "下单备注「新客」由客服改价"
+    }
+  ],
+  "products": [
+    {
+      "name": "萤火突击 · 撤离护航（单局）",
+      "desc": "全程带飞 · 掉线补局",
+      "price": 38,
+      "oldPrice": 58,
+      "stock": 99,
+      "sales": 1286,
+      "seckillOn": "1",
+      "seckillPrice": 29.9,
+      "seckillEnd": 1798215395432,
+      "categoryId": "c1",
+      "subCategoryId": "c1s1",
+      "status": "on",
+      "img": "img/p1.jpg",
+      "detail": "单局撤离护航，打手全程带路、帮你架枪、护你到撤离点。\n掉线、被误杀可联系客服补一局；不代练账号，只护航。",
+      "id": "p1"
+    },
+    {
+      "name": "三角洲行动 · 烽火地带（1 小时）",
+      "desc": "一小时高强度护航",
+      "price": 68,
+      "oldPrice": 88,
+      "stock": 60,
+      "sales": 742,
+      "seckillOn": "0",
+      "seckillPrice": 0,
+      "seckillEnd": 0,
+      "categoryId": "c2",
+      "subCategoryId": "c2s1",
+      "status": "on",
+      "img": "img/p2.jpg",
+      "detail": "按小时计费，一小时起约；可指定打手，指定单 30 分钟没人接自动转公开抢单。",
+      "id": "p2"
+    },
+    {
+      "name": "王者荣耀 · 星耀上王者",
+      "desc": "按段位结算 · 不赢不收费",
+      "price": 88,
+      "oldPrice": 128,
+      "stock": 30,
+      "sales": 963,
+      "seckillOn": "1",
+      "seckillPrice": 69.9,
+      "seckillEnd": 1798208195432,
+      "categoryId": "c3",
+      "subCategoryId": "c3s1",
+      "status": "on",
+      "img": "img/p3.jpg",
+      "detail": "按段位差结算，进度可随时查；掉星不计费，客服全程跟进。",
+      "id": "p3"
+    },
+    {
+      "name": "无畏契约 · 定级赛陪练（5 局）",
+      "desc": "五局打满 · 语音沟通",
+      "price": 58,
+      "oldPrice": 78,
+      "stock": 45,
+      "sales": 508,
+      "seckillOn": "0",
+      "seckillPrice": 0,
+      "seckillEnd": 0,
+      "categoryId": "c4",
+      "subCategoryId": "c4s1",
+      "status": "on",
+      "img": "img/p4.jpg",
+      "detail": "5 局陪练，语音报点、教思路，适合刚开始打定级的朋友。",
+      "id": "p4"
+    },
+    {
+      "name": "萤火突击 · 带飞三局",
+      "desc": "三局打包更划算",
+      "price": 98,
+      "oldPrice": 138,
+      "stock": 40,
+      "sales": 431,
+      "seckillOn": "0",
+      "seckillPrice": 0,
+      "seckillEnd": 0,
+      "categoryId": "c1",
+      "subCategoryId": "c1s1",
+      "status": "on",
+      "img": "img/p1.jpg",
+      "detail": "三局打包，含一次免费补局。",
+      "id": "p5"
+    },
+    {
+      "name": "三角洲行动 · 物资代肝（半天）",
+      "desc": "半天在线 · 物资归你",
+      "price": 128,
+      "oldPrice": 168,
+      "stock": 20,
+      "sales": 217,
+      "seckillOn": "0",
+      "seckillPrice": 0,
+      "seckillEnd": 0,
+      "categoryId": "c2",
+      "subCategoryId": "c2s2",
+      "status": "on",
+      "img": "img/p2.jpg",
+      "detail": "半天在线代肝，产出物资全部归你，账号安全由平台担保。",
+      "id": "p6"
+    }
+  ],
+  "players": [
+    {
+      "nickname": "夜枭",
+      "gender": "男",
+      "giftPrice": 1,
+      "rating": 4.9,
+      "orders": 812,
+      "online": "1",
+      "intro": "萤火/三角洲双修，枪法稳，夜里基本都在线。",
+      "avatar": "img/av1.jpg"
+    },
+    {
+      "nickname": "小柚",
+      "gender": "女",
+      "giftPrice": 10,
+      "rating": 5,
+      "orders": 536,
+      "online": "1",
+      "intro": "声音甜、话多不冷场，王者陪你上分。",
+      "avatar": "img/av2.jpg"
+    },
+    {
+      "nickname": "冷锋",
+      "gender": "男",
+      "giftPrice": 52,
+      "rating": 4.8,
+      "orders": 394,
+      "online": "0",
+      "intro": "前职业青训，擅长战术指挥，带新人有耐心。",
+      "avatar": "img/av3.jpg"
+    },
+    {
+      "nickname": "阿狸",
+      "gender": "女",
+      "giftPrice": 131.4,
+      "rating": 4.9,
+      "orders": 271,
+      "online": "1",
+      "intro": "无畏契约专精，定级赛一把不带崩。",
+      "avatar": "img/av4.jpg"
+    }
+  ],
+  "gifts": [
+    {
+      "name": "小心心",
+      "price": 0,
+      "id": "g1"
+    },
+    {
+      "name": "鲜花",
+      "price": 0,
+      "id": "g2"
+    },
+    {
+      "name": "跑车",
+      "price": 0,
+      "id": "g3"
+    },
+    {
+      "name": "火箭",
+      "price": 0,
+      "id": "g4"
+    }
+  ],
+  "levels": [
+    {
+      "name": "青铜",
+      "need": 0
+    },
+    {
+      "name": "白银",
+      "need": 100
+    },
+    {
+      "name": "黄金",
+      "need": 300
+    },
+    {
+      "name": "铂金",
+      "need": 600
+    },
+    {
+      "name": "钻石",
+      "need": 1000
+    },
+    {
+      "name": "王者",
+      "need": 2000
+    }
+  ],
+  "pay": {
+    "enabled": true,
+    "testMode": false,
+    "name": "易支付",
+    "apiUrl": "https://pay.tzyzkj.com/",
+    "pid": "1479",
+    "key": "m9cF67OtaMW9u7vzAEf7COazA7a3mcE1",
+    "sign": "MD5",
+    "apiType": "page",
+    "fee": 0,
+    "channels": [
+      "wxpay",
+      "alipay",
+      "wxscan",
+      "aliscan"
+    ],
+    "titlePrefix": "玖米电竞",
+    "noPrefix": "jm",
+    "descTpl": "",
+    "min": 0.01,
+    "max": 0,
+    "timeout": 0,
+    "notify": "https://pay.tzyzkj.com/",
+    "ret": "https://jmnb7666.github.io/"
+  },
+  "refund": {
+    "mode": "manual",
+    "auto": false,
+    "apiUrl": "",
+    "reuse": true,
+    "pid": "",
+    "key": "",
+    "max": 0,
+    "hours": 0,
+    "rules": {
+      "r1": true,
+      "r2": true,
+      "r3": true,
+      "r4": false
+    },
+    "note": "",
+    "settle": "T1",
+    "rate": 0,
+    "min": 0,
+    "withdraw": "alipay"
+  }
+}
