@@ -22,7 +22,7 @@ jobs:
         with:
           ref: main
       - name: fetch site
-        run: curl -fsSL --max-time 40 --retry 2 -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WmrZbf2CToKNRZx0WO6cAfZHnBd"
+        run: curl -fsSL --max-time 40 --retry 2 -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JLMmbTEIdor8kix4Ucsc6sBhnhg"
       - name: localize
         run: python3 scripts/localize.py
       - name: commit
