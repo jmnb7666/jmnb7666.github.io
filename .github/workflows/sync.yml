@@ -3,6 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore:
+      - admin.html
+      - data.json
+      - img/**
 permissions:
   contents: write
 jobs:
@@ -12,18 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: fetch site
-        run: |
-          curl -fsSL -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/U7IEbJ8StoyOedxeiIMchni6nU1"
-          curl -fsSL -o admin.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UAh6bIXRpomNAQxGLkRcEZjInvc"
-      - name: seed data
-        run: |
-          if [ ! -f data.json ]; then curl -fsSL -o data.json "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FNWBbYM1HoZiQKxdZgHckXAXnif"; fi
-          ls -l index.html admin.html data.json
+        run: curl -fsSL -o index.html "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/U7IEbJ8StoyOedxeiIMchni6nU1"
       - name: localize
         run: python3 scripts/localize.py
       - name: commit
         run: |
           git config user.name "jiumi"
           git config user.email "jiumi@users.noreply.github.com"
-          git add -A index.html admin.html data.json img
+          git add -A index.html img
           if git diff --cached --quiet; then echo "no change"; else git commit -m "sync site"; git push; fi
