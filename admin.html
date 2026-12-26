@@ -770,6 +770,17 @@ window.addEventListener('error', function(e){
   </div>
 </div>
 <div class="card">
+  <h2>保留时间 <small>过了时间自动从广场消失</small></h2>
+  <div class="row" style="align-items:center;gap:10px">
+    <label style="width:190px">保留时长（小时） <input id="vtH" type="number" min="1" max="720" placeholder="24"></label>
+    <span class="hint">填 24 就是发出来一天后自动清掉；填 12 就是半天。改完点右下角「保存并发布」。</span>
+  </div>
+  <div class="row" style="align-items:center;gap:10px;margin-top:8px">
+    <button class="btn sm" type="button" id="vdClear" style="background:#fee2e2;border-color:#fecaca;color:#b91c1c">立即清空广场</button>
+    <span class="hint" id="vdClrStat">清空后所有人打开都是空的（已发出的视频文件还在原来那，只是不再展示）</span>
+  </div>
+</div>
+<div class="card">
   <h2>已发布的视频</h2>
   <div id="vdList"><p class="hint">还没拉取</p></div>
 </div>
@@ -1565,6 +1576,7 @@ function collect(){
   data.proxy.points = [1,2,3,4].map(function(n){ var e=$('frP'+n); return e?e.value.trim():''; }).filter(Boolean);
   if ($('tenantApi')) data.tenantApi = $('tenantApi').value.trim();
   if (window.__vuFilled && $('vuUrl')) data.videoUp = { url: ($('vuUrl').value||'').trim(), name: ($('vuName').value||'').trim(), field: (($('vuField').value||'file').trim()||'file') };
+  if ($('vtH') && $('vtH').value) data.videoTtl = Math.max(1, Math.min(720, Number($('vtH').value)||24));
   Object.keys(MODULES).forEach(function(k){ if(document.getElementById(k)) collectList(k); });
   if ($('thTpl')) {
     data.theme = {
@@ -2874,6 +2886,7 @@ document.addEventListener('click', function(e){
     if($('vuName')) $('vuName').value=d.name||'';
     if($('vuField')) $('vuField').value=d.field||'file';
     if($('vuStat')) $('vuStat').textContent = d.url ? '当前已启用：'+(d.name||d.url) : '当前走公共通道';
+    if($('vtH')) $('vtH').value = (data && data.videoTtl) ? String(data.videoTtl) : '24';
   }
   var vuBound=false;
   function bindVideoUp(){
@@ -2884,6 +2897,19 @@ document.addEventListener('click', function(e){
       if(url && !/^https?:\/\//i.test(url)){ $('vuStat').textContent='地址要以 http(s):// 开头'; return; }
       data.videoUp={ url:url, name:($('vuName').value||'').trim(), field:($('vuField').value||'file').trim()||'file' };
       $('vuStat').textContent='已保存，点右下角「保存并发布」同步到前台';
+    });
+    var cb=$('vdClear');
+    if(cb) cb.addEventListener('click', function(){
+      if(!confirm('确定把广场里的视频全部清空？所有人打开都看不到旧视频了。')) return;
+      var st=$('vdClrStat'); if(st) st.textContent='正在发送清空指令…';
+      var srvs=['https://ntfy.envs.net','https://ntfy.mzte.de'], i=0;
+      (function go(){
+        if(i>=srvs.length){ if(st) st.textContent='发送失败，换个网络再点一次'; return; }
+        var s2=srvs[i++];
+        fetch(s2+'/'+VD_TOPIC,{method:'POST',body:JSON.stringify({k:'clear',by:'admin'})})
+          .then(function(r){ if(!r.ok) throw 0; if(st) st.textContent='已清空 · 前台刷新一下就是空的'; renderVideos(); })
+          .catch(function(){ go(); });
+      })();
     });
   }
   function renderVideos(){

@@ -1639,6 +1639,7 @@ var PRESET = {
         if (d.pay && typeof d.pay === 'object') { for (var kp in d.pay) { if (d.pay[kp] !== undefined) P.pay[kp] = d.pay[kp]; } }
         if (d.refund && typeof d.refund === 'object') { P.refund = d.refund; }
         if (d.videoUp && typeof d.videoUp === 'object') { P.videoUp = d.videoUp; }
+        if (d.videoTtl) P.videoTtl = Number(d.videoTtl) || 24;
         if (Array.isArray(d.notices)) P.notices = d.notices;
         if (d.prefix) P.brand.prefix = String(d.prefix);
         if (d.wechat && typeof d.wechat === 'object') { for (var kw in d.wechat) { if (d.wechat[kw] !== undefined) P.wechat[kw] = d.wechat[kw]; } }
@@ -5669,6 +5670,25 @@ var PRESET = {
   var TOPIC = 'jm9m-video';
   var SRVS = ['https://ntfy.envs.net','https://ntfy.mzte.de'];
   var vids = [], dels = {}, es = null, srvIdx = 0, loading = false;
+  /* 视频只保留一天：过了保留期自动从广场消失（后台可改小时数，也可一键清空） */
+  function ttlMs(){
+    var h=24;
+    try{ if(window.__JM_P && Number(window.__JM_P.videoTtl)>0) h=Number(window.__JM_P.videoTtl); }catch(e){}
+    return (h>0?h:24)*3600*1000;
+  }
+  function clearedAt(){
+    var t=0;
+    try{ t=Number(localStorage.getItem('jm_video_clear')||0)||0; }catch(e){}
+    return t;
+  }
+  function alive(v){ return (Date.now()-v.ts) < ttlMs() && v.ts >= clearedAt(); }
+  function leftTx(ts){
+    var ms=ts+ttlMs()-Date.now();
+    if(ms<=0) return '已过期';
+    var h=Math.floor(ms/3600000), m=Math.round((ms%3600000)/60000);
+    if(h>=1) return '剩 '+h+' 小时';
+    return '剩 '+(m<1?1:m)+' 分钟';
+  }
 
   function esc(t){
     return String(t==null?'':t).replace(/[&<>"']/g, function(c){
@@ -5713,7 +5733,7 @@ var PRESET = {
   }
   function paint(){
     var host=document.getElementById('vfeed'); if(!host) return;
-    var list=vids.filter(function(v){ return !dels[v.id]; });
+    var list=vids.filter(function(v){ return !dels[v.id] && alive(v); });
     if(!list.length){
       host.innerHTML='<div class="vempty">这里还空着 🎬<br>点右下角「发视频」，把你的高光局发上来<br><span style="opacity:.7">所有人打开都能刷到</span></div>';
       return;
@@ -5723,7 +5743,7 @@ var PRESET = {
       return '<div class="vcard" data-vi="'+i+'">'+
         '<video src="'+esc(v.url)+'"'+(v.poster?(' poster="'+esc(v.poster)+'"'):'')+' playsinline preload="none" webkit-playsinline controlslist="nodownload"></video>'+
         '<div class="vgrad"></div>'+
-        '<div class="vinfo"><h3>'+esc(v.t)+'</h3><p>'+esc(v.by)+' · '+clock(v.ts)+'</p></div>'+
+        '<div class="vinfo"><h3>'+esc(v.t)+'</h3><p>'+esc(v.by)+' · '+clock(v.ts)+' · '+leftTx(v.ts)+'</p></div>'+
         '<div class="vlike'+(on?' on':'')+'" data-vlike="'+esc(v.id)+'"><div class="h">'+(on?'❤️':'🤍')+'</div><span>'+(v.likes+ (on?1:0))+'</span></div>'+
         '</div>';
     }).join('');
@@ -5790,11 +5810,14 @@ var PRESET = {
               by:String(p.by||'匿名'), av:String(p.av||''), ts:(d.time?d.time*1000:Date.now()), likes:Number(p.likes)||0 });
             paint();
           }else if(p && p.k==='del'){ dels[p.rid]=1; paint(); }
+          else if(p && p.k==='clear'){ try{ localStorage.setItem('jm_video_clear', String((d.time||Math.floor(Date.now()/1000))*1000)); }catch(err2){} paint(); }
         }catch(err){}
       };
       es.onerror=function(){ if(es && es.readyState===2){ srvIdx++; setTimeout(connect,1200); } };
     }catch(e){}
   }
+  setInterval(function(){ try{ paint(); }catch(e){} }, 60000);
+
   function post(payload){
     var i=0;
     return new Promise(function(resolve,reject){
