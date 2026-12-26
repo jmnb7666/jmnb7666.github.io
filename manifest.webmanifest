@@ -1,17 +1,1 @@
-{
-  "name": "玖米电竞 · 陪玩接单",
-  "short_name": "玖米电竞",
-  "description": "玖米电竞：下单、接单、打手工作台、客服在线，装到桌面当 App 用。",
-  "lang": "zh-CN",
-  "start_url": "./?pwa=1",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#fff7ec",
-  "theme_color": "#e11d48",
-  "categories": ["games", "shopping"],
-  "icons": [
-    { "src": "./app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "./app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
-  ]
-}
+{"name":"玖米电竞 · 陪玩护航接单","short_name":"玖米电竞","description":"玖米电竞：下单、接单、打手工作台、客服在线，装到桌面当 App 用。","lang":"zh-CN","start_url":"./?pwa=1","scope":"./","display":"standalone","orientation":"portrait","background_color":"#fff7ed","theme_color":"#E23A2A","categories":["games","shopping"],"icons":[{"src":"./app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"},{"src":"./app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"maskable"},{"src":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YMjBb2N5Kox9qtxKLJ6ckHA5nvg","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MKb2bRmidoQh4Cx7f2Ocq9Zhnwd","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MKb2bRmidoQh4Cx7f2Ocq9Zhnwd","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
