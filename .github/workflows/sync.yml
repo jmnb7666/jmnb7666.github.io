@@ -19,23 +19,29 @@ jobs:
           ref: main
       - name: fetch site
         run: |
-          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o index.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Bd5EbEZ8GoagzFxkDo0cvNA7nqb"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o index.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZGw3b1XOposFzbxyy72cSZPRnre"
           test -s index.html.tmp
           head -c 200 index.html.tmp | grep -qi '<!doctype'
           mv index.html.tmp index.html
       - name: fetch admin
         run: |
-          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o admin.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TinObRY5rowWqkxtcQRcmHPFnBd"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o admin.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HVO4bYNuDo0TQuxcV0DclsxanIh"
           test -s admin.html.tmp
           head -c 200 admin.html.tmp | grep -qi '<!doctype'
           mv admin.html.tmp admin.html
+      - name: fetch tenant
+        run: |
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o tenant.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A0vhbqiwkoaRI8xd28icbLa0nNh"
+          test -s tenant.html.tmp
+          head -c 200 tenant.html.tmp | grep -qi '<!doctype'
+          mv tenant.html.tmp tenant.html
       - name: localize
         run: python3 scripts/localize.py
       - name: commit
         run: |
           git config user.name "jiumi"
           git config user.email "jiumi@users.noreply.github.com"
-          git add -A index.html admin.html img
+          git add -A index.html admin.html tenant.html img
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -m "sync site"
           for i in 1 2 3; do
