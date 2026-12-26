@@ -160,6 +160,7 @@ textarea{min-height:64px;resize:vertical}
       <h2>账号</h2>
       <div class="row" style="flex-wrap:wrap;gap:8px">
         <button class="btn sm" type="button" id="logoutBtn">退出登录</button>
+        <button class="btn sm" type="button" id="reqBtn">申请开通「点保存就上线」</button>
         <button class="btn sm" type="button" id="codeBtn">生成上架码（发给总代理）</button>
       </div>
       <div class="hint" id="saveModeHint"></div>
@@ -297,9 +298,12 @@ textarea{min-height:64px;resize:vertical}
     $('#topMeta').textContent = tenantState(TENANT).text + ' · ' + TID;
     if(TENANT.avatar) $('#topAv').innerHTML='<img src="'+esc(TENANT.avatar)+'" alt="">';
     $('#previewLink').href = 'https://jmnb7666.github.io/?t=' + encodeURIComponent(TID) + '&preview=1';
-    $('#saveModeHint').innerHTML = (MODE==='cloud')
-      ? '保存后会自动上线（约 1 分钟）。'
-      : '这家店还没接「直接上线」服务：保存会生成一串<b>上架码</b>，发给总代理帮你上线。';
+    var apiReady = (MODE==='cloud');
+    $('#saveModeHint').innerHTML = apiReady
+      ? '保存后 <b>自动上线</b>，约 1 分钟客人就能看到。'
+      : '现在保存会生成一串 <b>上架码</b>，要发给总代理才能上线。'
+        + '<br>想「点保存就直接上线」，点上面的<b>申请开通</b>，把那段话发给总代理；他在后台开一次，以后你就不用了。';
+    var rb=$('#reqBtn'); if(rb) rb.style.display = apiReady ? 'none' : '';
     $('#status').textContent = TD ? ('上次保存 ' + (TD.updatedAt || '—')) : '还没上架过任何东西（空壳）';
     renderProducts(); renderPlayers();
     bindOnce();
@@ -437,7 +441,13 @@ textarea{min-height:64px;resize:vertical}
     };
   }
 
-  /* ---------- 保存 ---------- */
+  /* ---------- 保存（降级：生成上架码） ---------- */
+  function fallbackCode(data){
+    var code = 'JM1:' + btoa(unescape(encodeURIComponent(JSON.stringify({t:TID, data:data}))));
+    $('#codeOut').value = code;
+    $('#codeBox').classList.add('on');
+    $('#status').textContent = '上架码已生成 · ' + nowStr();
+  }
   function save(){
     var data = payload();
     var btn=$('#saveBtn'); btn.disabled=true;
@@ -454,12 +464,12 @@ textarea{min-height:64px;resize:vertical}
           toast('已保存并上线，1 分钟后客人就能看到');
           $('#topName').textContent = data.siteName;
         }else{
-          st.textContent='没成功：' + ((j&&j.msg)||'未知错误');
-          toast('保存失败：' + ((j&&j.msg)||'未知错误'));
+          toast('没保存成功：' + ((j&&j.msg)||'未知错误') + '，已给你生成上架码');
+          fallbackCode(data);
         }
       }).catch(function(){
-        st.textContent='网络失败，可改用「生成上架码」发给总代理';
-        toast('网络失败，试试「生成上架码」');
+        toast('网络没通，已给你生成上架码');
+        fallbackCode(data);
       }).then(function(){ btn.disabled=false; });
       return;
     }
@@ -575,6 +585,14 @@ textarea{min-height:64px;resize:vertical}
     $('#pickAvatar').addEventListener('click', function(){ pickImage({kind:'avatar'}); });
     $('#pickQr').addEventListener('click', function(){ pickImage({kind:'qr'}); });
     $('#saveBtn').addEventListener('click', save);
+    $('#reqBtn').addEventListener('click', function(){
+      var txt = '【申请开通「点保存就上线」】\n我的店：' + ((TENANT && TENANT.name) || '') + '\n我的编号：' + TID
+        + '\n请在我的俱乐部卡片里配好「子站保存服务地址」，开通后我在自己后台点保存就能直接上线，不用每次发上架码给你。';
+      var ok = function(){ toast('已复制，发给总代理就行'); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(ok).catch(function(){ window.prompt('长按复制这段发给总代理：', txt); });
+      } else { window.prompt('长按复制这段发给总代理：', txt); }
+    });
     $('#codeBtn').addEventListener('click', function(){
       var data=payload();
       $('#codeOut').value='JM1:'+btoa(unescape(encodeURIComponent(JSON.stringify({t:TID, data:data}))));

@@ -59,6 +59,11 @@ textarea{min-height:64px;resize:vertical}
 .login h3{margin:0 0 6px;font-size:17px}
 .steps{font-size:12.5px;color:#4b5563;line-height:1.9;background:#fafbfc;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
 .steps code{background:#eef0f4;padding:1px 5px;border-radius:5px;font-size:11.5px}
+.steps .stp{padding:10px 0;border-bottom:1px dashed var(--line)}
+.steps .stp:last-child{border-bottom:0;padding-bottom:0}
+.steps .stp>b{display:block;color:#1f2733;font-size:13px;margin-bottom:4px;line-height:1.6}
+.steps .stp>div{color:#5b6472}
+a.btn{text-decoration:none}
 
 .header{position:sticky;top:0;z-index:20}
 .top{position:static}
@@ -703,7 +708,9 @@ body.ro #cmdBtn{display:none}
 
 <div class="toast" id="toast"></div>
 
+<script>window.__WORKER_SRC="/*\n * \u7396\u7c73 \u00b7 \u4ff1\u4e50\u90e8\u5b50\u7ad9\u4fdd\u5b58\u670d\u52a1\uff08Cloudflare Worker\uff09\n * -------------------------------------------------------------\n * \u4f5c\u7528\uff1a\u8ba9\u4ff1\u4e50\u90e8\u5728\u81ea\u5df1\u540e\u53f0\uff08tenant.html\uff09\u70b9\u300c\u4fdd\u5b58\u5e76\u4e0a\u7ebf\u300d\u5c31\u80fd\u76f4\u63a5\u6539\u7ebf\u4e0a\u6570\u636e\uff0c\n *      \u4e0d\u7528\u628a GitHub \u4ee4\u724c\u53d1\u7ed9\u4efb\u4f55\u5ba2\u6237\u3002\u4ee4\u724c\u53ea\u5b58\u5728\u8fd9\u4e2a Worker \u7684 Secret \u91cc\u3002\n *\n * \u90e8\u7f72\uff08\u4e00\u6b21\u6027\uff0c\u7ea6 3 \u5206\u949f\uff0c\u514d\u8d39\uff09\uff1a\n *  1. \u6253\u5f00 https://dash.cloudflare.com \u2192 Workers & Pages \u2192 Create \u2192 Worker\n *  2. \u540d\u5b57\u968f\u4fbf\u8d77\uff08\u5982 jiumi-tenant\uff09\uff0c\u628a\u672c\u6587\u4ef6\u5168\u90e8\u5185\u5bb9\u8986\u76d6\u8fdb\u4ee3\u7801\u6846 \u2192 Deploy\n *  3. \u8fdb\u8fd9\u4e2a Worker \u2192 Settings \u2192 Variables and Secrets\uff1a\n *       - \u6dfb\u52a0 Secret\uff1a\u540d\u79f0 GH_TOKEN\uff0c\u503c = \u4f60\u7684 GitHub \u4ee4\u724c\uff08\u8981\u6709 repo/contents \u5199\u6743\u9650\uff09\n *       - \uff08\u53ef\u9009\uff09Variables\uff1aREPO = jmnb7666/jmnb7666.github.io \uff0cFILE = data.json \uff0cBRANCH = main\n *  4. \u590d\u5236 Worker \u7684\u7f51\u5740\uff08https://xxx.workers.dev\uff09\uff0c\u5728\u603b\u540e\u53f0\n *     \u300c\u4ee3\u7406\u4e0e\u5b50\u7ad9 \u2192 \u4ff1\u4e50\u90e8\u4ee3\u7406 \u2192 \u603b\u4ee3\u7406\u4fe1\u606f \u2192 \u5b50\u7ad9\u4fdd\u5b58\u670d\u52a1\u5730\u5740\u300d\u91cc\u7c98\u4e0a\u5e76\u4fdd\u5b58\u53d1\u5e03\n *\n * \u4e4b\u540e\u6bcf\u4e2a\u4ff1\u4e50\u90e8\u7528\u300c\u603b\u4ee3\u7406\u7ed9\u7684\u540e\u53f0\u94fe\u63a5 + \u5bc6\u7801\u300d\u767b\u5f55\uff0c\u70b9\u4fdd\u5b58\u5c31\u76f4\u63a5\u4e0a\u7ebf\u3002\n */\n\nconst CORS = {\n  'Access-Control-Allow-Origin': '*',\n  'Access-Control-Allow-Headers': 'content-type',\n  'Access-Control-Allow-Methods': 'GET,POST,OPTIONS'\n};\nconst json = (o, code) =>\n  new Response(JSON.stringify(o), { status: code || 200, headers: { 'Content-Type': 'application/json', ...CORS } });\n\nconst todayStr = () => {\n  const d = new Date();\n  const p = (n) => String(n).padStart(2, '0');\n  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;\n};\n\nexport default {\n  async fetch(req, env) {\n    if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });\n    // \u6d4f\u89c8\u5668/\u540e\u53f0\u70b9\u300c\u6d4b\u8bd5\u8fde\u901a\u300d\u7528\n    if (req.method === 'GET') return json({ ok: true, msg: '\u4e2d\u8f6c\u670d\u52a1\u6b63\u5e38', version: 1 });\n    if (req.method !== 'POST') return json({ ok: false, msg: 'POST only' }, 405);\n\n    let b;\n    try { b = await req.json(); } catch (e) { return json({ ok: false, msg: 'bad json' }, 400); }\n\n    const t = String(b.t || '').trim();\n    const pwdHash = String(b.pwdHash || '').trim();\n    const payload = (b.data && typeof b.data === 'object') ? b.data : null;\n    if (!t || !pwdHash) return json({ ok: false, msg: '\u7f3a\u5c11\u4ff1\u4e50\u90e8\u7f16\u53f7\u6216\u5bc6\u7801' }, 400);\n    if (!payload) return json({ ok: false, msg: '\u6ca1\u6709\u6570\u636e' }, 400);\n    if (!env.GH_TOKEN) return json({ ok: false, msg: 'Worker \u6ca1\u914d GH_TOKEN' }, 500);\n\n    const REPO = env.REPO || 'jmnb7666/jmnb7666.github.io';\n    const FILE = env.FILE || 'data.json';\n    const BR = env.BRANCH || 'main';\n    const api = `https://api.github.com/repos/${REPO}/contents/${FILE}`;\n    const gh = {\n      Authorization: `Bearer ${env.GH_TOKEN}`,\n      Accept: 'application/vnd.github+json',\n      'User-Agent': 'jiumi-tenant-worker'\n    };\n\n    // \u6700\u591a\u5c1d\u8bd5\u4e24\u6b21\uff08\u7b2c\u4e00\u6b21 409 \u51b2\u7a81\u5c31\u7528\u65b0 sha \u91cd\u8bd5\uff09\n    for (let attempt = 0; attempt < 2; attempt++) {\n      const r = await fetch(`${api}?ref=${BR}&t=${Date.now()}`, { headers: gh });\n      if (!r.ok) return json({ ok: false, msg: '\u8bfb\u53d6\u7ebf\u4e0a\u6570\u636e\u5931\u8d25 ' + r.status }, 502);\n      const meta = await r.json();\n\n      let d;\n      try {\n        const txt = decodeURIComponent(escape(atob(String(meta.content || '').replace(/\\n/g, ''))));\n        d = JSON.parse(txt);\n      } catch (e) {\n        return json({ ok: false, msg: '\u7ebf\u4e0a\u6570\u636e\u683c\u5f0f\u5f02\u5e38' }, 500);\n      }\n\n      const tn = (Array.isArray(d.tenants) ? d.tenants : []).find((x) => x && String(x.id) === t);\n      if (!tn) return json({ ok: false, msg: '\u627e\u4e0d\u5230\u8fd9\u5bb6\u4ff1\u4e50\u90e8' }, 404);\n      if (String(tn.pwdHash || '') !== pwdHash) return json({ ok: false, msg: '\u5bc6\u7801\u4e0d\u5bf9' }, 403);\n      if ((tn.status || '\u751f\u6548') === '\u505c\u7528') return json({ ok: false, msg: '\u8fd9\u5bb6\u4ff1\u4e50\u90e8\u5df2\u88ab\u505c\u7528\uff0c\u8054\u7cfb\u603b\u4ee3\u7406' }, 403);\n      const end = String(tn.endDate || '').slice(0, 10);\n      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(end) && end < todayStr()) {\n        return json({ ok: false, msg: '\u6388\u6743\u5df2\u5230\u671f\uff0c\u7eed\u8d39\u540e\u5373\u53ef\u7ee7\u7eed\u4fdd\u5b58' }, 403);\n      }\n\n      // \u53ea\u8ba9\u4ed6\u5199\u81ea\u5df1\u8fd9\u4e00\u683c\uff0c\u5176\u5b83\u5b57\u6bb5\u4e00\u5f8b\u4e0d\u52a8\n      d.tenantData = (d.tenantData && typeof d.tenantData === 'object') ? d.tenantData : {};\n      d.tenantData[t] = payload;\n\n      const body = {\n        message: `tenant ${t} update`,\n        content: btoa(unescape(encodeURIComponent(JSON.stringify(d, null, 2)))),\n        branch: BR,\n        sha: meta.sha\n      };\n      const put = await fetch(api, {\n        method: 'PUT',\n        headers: { ...gh, 'Content-Type': 'application/json' },\n        body: JSON.stringify(body)\n      });\n      if (put.ok) return json({ ok: true, msg: '\u5df2\u4e0a\u7ebf\uff0c\u7ea6 1 \u5206\u949f\u751f\u6548', updatedAt: payload.updatedAt || '' });\n      if (put.status === 409 && attempt === 0) continue;\n      const errTxt = await put.text();\n      return json({ ok: false, msg: '\u5199\u5165\u5931\u8d25 ' + put.status + ' ' + errTxt.slice(0, 140) }, 502);\n    }\n    return json({ ok: false, msg: '\u6570\u636e\u88ab\u522b\u4eba\u540c\u65f6\u6539\u4e86\uff0c\u518d\u70b9\u4e00\u6b21\u4fdd\u5b58' }, 409);\n  }\n};\n";</script>
 <script>
+
 var OWNER = 'jmnb7666', REPO = 'jmnb7666.github.io', BRANCH = 'main', FILE = 'data.json';
 var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/';
 var LS = 'jm_admin_token';
@@ -1415,6 +1422,7 @@ function collect(){
   if ($('proxyName')) data.proxy.name = $('proxyName').value.trim();
   if ($('proxyPhone')) data.proxy.phone = $('proxyPhone').value.trim();
   if ($('proxyWx')) data.proxy.wx = $('proxyWx').value.trim();
+  if ($('proxyQr')) data.proxy.qr = $('proxyQr').value.trim();
   if ($('tenantApi')) data.tenantApi = $('tenantApi').value.trim();
   Object.keys(MODULES).forEach(function(k){ if(document.getElementById(k)) collectList(k); });
 }
@@ -1774,14 +1782,53 @@ function tenantTopHTML(){
     +'按年算约 <b>¥'+Math.round(month*12).toLocaleString()+'</b></div>'
     +'<div class="info" style="margin-top:10px">给俱乐部开通：填名字＋手机＋头像 → 自动生成编号 t1001 起的专属链接 → 把链接和到期日发给对方。到期后子站自动锁屏，只显示续费提示。</div>'
     +'</div>';
-  h+='<div class="card"><h2>总代理信息 <small>子站锁屏页上显示的联系方式</small></h2>'
+  h+='<div class="card"><h2>总代理信息 <small>子站锁屏页、「做同款」弹层里给人看的联系方式</small></h2>'
     +'<div class="row">'
     +'<div class="f"><label>总代理名称</label><input id="proxyName" value="'+esc(proxy.name||'玖米电竞')+'"></div>'
     +'<div class="f"><label>手机号</label><input id="proxyPhone" value="'+esc(proxy.phone||'')+'" placeholder="13800000000"></div>'
     +'<div class="f"><label>微信号</label><input id="proxyWx" value="'+esc(proxy.wx||'')+'" placeholder="jiumi888"></div>'
     +'</div>'
-    +'<div class="f"><label>子站保存服务地址（可选）</label><input id="tenantApi" value="'+esc(data.tenantApi||'')+'" placeholder="https://xxx.workers.dev/save"></div>'
-    +'<div class="info">填了它：俱乐部在自己后台点保存就能直接上线。没填：他把「上架码」发你，你粘到下面那家俱乐部里导入即可（也能用）。<br>这个地址来自一个免费的中转服务，仓库里的 <b>tenant-worker.js</b> 就是它，部署后把网址填这里。</div>'
+    +'<div class="f"><label>微信二维码 <small>填了之后前台「我的 → 做同款」弹层里直接显示，客人长按就能加你</small></label>'
+      +'<div style="display:flex;gap:8px;align-items:center">'
+        +'<input id="proxyQr" value="'+esc((proxy.qr)||'')+'" placeholder="点右边按钮上传，或粘图片地址">'
+        +'<button class="btn" type="button" data-upload="proxyQr">上传二维码</button>'
+      +'</div>'
+      +((proxy.qr)?('<div style="margin-top:8px"><img src="'+esc(proxy.qr)+'" style="width:96px;height:96px;object-fit:contain;border:1px solid #e9edf2;border-radius:10px;background:#fff"></div>'):'')
+    +'</div>'
+    +'<div class="info">前台「我的」页顶部有一条 <b>做同款 · 开自己的接单站</b>，客人点开就看到这里的联系人和微信二维码，跟你谈开店。</div>'
+    +'</div>';
+
+  // —— 俱乐部自助上线（Cloudflare 中转）向导 ——
+  var apiUrl = String(data.tenantApi||'').trim();
+  var on = !!apiUrl;
+  h+='<div class="card"><h2>俱乐部「自己点保存就上线」 <small>开通一次，以后所有俱乐部都不用找你</small></h2>'
+    +'<div class="info" style="background:'+(on?'#eefaf1':'#fff7e6')+';border-color:'+(on?'#bfe8cc':'#ffe0a3')+'">'
+      +(on? '已开通：<b>'+esc(apiUrl)+'</b>　俱乐部在自己后台点「保存并上线」就直接改线上数据，你什么都不用做。'
+           : '<b>还没开通。</b>现在俱乐部上架只能生成「上架码」发给你，你再粘到下面那家俱乐部里导入 —— 每次都过你手。开通后他们自己点保存就上线。')
+    +'</div>'
+    +'<div class="steps" style="margin-top:12px">'
+      +'<div class="stp"><b>第 1 步 · 注册 Cloudflare（免费）</b>'
+        +'<div>没有账号就注册一个，只用来跑这个中转，不花钱。</div>'
+        +'<div style="margin-top:6px"><a class="btn" href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">打开注册页</a></div></div>'
+      +'<div class="stp"><b>第 2 步 · 建一个 Worker，把代码贴进去</b>'
+        +'<div>点下面按钮进建站页 → 名字随便起（jiumi-tenant）→ 把代码框里原有内容全删 → 粘贴我给的代码 → Deploy。</div>'
+        +'<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">'
+          +'<a class="btn" href="https://dash.cloudflare.com/?to=/:account/workers-and-pages/create" target="_blank" rel="noopener">打开建站页</a>'
+          +'<button class="btn" type="button" data-act="worker-copy">复制中转代码</button>'
+        +'</div></div>'
+      +'<div class="stp"><b>第 3 步 · 给它一个 GitHub 令牌（只在你这边配）</b>'
+        +'<div>进 Worker → Settings → Variables and Secrets → 添加 Secret：名称 <b>GH_TOKEN</b>，值填你的 GitHub 令牌（对 jmnb7666.github.io 有 Contents 读写权限的那个）。</div>'
+        +'<div style="margin-top:6px"><a class="btn" href="https://github.com/settings/personal-access-tokens/new?name=jiumi-tenant&description=jiumi%20tenant&target_name=jmnb7666&contents=write" target="_blank" rel="noopener">打开令牌生成页</a></div>'
+        +'<div style="margin-top:6px;color:#8a5a00">令牌只存在 Cloudflare 的 Secret 里，不会出现在网页源码里，俱乐部也看不到。</div></div>'
+      +'<div class="stp"><b>第 4 步 · 把 Worker 网址填进来，点测试</b>'
+        +'<div>Worker 部署完会给你一个 <b>https://xxx.workers.dev</b> 网址，粘到下面。</div>'
+        +'<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+          +'<input id="tenantApi" value="'+esc(apiUrl)+'" placeholder="https://xxx.workers.dev/save" style="flex:1;min-width:220px">'
+          +'<button class="btn" type="button" data-act="tenant-api-test">测试连通</button>'
+        +'</div>'
+        +'<div id="apiTestOut" style="margin-top:6px;font-size:12.5px;color:#5b6472"></div>'
+        +'<div style="margin-top:6px;color:#8b94a5">测试通过后记得点右下角「保存」，再点「发布」。</div></div>'
+    +'</div>'
     +'</div>';
   return h;
 }
@@ -1878,6 +1925,20 @@ document.addEventListener('click', function(e){
       +'授权至：'+(t.endDate||'')+'\n'
       +'续费联系：'+(px.name||'总代理')+(px.phone?(' '+px.phone):'')+(px.wx?(' 微信 '+px.wx):'');
     copyPlain(txt, '开通文案已复制，可直接发给客户');
+    return;
+  }
+  if(act==='worker-copy'){ copyPlain(window.__WORKER_SRC||'', '中转代码已复制，去 Cloudflare 粘贴'); return; }
+  if(act==='tenant-api-test'){
+    var u=document.getElementById('tenantApi'); var url=u?String(u.value||'').trim():'';
+    var out=document.getElementById('apiTestOut');
+    if(!out) return;
+    if(!/^https?:\/\//.test(url)){ out.innerHTML='<b style="color:#c62828">先填一个 https:// 开头的 Worker 网址</b>'; return; }
+    out.innerHTML='测试中…';
+    fetch(url,{method:'GET',cache:'no-store'}).then(function(r){ return r.json().catch(function(){ return {}; }); })
+      .then(function(j){
+        if(j && j.ok){ out.innerHTML='<b style="color:#1b8a4b">通了 ✓</b>　'+esc(j.msg||'中转服务正常')+'　现在点「保存」→「发布」就对所有俱乐部生效。'; data.tenantApi=url; }
+        else out.innerHTML='<b style="color:#c62828">没通</b>　返回：'+esc(JSON.stringify(j).slice(0,120))+'。确认 Worker 已 Deploy、网址复制完整。';
+      }).catch(function(e){ out.innerHTML='<b style="color:#c62828">连不上</b>　'+(e&&e.message?esc(e.message):'')+'。检查网址、是否被网络拦、Worker 是否已部署。'; });
     return;
   }
   if(act==='tenant-tcopy'){ copyPlain(tenantAdminUrl(t), '他的后台入口已复制'); return; }

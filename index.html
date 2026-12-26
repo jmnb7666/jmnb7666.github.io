@@ -720,6 +720,8 @@ input:focus,textarea:focus,select:focus{border-color:#E23A2A}
   <section class="view" id="view-me">
     <div class="me-head" id="meHead"></div>
 
+    <div id="meFranchise"></div>
+
     <div class="mecard">
       <div class="mech"><b>我的订单</b><span class="more" data-me-all>全部 ›</span></div>
       <div class="meo5" id="meO5"></div>
@@ -2448,6 +2450,23 @@ var PRESET = {
         '<div><b>' + esc(lv.name) + '</b><span>会员等级</span></div>' +
       '</div>';
 
+    // 做同款（开自己的接单站）
+    if (el('meFranchise')) {
+      const isT = !!window.__JM_TENANT;
+      el('meFranchise').innerHTML =
+        '<div id="btnFranchise" style="margin:10px 12px 0;display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:14px;' +
+          'background:linear-gradient(118deg,#1c1c21,#3b1421 58%,#6d1024);color:#fff;box-shadow:0 10px 22px rgba(150,18,44,.18)">' +
+          '<span style="flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.13);display:grid;place-items:center;font-size:16px">✦</span>' +
+          '<span style="flex:1;min-width:0">' +
+            '<b style="display:block;font-size:14.5px">' + (isT ? '也想再开一家？' : '做同款 · 开自己的接单站') + '</b>' +
+            '<i style="font-style:normal;display:block;font-size:11.5px;opacity:.72;margin-top:2px">' +
+              (isT ? '找总代理续费 / 升级套餐' : '同款页面 · 独立后台 · 独立密码，点这里找总代理') + '</i>' +
+          '</span>' +
+          '<span style="font-size:17px;opacity:.65">›</span>' +
+        '</div>';
+      el('btnFranchise').addEventListener('click', openFranchise);
+    }
+
     // 订单五入口（参考商城"我的"结构）
     const o5 = [
       ['wait', '待接单', 'active'],
@@ -2495,6 +2514,7 @@ var PRESET = {
       logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 4.4H6.2v15.2h8.4"/><path d="M13.4 12h7.4M18.2 8.8 21.4 12l-3.2 3.2"/></svg>'
     };
     el('meMenu').innerHTML = [
+      ['做同款 · 开自己的接单站', 'franchise'],
       ['设置资料', 'profile'],
       ['我的留言', 'feedback'],
       ['礼物记录', 'gifts'],
@@ -2622,6 +2642,72 @@ var PRESET = {
   }
 
   /* ---------------- 商品详情 / 下单 ---------------- */
+  function openFranchise() {
+    const px = window.__JM_PROXY || {};
+    const wx = px.wx || (S.kefu && S.kefu.wx) || '';
+    const phone = px.phone || '';
+    const qr = px.qr || '';
+    const nm = px.name || '总代理';
+    const isT = !!window.__JM_TENANT;
+
+    const li = function (t) {
+      return '<div style="display:flex;gap:8px;font-size:12.5px;line-height:1.6;color:#3d4351;margin-bottom:7px">' +
+        '<span style="color:#e11d48;flex:0 0 14px">·</span><span>' + t + '</span></div>';
+    };
+    let html =
+      '<div style="border-radius:14px;padding:13px 14px;background:linear-gradient(118deg,#1c1c21,#401523 60%,#74122a);color:#fff">' +
+        '<div style="font-size:15.5px;font-weight:800">' + (isT ? '再开一家 / 升级套餐' : '想要一个跟这里一模一样的接单站？') + '</div>' +
+        '<div style="font-size:12px;opacity:.78;margin-top:6px;line-height:1.6">' +
+          (isT ? '续费、升级套餐、再开一家，都直接找总代理谈。' : '总代理给你开一个独立子站：你的店名、你的商品、你的打手，跟这家站完全隔开。') +
+        '</div>' +
+      '</div>' +
+      '<div style="margin:14px 2px 0">' +
+        li('<b>独立链接</b>：自己的一张店铺地址，发朋友圈、群里都能点');
+    if (!isT) {
+      html += li('<b>独立后台</b>：总代理给你一个入口 + 密码，你自己上架商品、加打手、写公告');
+      html += li('<b>不用会技术</b>：后台点点点就能改，改完点保存就上线');
+    }
+    html += li('<b>到期可控</b>：按月 / 季 / 年买，到期自动停，续费就恢复');
+    html += '</div>';
+
+    if (!isT) {
+      html += '<div style="margin-top:14px;border:1px solid #eceff4;border-radius:14px;overflow:hidden">' +
+        '<div style="padding:11px 13px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #f1f3f7">' +
+          '<span style="font-size:12px;color:#8b94a5;flex:0 0 44px">联系人</span>' +
+          '<span style="flex:1;font-size:13.5px;font-weight:600">' + esc(nm) + '</span></div>' +
+        '<div style="padding:11px 13px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #f1f3f7">' +
+          '<span style="font-size:12px;color:#8b94a5;flex:0 0 44px">微信</span>' +
+          '<span style="flex:1;font-size:13.5px" id="frWx">' + (wx ? esc(wx) : '<i style="color:#b6bcc8;font-style:normal">未填，先找在线客服</i>') + '</span>' +
+          (wx ? '<button class="btn line" style="padding:5px 11px;font-size:12px" id="frCopy">复制</button>' : '') + '</div>' +
+        (phone ? '<div style="padding:11px 13px;display:flex;align-items:center;gap:10px">' +
+          '<span style="font-size:12px;color:#8b94a5;flex:0 0 44px">电话</span>' +
+          '<a href="tel:' + esc(phone) + '" style="flex:1;font-size:13.5px;color:#e11d48">' + esc(phone) + '</a>' +
+          '<span style="font-size:12px;color:#8b94a5">点号码直接拨</span></div>' : '') +
+        '</div>';
+      if (qr) html += '<div style="margin-top:12px;text-align:center"><img src="' + esc(qr) + '" alt="微信二维码" ' +
+        'style="width:150px;height:150px;object-fit:contain;border-radius:12px;border:1px solid #eceff4"><div style="font-size:11.5px;color:#8b94a5;margin-top:6px">长按识别 / 扫码加微信</div></div>';
+      html += '<div style="display:flex;gap:10px;margin-top:16px">' +
+        '<button class="btn line block" data-close>先看看</button>' +
+        '<button class="btn red block" id="frGo">' + (wx ? '复制微信，去加他' : '去联系在线客服') + '</button></div>';
+      html += '<div style="font-size:11px;color:#aab0bd;text-align:center;margin-top:10px;line-height:1.6">' +
+        '跟他说「我要做同款」，他会给你开子站、设密码，把后台入口和密码发你。</div>';
+    } else {
+      html += '<div style="display:flex;gap:10px;margin-top:16px"><button class="btn line block" data-close>知道啦</button>' +
+        (wx ? '<button class="btn red block" id="frCopy">复制总代理微信</button>' : '<button class="btn red block" data-close>关闭</button>') + '</div>';
+    }
+
+    openSheet('做同款 · 开自己的店', html, function (mask) {
+      const c = mask.querySelector('#frCopy');
+      if (c) c.addEventListener('click', function () { copyText(wx); });
+      const g = mask.querySelector('#frGo');
+      if (g) g.addEventListener('click', function () {
+        closeSheet();
+        if (wx) { copyText(wx); }
+        else { const k = el('btnKefu'); if (k) k.click(); }
+      });
+    });
+  }
+
   function copyText(txt) {
     txt = String(txt || '');
     if (!txt) return;
@@ -4040,6 +4126,7 @@ var PRESET = {
       if (meEl) {
         const k = meEl.dataset.me;
         if (k === 'wallet') { if (S.user) openWallet(); else ensureLogin(); }
+        if (k === 'franchise') { openFranchise(); }
         if (k === 'profile') { if (S.user) openProfile(); else ensureLogin(); }
         if (k === 'feedback') switchTab('message');
         if (k === 'apply') { if (S.user) openApply(); else ensureLogin(); }
