@@ -146,6 +146,8 @@ body.ro [data-del],body.ro [data-add],body.ro .quick{display:none}
         <a class="ditem sub" data-tab="base">店铺与公告</a>
         <a class="ditem sub" data-tab="banner">首页轮播</a>
         <a class="ditem sub" data-tab="goods">商品与服务</a>
+        <a class="ditem sub" data-tab="entries">首页四宫格<em class="hot" style="background:#dcfce7;color:#15803d">图</em></a>
+        <a class="ditem sub" data-tab="meicons">我的页图标<em class="hot" style="background:#dcfce7;color:#15803d">图</em></a>
         <a class="ditem sub" data-tab="player">打手管理</a>
         <a class="ditem sub" data-tab="agents">员工账号<em class="hot" style="background:#dbeafe;color:#1d4ed8">新</em></a>
         <a class="ditem sub" data-tab="applies">打手申请<em class="hot" id="apDot" style="display:none">待审</em></a>
@@ -1303,6 +1305,46 @@ var MODULES = {
     demo:[{title:'双十二护航活动说明',cat:'活动',date:'2026-12-12',views:1280,status:'已发布',cover:'',body:'活动期间下单满两单送一局补位。'},
           {title:'萤火突击撤离点位速查',cat:'攻略',date:'2026-12-08',views:864,status:'已发布',cover:'',body:'工厂东侧二楼优先，撤离点切换要看信号。'}]
   },
+  entries: {
+    name:'首页四宫格', sub:'首页那 4 个方框：改名字、换图片、设跳转，保存并发布后前台立即生效',
+    add:'+ 新增一个入口',
+    title:function(r){return r.label || '未命名入口';},
+    sub2:function(r){return (r.img ? '已有图片' : '用默认 emoji') + (r.type === 'page' ? (' · 跳 ' + (r.value || 'kefu')) : ' · 不跳转');},
+    fields:function(i){
+      return '<div class="row">' + field('entries',i,'label','名称') +
+        '<div class="f" style="flex:0 0 96px"><label>上传图片</label><button class="btn ghost" data-upload="entries:' + i + ':img">选图</button></div></div>' +
+        '<div class="row">' + field('entries',i,'img','图片地址（建议正方形）',{ph:'img/e1.jpg 或 https:// 外链'}) +
+        field('entries',i,'icon','无图片时显示的 emoji') + '</div>' +
+        '<div class="row">' + field('entries',i,'type','点击行为',{type:'select',options:['page','none']}) +
+        field('entries',i,'value','跳到哪个页',{type:'select',options:['kefu','players','me','message','home','category']}) + '</div>';
+    },
+    def:function(){return {id:'e' + Date.now().toString(36), label:'新入口', icon:'🎯', img:'', type:'page', value:'kefu'};},
+    demo:[{id:'e1',label:'在线客服',icon:'🎧',img:'img/e1.jpg',type:'page',value:'kefu'},
+          {id:'e2',label:'考核入驻',icon:'🎖️',img:'img/e2.jpg',type:'page',value:'players'},
+          {id:'e3',label:'老板权益',icon:'👑',img:'img/e3.jpg',type:'page',value:'me'},
+          {id:'e4',label:'售后客服',icon:'🛠️',img:'img/e4.jpg',type:'page',value:'message'}]
+  },
+  meicons: {
+    name:'我的页图标', sub:'「我的」页「更多功能」那 8 格的图标，可换成自己的图片（1:1 小图最好）',
+    add:'+ 新增一个图标',
+    title:function(r){return r.name || r.key || '图标';},
+    sub2:function(r){return (r.key || '') + (r.img ? ' · 已用图片' : ' · 默认线性图标');},
+    fields:function(i){
+      return '<div class="row">' + field('meicons',i,'name','显示名称') +
+        field('meicons',i,'key','对应功能（别乱改）',{ph:'wallet / staff / kefu2 / level / complain / fav / goods / feedback'}) + '</div>' +
+        '<div class="row">' + field('meicons',i,'img','图片地址',{ph:'img/m1.png 或 https:// 外链'}) +
+        '<div class="f" style="flex:0 0 96px"><label>上传图片</label><button class="btn ghost" data-upload="meicons:' + i + ':img">选图</button></div></div>';
+    },
+    def:function(){return {key:'wallet', name:'钱包', img:''};},
+    demo:[{key:'wallet',name:'钱包',img:''},
+          {key:'staff',name:'员工后台',img:''},
+          {key:'kefu2',name:'客服后台',img:''},
+          {key:'level',name:'会员等级',img:''},
+          {key:'complain',name:'订单投诉',img:''},
+          {key:'fav',name:'我的关注',img:''},
+          {key:'goods',name:'商品',img:''},
+          {key:'feedback',name:'我的留言',img:''}]
+  },
   agents: {
     name:'员工账号', sub:'员工 / 客服登录前台用的账号，保存并发布后前台才能登',
     add:'+ 新增员工账号',
@@ -1835,7 +1877,7 @@ document.addEventListener('click', function(e){
 
 (function(){
   var drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
-  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布'};
+  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标'};
   function openD(){drawer.classList.add('on');scrim.classList.add('on');}
   function closeD(){drawer.classList.remove('on');scrim.classList.remove('on');}
   document.getElementById('menuBtn').addEventListener('click',openD);
