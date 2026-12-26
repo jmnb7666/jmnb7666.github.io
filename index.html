@@ -980,6 +980,48 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
 .btn.red.line,.btn.line.red{background:transparent!important;color:var(--red)!important;box-shadow:none!important}
 .tag.y{background:rgba(245,158,11,.14)!important;color:#B45309!important}
 
+
+/* ===== 聊天频道 ===== */
+.chan-list{display:flex;flex-direction:column;gap:10px;margin:10px 12px 0}
+.chan-item{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;
+  background:var(--g-bg);border:1px solid rgba(255,255,255,.88);border-radius:var(--jm-rad,#14px);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 20px rgba(24,28,38,.07);
+  transition:transform .14s ease}
+.chan-item:active{transform:scale(.985)}
+.chan-item .em{width:42px;height:42px;flex:0 0 42px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+  background:rgba(255,255,255,.72);box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(24,28,38,.06)}
+.chan-item .tt{flex:1;min-width:0}
+.chan-item .nm{font-weight:800;font-size:14.5px;color:#241C16}
+.chan-item .sb{font-size:11.5px;color:#8b8177;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chan-item .go{flex:0 0 auto;font-size:11px;font-weight:800;color:#fff;padding:5px 11px;border-radius:20px;
+  background:linear-gradient(135deg,var(--red-l,#F4543F),var(--red))}
+
+.chanview{position:fixed;inset:0;z-index:94;display:none;flex-direction:column;
+  background:radial-gradient(620px 340px at 8% -2%,rgba(255,96,60,.16),transparent 70%),
+    radial-gradient(520px 340px at 100% 14%,rgba(40,224,200,.14),transparent 72%),
+    linear-gradient(180deg,#FBF2DE,#F4E9D4)}
+.chanview.on{display:flex}
+.chanview .chbar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
+  background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);
+  border-bottom:1px solid rgba(255,255,255,.8);box-shadow:0 6px 20px rgba(24,28,38,.07)}
+.chanview .chbar .bk{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;
+  font-size:20px;color:#3B2F25;background:rgba(24,24,32,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.chanview .chbar .tt{flex:1;min-width:0}
+.chanview .chbar .nm{font-weight:800;font-size:15px;color:#241C16}
+.chanview .chbar .sb{font-size:11px;color:#8b8177;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chanview .chbar .lk{font-size:10.5px;font-weight:800;color:#0E9F94;display:flex;align-items:center;gap:4px}
+.chanview .chbar .lk i{width:6px;height:6px;border-radius:50%;background:#12C9A8;box-shadow:0 0 8px #12C9A8;animation:jmPulse 1.6s infinite}
+.chanview .chbar .lk.wait{color:#C98A16}
+.chanview .chbar .lk.wait i{background:#F0A93B;box-shadow:0 0 8px #F0A93B}
+.chanview .chbar .lk.off{color:#9A9088}
+.chanview .chbar .lk.off i{background:#B9AFA6;box-shadow:none;animation:none}
+.chanview .chanbody{flex:1;overflow-y:auto;padding:14px 12px 18px;display:flex;flex-direction:column;gap:14px}
+.chanview .cwho{font-size:10px;color:#9a9188;margin-top:4px;padding:0 2px}
+.chanview .cm.me .cwho{text-align:right}
+.chanview .cav2 img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.chanview .chanbody .cbub{word-break:break-word}
+
 </style>
 <script>
 /* 带 ?t= 打开时先盖一层，避免先闪总站首页 */
@@ -1049,6 +1091,8 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
     <div class="sec" style="margin-top:14px"><h2>消息</h2><span class="sub">客服、公告、接单打手</span></div>
     <div class="kefu" id="kefuCard" style="display:none"></div>
     <div id="chatList" style="margin-top:12px"></div>
+    <div class="sec" id="chanSec" style="display:none"><h2>聊天频道</h2><span class="sub">像 QQ 频道一样，进去就能和所有人一起聊</span></div>
+    <div class="chan-list" id="chanList"></div>
     <div class="sec"><h2>留言 / 反馈</h2><span class="sub" id="fbHint">客服看到会在这里回复你</span></div>
     <div style="padding:12px 12px 0">
       <textarea id="fbContent" rows="3" placeholder="写下你的问题或需求，例如：想指定某位打手、订单异常……"></textarea>
@@ -1470,6 +1514,7 @@ var PRESET = {
         if (Array.isArray(d.players)) P.players = d.players;
         if (Array.isArray(d.agents)) P.agents = d.agents;
         if (Array.isArray(d.entries) && d.entries.length) P.entries = d.entries;
+        if (Array.isArray(d.channels)) P.channels = d.channels;
         if (Array.isArray(d.meicons) && d.meicons.length) {
           var mm = {};
           d.meicons.forEach(function (m) { if (m && m.key) mm[m.key] = m; });
@@ -2393,10 +2438,64 @@ var PRESET = {
     clearInterval(bannerTimer);
     if (list.length > 1) {
       bannerTimer = setInterval(() => {
+        if (window.__bannerPause) return;
         bannerIdx = (bannerIdx + 1) % list.length;
         moveBanner(bannerIdx);
       }, 4000);
+      bindBannerSwipe(list.length);
     }
+  }
+  function bindBannerSwipe(n) {
+    const box = el('banner'), track = el('bannerTrack');
+    if (!box || !track || box.__swBound) return;
+    box.__swBound = 1;
+    let sx = 0, sy = 0, dx = 0, dragging = false, decided = '';
+    const cur = () => {
+      const on = Array.from(el('bannerDots').children).findIndex((d) => d.classList.contains('on'));
+      return on < 0 ? 0 : on;
+    };
+    const w = () => box.clientWidth || 1;
+    const put = (px, anim) => {
+      track.style.transition = anim ? 'transform .38s cubic-bezier(.2,.72,.3,1)' : 'none';
+      track.style.transform = 'translateX(' + px + 'px)';
+    };
+    box.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      dx = 0; dragging = true; decided = '';
+      window.__bannerPause = true;
+      put(-cur() * w(), false);
+    }, { passive: true });
+    box.addEventListener('touchmove', (e) => {
+      if (!dragging || e.touches.length !== 1) return;
+      const mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
+      if (!decided) {
+        if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+        decided = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+      }
+      if (decided !== 'x') return;
+      dx = mx;
+      const base = -cur() * w();
+      let v = base + dx;
+      if ((cur() === 0 && dx > 0) || (cur() === n - 1 && dx < 0)) v = base + dx * 0.32;
+      put(v, false);
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      let next = cur();
+      if (dx < -44) next = Math.min(n - 1, cur() + 1);
+      else if (dx > 44) next = Math.max(0, cur() - 1);
+      track.style.transition = 'transform .38s cubic-bezier(.2,.72,.3,1)';
+      track.style.transform = 'translateX(' + (-next * 100) + '%)';
+      bannerIdx = next;
+      Array.from(el('bannerDots').children).forEach((d, k) => d.classList.toggle('on', k === next));
+      dx = 0;
+      setTimeout(() => { window.__bannerPause = false; }, 5200);
+    };
+    box.addEventListener('touchend', end);
+    box.addEventListener('touchcancel', end);
   }
   function moveBanner(i) {
     const track = el('bannerTrack');
@@ -4857,6 +4956,225 @@ var PRESET = {
     r.setProperty('--jm-medkfg', dk ? '#ffffff' : '#1D1712');
   };
   try { if (window.__JM_P) window.__applyTheme(window.__JM_P.theme); } catch(e){}
+})();
+</script>
+<div class="chanview" id="chanView">
+  <div class="chbar">
+    <div class="bk" id="chanBack">‹</div>
+    <div class="tt"><div class="nm" id="chanName">频道</div><div class="sb" id="chanMeta"></div></div>
+    <div class="lk" id="chanLive"><i></i>实时</div>
+  </div>
+  <div class="chanbody" id="chanBody"></div>
+  <div class="chatfoot">
+    <input id="chanInput" placeholder="说点什么…（回车发送）" autocomplete="off">
+    <button class="btn red" id="chanSend" disabled>发送</button>
+  </div>
+</div>
+
+<script>
+/* 聊天频道：公共通道（ntfy 免注册实时通道）多人同聊，自动多节点容灾 */
+(function(){
+  var SRVS = ['https://ntfy.envs.net','https://ntfy.mzte.de','https://ntfy.sh'];
+  var srvIdx = 0;
+  function srvList(c){
+    var a=[];
+    if(c && c.srv) a.push(String(c.srv).replace(/\/+$/,''));
+    SRVS.forEach(function(x){ if(a.indexOf(x)<0) a.push(x); });
+    return a;
+  }
+  var DEF = [
+    {id:'hall',  name:'综合大厅', emoji:'💬', desc:'找队友、问价、闲聊都在这', topic:'jm9m-hall',  status:'开启'},
+    {id:'team',  name:'找队友',   emoji:'🎮', desc:'发坐标和时段，组队上分',   topic:'jm9m-team',  status:'开启'},
+    {id:'after', name:'售后答疑', emoji:'🛠', desc:'掉线补局、改价、退款问题', topic:'jm9m-after', status:'开启'}
+  ];
+  function esc(t){
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function uid(){
+    var k='jm_chan_uid';
+    try{ var v=localStorage.getItem(k); if(v) return v; }catch(e){}
+    var n='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    try{ localStorage.setItem(k,n); }catch(e){}
+    return n;
+  }
+  function me(){
+    var u={};
+    try{ u=(JSON.parse(localStorage.getItem('jm_h5_v1')||'{}').user)||{}; }catch(e){}
+    var id=u.uid||uid();
+    return { n: u.nickname || ('游客'+String(id).slice(-4)), a: u.avatar||'', u: String(id) };
+  }
+  function chans(){
+    var P=window.__JM_P||{};
+    var a=Array.isArray(P.channels)?P.channels:[];
+    a=a.filter(function(c){ return c && (c.topic||'').trim() && (c.status==='开启'||!c.status); });
+    return a.length?a:DEF;
+  }
+  function clock(ts){
+    var d=new Date(ts), n=new Date();
+    var hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    if(d.toDateString()===n.toDateString()) return hm;
+    return (d.getMonth()+1)+'月'+d.getDate()+'日 '+hm;
+  }
+  function toast2(msg){
+    var t=document.createElement('div');
+    t.textContent=msg;
+    t.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:999;background:rgba(28,24,20,.9);color:#fff;font-size:12.5px;padding:9px 15px;border-radius:20px;box-shadow:0 8px 22px rgba(0,0,0,.22)';
+    document.body.appendChild(t);
+    setTimeout(function(){ t.style.transition='opacity .3s'; t.style.opacity='0'; setTimeout(function(){ t.remove(); }, 320); }, 1800);
+  }
+
+  /* ---- 频道列表 ---- */
+  var painted=false;
+  function paintList(){
+    var host=document.getElementById('chanList'), sec=document.getElementById('chanSec');
+    if(!host||!sec) return;
+    var arr=chans();
+    if(!arr.length){ sec.style.display='none'; host.innerHTML=''; return; }
+    sec.style.display='';
+    host.innerHTML=arr.map(function(c,i){
+      return '<div class="chan-item" data-ci="'+i+'">'
+        +'<div class="em">'+esc(c.emoji||'💬')+'</div>'
+        +'<div class="tt"><div class="nm">'+esc(c.name||'频道')+'</div>'
+        +'<div class="sb">'+esc(c.desc||'进入和大家一起聊')+'</div></div>'
+        +'<div class="go">进入</div></div>';
+    }).join('');
+    Array.prototype.forEach.call(host.querySelectorAll('[data-ci]'),function(el){
+      el.addEventListener('click',function(){ openC(+el.getAttribute('data-ci')); });
+    });
+    painted=true;
+  }
+  window.__paintChannels=paintList;
+  setTimeout(paintList,900);
+  setTimeout(function(){ if(!painted) paintList(); }, 2600);
+
+  /* ---- 频道页 ---- */
+  var cur=null, es=null, seen={}, arr=[];
+  function openC(i){
+    var c=chans()[i]; if(!c) return;
+    cur=c; arr=[]; seen={};
+    document.getElementById('chanName').textContent=(c.emoji||'💬')+' '+(c.name||'频道');
+    document.getElementById('chanMeta').textContent=c.desc||'';
+    document.getElementById('chanBody').innerHTML='<div class="ctime">正在连接频道…</div>';
+    document.getElementById('chanView').classList.add('on');
+    document.body.style.overflow='hidden';
+    srvIdx=0; loadHistory(); connect();
+  }
+  function closeC(){
+    document.getElementById('chanView').classList.remove('on');
+    document.body.style.overflow='';
+    if(es){ try{ es.close(); }catch(e){} es=null; }
+    cur=null;
+  }
+  function loadHistory(){
+    if(!cur) return;
+    var list=srvList(cur), i=0;
+    function go(){
+      if(i>=list.length){ paint(); return; }
+      var s=list[i++];
+      fetch(s+'/'+encodeURIComponent(cur.topic)+'/json?poll=1&since=6h')
+        .then(function(r){ if(!r.ok) throw 0; return r.text(); })
+        .then(function(txt){
+          String(txt||'').split('\n').forEach(function(line){
+            if(!line.trim()) return;
+            try{ var d=JSON.parse(line); if(d && d.event==='message') add(d); }catch(e){}
+          });
+          paint();
+        }).catch(function(){ go(); });
+    }
+    go();
+  }
+  function setLive(st){
+    var el=document.getElementById('chanLive'); if(!el) return;
+    if(st==='on'){ el.className='lk on'; el.innerHTML='<i></i>实时'; }
+    else if(st==='wait'){ el.className='lk wait'; el.innerHTML='<i></i>连接中'; }
+    else { el.className='lk off'; el.innerHTML='<i></i>重连中'; }
+  }
+  function connect(){
+    if(!cur) return;
+    if(es){ try{ es.close(); }catch(e){} es=null; }
+    var list=srvList(cur);
+    if(srvIdx>=list.length) srvIdx=0;
+    var s=list[srvIdx];
+    setLive('wait');
+    try{
+      es=new EventSource(s+'/'+encodeURIComponent(cur.topic)+'/sse');
+      es.onopen=function(){ setLive('on'); };
+      es.onmessage=function(e){
+        try{ var d=JSON.parse(e.data); if(d && d.event==='message'){ setLive('on'); add(d); paint(); } }catch(err){}
+      };
+      es.onerror=function(){
+        setLive('off');
+        if(es && es.readyState===2){
+          srvIdx++;
+          setTimeout(function(){ if(cur) connect(); }, 1500);
+        }
+      };
+    }catch(e){ setLive('off'); }
+  }
+  function add(d){
+    if(!d || seen[d.id]) return;
+    seen[d.id]=1;
+    var p={};
+    try{ p=JSON.parse(d.message||'{}'); }catch(e){ p={ t: d.message||'' }; }
+    if(!p || typeof p!=='object') p={ t: String(d.message||'') };
+    arr.push({ id:d.id, t:String(p.t||''), n:String(p.n||'匿名'), a:String(p.a||''), u:String(p.u||''), ts:(d.time?d.time*1000:Date.now()) });
+    if(arr.length>300) arr=arr.slice(-300);
+  }
+  function paint(){
+    var body=document.getElementById('chanBody'); if(!body) return;
+    var my=me();
+    if(!arr.length){ body.innerHTML='<div class="ctime">还没有人说话，你先来一句</div>'; return; }
+    var last=0, out='';
+    arr.slice().sort(function(a,b){ return a.ts-b.ts; }).forEach(function(m){
+      if(!last || m.ts-last>300000) out+='<div class="ctime">'+clock(m.ts)+'</div>';
+      last=m.ts;
+      var mine = m.mine || (m.u && my.u && m.u===my.u);
+      var avStyle = m.a ? (' style="background-image:url(\''+m.a+'\');background-size:cover;background-position:center"') : '';
+      out+='<div class="cm '+(mine?'me':'other')+'">'
+        +'<div class="cav2"'+avStyle+'>'+(m.a?'':(mine?'👤':'🎧'))+'</div>'
+        +'<div class="cwrap"><div class="cbub">'+esc(m.t)+'</div>'
+        +(mine?'':'<div class="cwho">'+esc(m.n)+'</div>')+'</div></div>';
+    });
+    body.innerHTML=out;
+    body.scrollTop=body.scrollHeight;
+  }
+  function syncBtn(){
+    var inp=document.getElementById('chanInput'), b=document.getElementById('chanSend');
+    if(inp&&b) b.disabled=!(inp.value||'').trim();
+  }
+  function send(){
+    var inp=document.getElementById('chanInput');
+    var v=(inp.value||'').trim();
+    if(!v||!cur) return;
+    var my=me();
+    inp.value=''; syncBtn();
+    arr.push({ id:'me'+Date.now()+Math.random().toString(36).slice(2,6), t:v, n:my.n, a:my.a, u:my.u, ts:Date.now(), mine:true });
+    paint();
+    var payload=JSON.stringify({ t:v, n:my.n, a:my.a, u:my.u });
+    var list=srvList(cur), i=0;
+    (function go(){
+      if(i>=list.length){ toast2('发送失败，网络不稳，稍后再试'); return; }
+      var s=list[i++];
+      fetch(s+'/'+encodeURIComponent(cur.topic), { method:'POST', body:payload })
+        .then(function(r){ if(!r.ok) throw 0; })
+        .catch(function(){ go(); });
+    })();
+  }
+  var bound=false;
+  function bindChan(){
+    if(bound) return; bound=true;
+    var bk=document.getElementById('chanBack'); if(bk) bk.addEventListener('click', closeC);
+    var inp=document.getElementById('chanInput'), b=document.getElementById('chanSend');
+    if(inp){
+      inp.addEventListener('input', syncBtn);
+      inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); send(); } });
+    }
+    if(b) b.addEventListener('click', send);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bindChan);
+  else bindChan();
 })();
 </script>
 </body>

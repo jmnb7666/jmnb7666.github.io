@@ -234,7 +234,7 @@ input[type=range]{width:100%;accent-color:#2563eb}
     <a class="ditem" data-tab="front"><i>↗</i>前端入口</a>
 
     <div class="dgroup open" data-group="content">
-      <div class="dgt">内容管理 <em>›</em><span class="cnt">7</span></div>
+      <div class="dgt">内容管理 <em>›</em><span class="cnt">8</span></div>
       <div class="dgc">
         <a class="ditem sub" data-tab="theme">外观模板<em class="hot" style="background:#dcfce7;color:#15803d">新</em></a>
         <a class="ditem sub" data-tab="base">店铺与公告</a>
@@ -243,6 +243,7 @@ input[type=range]{width:100%;accent-color:#2563eb}
         <a class="ditem sub" data-tab="entries">首页四宫格</a>
         <a class="ditem sub" data-tab="meicons">我的页图标</a>
         <a class="ditem sub" data-tab="goods">商品与服务</a>
+        <a class="ditem sub" data-tab="channels">聊天频道<em class="hot" style="background:#dcfce7;color:#15803d">新</em></a>
       </div>
     </div>
 
@@ -1507,6 +1508,24 @@ var MODULES = {
     demo:[{title:'双十二护航活动', content:'活动期间下单满两单送一局补位，客服 10:00-24:00 在线。', status:'显示', top:'是', date:'2026-12-12'},
           {title:'平台公告', content:'下单前请先看清服务说明；护航中途掉线可联系客服补局。', status:'显示', top:'否', date:'2026-12-26'}]
   },
+  channels: {
+    name:'聊天频道', sub:'前台「消息」页的多人聊天室（像 QQ 频道），免注册实时互发；停用即从前台下架',
+    add:'+ 新增频道',
+    title:function(r){return (r.emoji || '💬') + ' ' + (r.name || '未命名频道');},
+    sub2:function(r){return (r.status || '开启') + ' · 通道 ' + (r.topic || '未填') + (r.srv ? ' · 自建节点' : ' · 默认节点');},
+    fields:function(i){
+      return '<div class="row">' + field('channels',i,'name','频道名称') +
+        field('channels',i,'emoji','图标 emoji',{ph:'💬'}) + '</div>' +
+        '<div class="row">' + field('channels',i,'desc','一句话简介') +
+        field('channels',i,'status','状态',{type:'select',options:['开启','停用']}) + '</div>' +
+        field('channels',i,'topic','通道名（英文/数字，改成别的就等于换一个聊天室）',{ph:'jm9m-hall'}) +
+        field('channels',i,'srv','自定义节点（不懂就留空）',{ph:'https://ntfy.envs.net'});
+    },
+    def:function(){return {id:'c' + Date.now().toString(36), name:'新频道', emoji:'💬', desc:'', topic:'jm9m-' + Math.random().toString(36).slice(2,7), status:'开启', srv:''};},
+    demo:[{id:'hall',name:'综合大厅',emoji:'💬',desc:'找队友、问价、闲聊都在这',topic:'jm9m-hall',status:'开启'},
+          {id:'team',name:'找队友',emoji:'🎮',desc:'发坐标和时段，组队上分',topic:'jm9m-team',status:'开启'},
+          {id:'after',name:'售后答疑',emoji:'🛠',desc:'掉线补局、改价、退款问题',topic:'jm9m-after',status:'开启'}]
+  },
   entries: {
     name:'首页四宫格', sub:'首页那 4 个方框：改名字、换图片、设跳转，保存并发布后前台立即生效',
     add:'+ 新增一个入口',
@@ -2724,7 +2743,7 @@ document.addEventListener('click', function(e){
 
 (function(){
   var drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
-  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理',tenants:'俱乐部代理',franchise:'做同款 / 卖程序',ranks:'打手等级',theme:'外观模板'};
+  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理',tenants:'俱乐部代理',franchise:'做同款 / 卖程序',ranks:'打手等级',theme:'外观模板',channels:'聊天频道'};
   function openD(){drawer.classList.add('on');scrim.classList.add('on');}
   function closeD(){drawer.classList.remove('on');scrim.classList.remove('on');}
   document.getElementById('menuBtn').addEventListener('click',openD);
