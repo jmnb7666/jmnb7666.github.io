@@ -1,6 +1,10 @@
 name: build-apk
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-apk.yml'
 permissions:
   contents: write
 jobs:
