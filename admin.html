@@ -223,6 +223,30 @@ input[type=range]{width:100%;accent-color:#2563eb}
 </style>
 </head>
 <body>
+<div id="boot" style="position:fixed;inset:0;z-index:999;background:#f7f8fb;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font:14px/1.7 -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif;color:#6b7280;padding:24px;text-align:center">
+  <div style="width:30px;height:30px;border-radius:50%;border:3px solid #e7e9ee;border-top-color:#E23A2A;animation:bsp 1s linear infinite"></div>
+  <div id="bootTx">正在打开后台…</div>
+  <a id="bootRe" href="" style="display:none;margin-top:4px;padding:9px 22px;border-radius:999px;background:#E23A2A;color:#fff;text-decoration:none;font-weight:700">重新加载</a>
+</div>
+<style>@keyframes bsp{to{transform:rotate(360deg)}}</style>
+<script>
+window.__bootDone=function(){var b=document.getElementById('boot');if(b)b.style.display='none';};
+setTimeout(function(){
+  var b=document.getElementById('boot'); if(!b||b.style.display==='none') return;
+  var a=document.getElementById('app'), m=document.getElementById('loginMask');
+  var shown=(a&&getComputedStyle(a).display!=='none')||(m&&getComputedStyle(m).display!=='none');
+  if(shown){ b.style.display='none'; return; }
+  var t=document.getElementById('bootTx');
+  if(t) t.textContent='还在加载，网络慢的话稍等一下；一直停着就点下面重新打开';
+  var r=document.getElementById('bootRe'); if(r) r.style.display='inline-block';
+},2600);
+window.addEventListener('error', function(e){
+  var b=document.getElementById('boot'); if(!b||b.style.display==='none') return;
+  var t=document.getElementById('bootTx');
+  if(t) t.innerHTML='页面脚本出错了<br><span style="color:#9ca3af;font-size:12px">'+String(e.message||'').slice(0,80)+'</span>';
+  var r=document.getElementById('bootRe'); if(r) r.style.display='inline-block';
+});
+</script>
 <input type="file" id="filePick" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
 
 <div class="cmds" id="cmds">
@@ -850,6 +874,7 @@ function load(){
       data = JSON.parse(unb64(j.content));
       fill();
       if (typeof clearDirty === 'function') clearDirty();
+      try { localStorage.setItem('jm_admin_cache', JSON.stringify(data)); } catch (e0) {}
       setStatus('已读取线上数据 · ' + new Date().toLocaleTimeString());
     })
     .catch(function(e){
@@ -868,8 +893,21 @@ function load(){
         $('loginErr').textContent = '访问令牌无效或已过期，重新生成一个粘进来（或先点「先只读看看」）';
         setStatus('令牌失效，请重新连接');
       } else {
-        setStatus('读取失败：' + e.message);
-        toast('读取失败：' + e.message);
+        /* 网络抖/接口超时：不要让控制台空着点不动，先用上次读到的数据顶上 */
+        var cch = null;
+        try { cch = JSON.parse(localStorage.getItem('jm_admin_cache') || 'null'); } catch (e3) {}
+        sha = null;
+        if (cch && typeof cch === 'object') {
+          data = cch;
+          fill();
+          setStatus('网络读取失败，先显示上次的数据 · 网络好了点「重新读取」再保存');
+          toast('网络失败，先显示上次的数据');
+        } else {
+          data = (typeof SEED === 'object' && SEED) ? JSON.parse(JSON.stringify(SEED)) : blank();
+          fill();
+          setStatus('读取失败，先显示默认内容 · 网络好了点「重新读取」');
+          toast('读取失败：' + e.message);
+        }
       }
     });
 }
@@ -2727,6 +2765,7 @@ $('viewSite').setAttribute('href', './index.html');
 
 /* ---------- 登录 ---------- */
 function enter(){
+  if(window.__bootDone) window.__bootDone();
   $('loginMask').style.display = 'none';
   $('app').style.display = '';
   $('bar').style.display = 'flex';
@@ -2771,6 +2810,7 @@ function loadPublic(){
     .catch(function(){ sha = null; data = JSON.parse(JSON.stringify(SEED)); fill(); setStatus('只读预览 · 示例数据'); });
 }
 function enterReadonly(){
+  if(window.__bootDone) window.__bootDone();
   document.body.classList.add('ro');
   $('loginMask').style.display = 'none';
   $('app').style.display = '';
@@ -2790,7 +2830,7 @@ function enterReadonly(){
 
 if (VIEW) { enterReadonly(); }
 else if (token && token.length > 20) { enter(); }
-else { $('loginMask').style.display = 'flex'; }
+else { if(window.__bootDone) window.__bootDone(); $('loginMask').style.display = 'flex'; }
 
 $('viewOnly').addEventListener('click', function(){ location.href = location.pathname + '?view=1'; });
 function resetLocal(go){
@@ -2830,20 +2870,20 @@ document.addEventListener('click', function(e){
   function fillVideoUp(){
     window.__vuFilled=true;
     var d=(data&&data.videoUp)||{};
-    if(el('vuUrl')) el('vuUrl').value=d.url||'';
-    if(el('vuName')) el('vuName').value=d.name||'';
-    if(el('vuField')) el('vuField').value=d.field||'file';
-    if(el('vuStat')) el('vuStat').textContent = d.url ? '当前已启用：'+(d.name||d.url) : '当前走公共通道';
+    if($('vuUrl')) $('vuUrl').value=d.url||'';
+    if($('vuName')) $('vuName').value=d.name||'';
+    if($('vuField')) $('vuField').value=d.field||'file';
+    if($('vuStat')) $('vuStat').textContent = d.url ? '当前已启用：'+(d.name||d.url) : '当前走公共通道';
   }
   var vuBound=false;
   function bindVideoUp(){
     if(vuBound) return; vuBound=true;
-    var b=el('vuSave'); if(!b) return;
+    var b=$('vuSave'); if(!b) return;
     b.addEventListener('click', function(){
-      var url=(el('vuUrl').value||'').trim();
-      if(url && !/^https?:\/\//i.test(url)){ el('vuStat').textContent='地址要以 http(s):// 开头'; return; }
-      data.videoUp={ url:url, name:(el('vuName').value||'').trim(), field:(el('vuField').value||'file').trim()||'file' };
-      el('vuStat').textContent='已保存，点右下角「保存并发布」同步到前台';
+      var url=($('vuUrl').value||'').trim();
+      if(url && !/^https?:\/\//i.test(url)){ $('vuStat').textContent='地址要以 http(s):// 开头'; return; }
+      data.videoUp={ url:url, name:($('vuName').value||'').trim(), field:($('vuField').value||'file').trim()||'file' };
+      $('vuStat').textContent='已保存，点右下角「保存并发布」同步到前台';
     });
   }
   function renderVideos(){
