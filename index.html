@@ -443,17 +443,37 @@ td .act{display:flex;gap:6px;flex-wrap:wrap}
 .chatview .ch .bk{font-size:22px;line-height:1;color:#111827;width:26px;text-align:left}
 .chatview .ch .nm{font-weight:800;font-size:15px}
 .chatview .ch .st{margin-left:auto;font-size:11.5px;color:var(--muted)}
-.chatbody{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.chatbody{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:14px;background:#f2f3f5}
 .bub{max-width:76%;padding:9px 13px;border-radius:14px;font-size:13.5px;line-height:1.55;
   word-break:break-word;white-space:pre-wrap}
 .bub.l{background:#fff;border-top-left-radius:5px;align-self:flex-start;box-shadow:var(--shadow)}
 .bub.r{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;border-top-right-radius:5px;align-self:flex-end}
+/* —— 微信式对话：头像 + 左右气泡 + 小尾巴 + 时间 —— */
+.ctime{text-align:center;font-size:11px;color:#a2a9b6;margin:2px 0 2px}
+.cm{display:flex;align-items:flex-start;gap:8px;width:100%}
+.cm.me{flex-direction:row-reverse}
+.cm .cav2{width:36px;height:36px;flex:0 0 36px;border-radius:5px;background:#e9ecf2 center/cover no-repeat;
+  display:grid;place-items:center;font-size:17px;color:#7b8494;overflow:hidden}
+.cm .cwrap{max-width:calc(100% - 52px);display:flex;flex-direction:column;gap:3px;min-width:0}
+.cm.me .cwrap{align-items:flex-end}
+.cm .cbub{position:relative;padding:9px 12px;border-radius:6px;font-size:13.5px;line-height:1.6;
+  word-break:break-word;white-space:pre-wrap;background:#fff;color:#1f2733;
+  box-shadow:0 1px 2px rgba(18,24,40,.06);max-width:100%}
+.cm .cbub::after{content:'';position:absolute;top:11px;width:0;height:0;
+  border:5px solid transparent}
+.cm.other .cbub::after{left:-9px;border-right-color:#fff}
+.cm.me .cbub{background:linear-gradient(135deg,#ff5f6d,#e11d48);color:#fff;
+  box-shadow:0 1px 2px rgba(225,29,72,.18)}
+.cm.me .cbub::after{right:-9px;border-left-color:#e11d48}
+.cm .cwhen{font-size:10.5px;color:#b3b9c5;padding:0 3px}
 .chatfoot{display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
   background:#fff;border-top:1px solid var(--line)}
 .chatfoot .em{font-size:20px;line-height:1;padding:0 2px;flex:0 0 auto}
 .chatfoot input{flex:1;border:1px solid var(--line);background:#f6f7fa;border-radius:20px;
   padding:9px 14px;font-size:13.5px}
-.chatfoot .btn{padding:8px 16px;border-radius:20px;font-size:13px}
+.chatfoot .btn{padding:8px 16px;border-radius:20px;font-size:13px;transition:opacity .15s}
+.chatfoot .btn:disabled{opacity:.45}
+.chatfoot input{border-radius:8px}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);margin:0 12px;background:#fff;border-radius:16px;
   padding:14px 4px;box-shadow:var(--shadow)}
 .g4{text-align:center;padding:4px 2px;border-radius:12px}
@@ -2371,13 +2391,44 @@ var PRESET = {
     el('chatView').classList.add('on');
     paintChat();
   }
+  function chatClock(t) {
+    const d = new Date(t || Date.now());
+    const p = function (n) { return (n < 10 ? '0' : '') + n; };
+    const now = new Date();
+    const hm = p(d.getHours()) + ':' + p(d.getMinutes());
+    if (d.toDateString() === now.toDateString()) return hm;
+    const y = new Date(now.getTime() - 86400000);
+    if (d.toDateString() === y.toDateString()) return '昨天 ' + hm;
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
+  }
   function paintChat() {
     const body = el('chatBody');
     if (!body || !chatKey) return;
     const arr = chats()[chatKey] || [];
+    const meta = CHAT_META[chatKey] || { av: '💬', name: '对方' };
+    const u = S.user || {};
+    const meAv = u.avatar ? ('background-image:url(\'' + u.avatar + '\')') : '';
+    let last = 0;
     body.innerHTML = arr.map(function (m) {
-      return '<div class="bub ' + (m.me ? 'r' : 'l') + '">' + esc(m.text) + '</div>';
+      let out = '';
+      const t = Number(m.t) || Date.now();
+      // 间隔超过 5 分钟或跨天 → 插一条居中时间
+      if (!last || (t - last) > 5 * 60 * 1000 || new Date(t).toDateString() !== new Date(last).toDateString()) {
+        out += '<div class="ctime">' + chatClock(t) + '</div>';
+      }
+      last = t;
+      out += '<div class="cm ' + (m.me ? 'me' : 'other') + '">' +
+        (m.me
+          ? '<div class="cav2" style="' + meAv + '">' + (u.avatar ? '' : '👤') + '</div>'
+          : '<div class="cav2">' + meta.av + '</div>') +
+        '<div class="cwrap">' +
+          '<div class="cbub">' + esc(m.text) + '</div>' +
+        '</div></div>';
+      return out;
     }).join('');
+    if (!arr.length) {
+      body.innerHTML = '<div class="ctime">' + esc((meta.name || '') + ' · 有新消息会出现在这里') + '</div>';
+    }
     body.scrollTop = body.scrollHeight;
   }
   function closeChat() {
@@ -2385,6 +2436,14 @@ var PRESET = {
     chatKey = null;
     renderChats();
   }
+  (function bindChatInput(){
+    const inp = el('chatInput'), btn = el('chatSend');
+    if (!inp || !btn) return;
+    const sync = function () { btn.disabled = !(inp.value || '').trim(); };
+    inp.addEventListener('input', sync);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendChat(); } });
+    sync();
+  })();
   function sendChat() {
     const inp = el('chatInput');
     const v = (inp.value || '').trim();
@@ -2393,6 +2452,7 @@ var PRESET = {
     (d[chatKey] = d[chatKey] || []).push({ me: true, t: Date.now(), text: v });
     saveChats(d);
     inp.value = '';
+    const sb = el('chatSend'); if (sb) sb.disabled = true;
     paintChat();
     const key = chatKey;
     const reply = {
