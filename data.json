@@ -612,22 +612,7 @@
     }
   ],
   "applies": [],
-  "tenants": [
-    {
-      "id": "t1001",
-      "name": "洁洁",
-      "phone": "",
-      "avatar": "img/uploads/my3tmcrf.jpg",
-      "owner": "",
-      "plan": "月卡",
-      "price": 99,
-      "startDate": "2026-12-26",
-      "endDate": "2027-01-26",
-      "status": "生效",
-      "note": "",
-      "pwdHash": "ba50600dadebbd03ac9b5ee423430c587b5adba5d154baef8f18c23eaf68cf32"
-    }
-  ],
+  "tenants": [],
   "notices": [
     {
       "title": "双十二护航活动",
