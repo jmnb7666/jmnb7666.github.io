@@ -27,14 +27,10 @@ jobs:
         run: |
           sudo apt-get update -qq > /dev/null 2>&1 || true
           sudo apt-get install -y -qq librsvg2-bin fonts-noto-cjk > /dev/null 2>&1 || true
+          python3 -m pip install --quiet pillow
           SM=$(ls $ANDROID_SDK_ROOT/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
           yes | "$SM" --licenses > /dev/null 2>&1 || true
           "$SM" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
-      - name: make icon
-        run: |
-          mkdir -p resources
-          python3 -c "s=open('app-icon.svg').read().replace('rx=\"112\"','').replace('width=\"512\" height=\"512\"','width=\"1024\" height=\"1024\"');open('resources/icon.svg','w').write(s)"
-          rsvg-convert -w 1024 -h 1024 resources/icon.svg -o resources/icon.png && ls -l resources/
       - name: scaffold capacitor shell
         run: |
           mkdir -p www
@@ -44,9 +40,31 @@ jobs:
           npx cap init "玖米电竞" "cn.jiumi.esports" --web-dir www
           node -e "const fs=require('fs');const f='capacitor.config.json';let c=JSON.parse(fs.readFileSync(f,'utf8'));c.appName='玖米电竞';c.server={url:'https://jmnb7666.github.io/',cleartext:false,allowNavigation:['jmnb7666.github.io']};c.android={allowMixedContent:false};fs.writeFileSync(f,JSON.stringify(c,null,2));"
           npx cap add android
-      - name: app icon
+      - name: replace jiumi icon
         run: |
-          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#E23A2A' --iconBackgroundColorDark '#E23A2A' || echo 'icon gen skipped'
+          mkdir -p resources
+          curl -fL --retry 3 -m 120 -o resources/icon.png "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PpmMbDsXnoH4ptx9cWicVkQNnXf"
+          python3 - <<'PY'
+from PIL import Image, ImageDraw
+from pathlib import Path
+src = Image.open('resources/icon.png').convert('RGBA')
+sizes = {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
+for name, size in sizes.items():
+    d = Path(f'android/app/src/main/res/mipmap-{name}')
+    d.mkdir(parents=True, exist_ok=True)
+    im = src.resize((size, size), Image.Resampling.LANCZOS)
+    im.save(d/'ic_launcher.png')
+    mask = Image.new('L', (size, size), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, size, size), fill=255)
+    round_im = Image.new('RGBA', (size, size), (0,0,0,0))
+    round_im.paste(im, (0,0), mask)
+    round_im.save(d/'ic_launcher_round.png')
+for xml in Path('android/app/src/main/res').glob('mipmap-anydpi-v26/ic_launcher*.xml'):
+    xml.unlink()
+print('replaced android icons')
+PY
+          sed -i -E 's/(versionCode[[:space:]]*=?[[:space:]]*)[0-9]+/\12/; s/(versionName[[:space:]]*=?[[:space:]]*)"[^"]+"/\1"1.1.0"/' android/app/build.gradle
+          grep -E 'versionCode|versionName' android/app/build.gradle | head -4
       - name: gradle build
         run: |
           cd android
