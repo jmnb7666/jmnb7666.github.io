@@ -84,6 +84,25 @@ a.btn{text-decoration:none}
 .topbar #menuBtn{width:34px;height:34px;border:0;background:transparent;font-size:22px;line-height:1;color:#2563eb;cursor:pointer}
 .topbar .ttl{flex:1;text-align:center;font-size:15.5px;font-weight:700;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar .lnk{font-size:12.5px;color:#2563eb;border:1px solid #dbeafe;background:#eff6ff;padding:4px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+/* 访问标签（像浏览器标签页，记录逛过的后台页面） */
+.tabbar{position:sticky;top:52px;z-index:29;padding:6px 8px;background:rgba(255,255,255,.94);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #eef0f4}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:1px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:6px;flex:0 0 auto;height:28px;padding:0 5px 0 9px;border-radius:8px;
+  background:#f5f6fa;border:1px solid #eceef4;font-size:12px;color:#5b6472;cursor:pointer;white-space:nowrap;
+  transition:background .14s,border-color .14s,color .14s;user-select:none}
+.tab:hover{background:#eef1f7}
+.tab .dot{width:6px;height:6px;border-radius:50%;background:#cfd5e0;flex:0 0 auto}
+.tab .nm{max-width:132px;overflow:hidden;text-overflow:ellipsis}
+.tab.on{background:#eff4ff;border-color:#c7d7fe;color:#1d4ed8;font-weight:700;box-shadow:0 1px 0 #fff inset}
+.tab.on .dot{background:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.tab .x{width:17px;height:17px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:#a6adba;line-height:1}
+.tab .x:hover{background:#e2e7f0;color:#334155}
+.tab.on .x:hover{background:#dae5ff;color:#1e40af}
+.tab .pin{font-size:10px;color:#b8bfcb}
+
 /* ===== 抽屉 ===== */
 .scrim{position:fixed;inset:0;background:rgba(15,23,42,.35);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.2s;z-index:40}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -221,6 +240,8 @@ input[type=range]{width:100%;accent-color:#2563eb}
   <a class="lnk" id="viewSite" target="_blank" rel="noopener">看前台</a>
   <a class="lnk" id="logout" style="display:none;margin-left:6px;background:#fff1f2;border-color:#fecdd3;color:#be123c">退出</a>
 </div>
+
+<div class="tabbar" id="tabbar"><div class="tabs" id="tabs"></div></div>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer">
@@ -2764,6 +2785,71 @@ document.addEventListener('click', function(e){
   document.querySelectorAll('.dgt').forEach(function(t){
     t.addEventListener('click',function(){ t.parentNode.classList.toggle('open'); });
   });
+  /* ---------- 访问标签（浏览器式标签栏，逛过的页面都留着） ---------- */
+  var TABS_KEY = 'jm_admin_tabs_v1', TABS_MAX = 12, OPEN_TABS = null;
+  function loadTabs(){
+    try{
+      var a = JSON.parse(localStorage.getItem(TABS_KEY) || '[]');
+      if(!Array.isArray(a)) return [];
+      return a.filter(function(x){ return typeof x === 'string' && x; });
+    }catch(e){ return []; }
+  }
+  function saveTabs(){ try{ localStorage.setItem(TABS_KEY, JSON.stringify(OPEN_TABS)); }catch(e){} }
+  function tabLabel(n){ return (titles && titles[n]) ? titles[n] : n; }
+  function paintTabs(active){
+    var host = document.getElementById('tabs'); if(!host) return;
+    var cur = active || (OPEN_TABS && OPEN_TABS.length ? OPEN_TABS[OPEN_TABS.length-1] : 'dash');
+    host.innerHTML = (OPEN_TABS || []).map(function(n){
+      var on = (n === cur);
+      return '<div class="tab' + (on ? ' on' : '') + '" data-tabc="' + esc(n) + '">' +
+        '<span class="dot"></span><span class="nm">' + esc(tabLabel(n)) + '</span>' +
+        (n === 'dash' ? '<span class="pin">主</span>' : '<span class="x" data-tabx="' + esc(n) + '">✕</span>') +
+        '</div>';
+    }).join('');
+    var act = host.querySelector('.tab.on');
+    if(act && act.scrollIntoView){ act.scrollIntoView({ block:'nearest', inline:'nearest' }); }
+  }
+  function pushTab(name){
+    if(!name) return;
+    if(!OPEN_TABS) OPEN_TABS = loadTabs();
+    if(!OPEN_TABS.length) OPEN_TABS = ['dash'];
+    if(OPEN_TABS.indexOf(name) < 0){
+      OPEN_TABS.push(name);
+      if(OPEN_TABS.length > TABS_MAX){
+        var keep = ['dash'];
+        OPEN_TABS.forEach(function(x){ if(x !== 'dash' && x !== name && keep.length < TABS_MAX-1) keep.push(x); });
+        if(keep.indexOf(name) < 0) keep.push(name);
+        OPEN_TABS = keep;
+      }
+    }
+    saveTabs();
+    paintTabs(name);
+  }
+  function closeTab(name){
+    if(name === 'dash') return;
+    if(!OPEN_TABS) OPEN_TABS = loadTabs();
+    var idx = OPEN_TABS.indexOf(name);
+    if(idx < 0) return;
+    OPEN_TABS.splice(idx, 1);
+    if(!OPEN_TABS.length) OPEN_TABS = ['dash'];
+    saveTabs();
+    var wasActive = document.querySelector('.tab.on') && document.querySelector('.tab.on').getAttribute('data-tabc') === name;
+    if(wasActive){
+      var next = OPEN_TABS[Math.min(idx, OPEN_TABS.length - 1)] || 'dash';
+      go(next);
+    }else{
+      paintTabs();
+    }
+  }
+  document.addEventListener('click', function(e){
+    var x = e.target.closest('[data-tabx]');
+    if(x){ e.stopPropagation(); closeTab(x.getAttribute('data-tabx')); return; }
+    var t = e.target.closest('[data-tabc]');
+    if(t){ go(t.getAttribute('data-tabc')); }
+  });
+  OPEN_TABS = loadTabs();
+  if(!OPEN_TABS.length) OPEN_TABS = ['dash'];
+
   function go(name){
     document.querySelectorAll('.ditem').forEach(function(t){t.classList.toggle('active',t.dataset.tab===name);});
     document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('active',p.dataset.panel===name);});
@@ -2777,6 +2863,7 @@ document.addEventListener('click', function(e){
     if(name==='dash') renderDash();
     if(name==='theme') renderTheme();
     if(name==='proofs') renderProofs();
+    pushTab(name);
   }
   document.getElementById('dnav').addEventListener('click',function(e){
     var a=e.target.closest('.ditem'); if(a&&a.dataset.tab) go(a.dataset.tab);
@@ -2786,6 +2873,7 @@ document.addEventListener('click', function(e){
   });
   window.__go=go;
   go('dash');
+  paintTabs('dash');
 })();
 /* ---------- 快捷跳转面板（Ctrl/⌘ + K）与侧栏搜索 ---------- */
 /* ---------- 凭证审核（跨手机从公共实时通道拉取打手上交的凭证） ---------- */

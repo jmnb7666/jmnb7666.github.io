@@ -105,6 +105,30 @@ textarea{min-height:64px;resize:vertical}
   pointer-events:none;transition:.2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
+#frBox{position:fixed;inset:0;z-index:72;background:rgba(23,19,16,.5);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:none;padding:16px;overflow:auto}
+#frBox.on{display:flex;align-items:center;justify-content:center}
+#frBox .box{background:#fff;border-radius:18px;padding:16px;max-width:352px;width:100%;
+  box-shadow:0 20px 50px rgba(0,0,0,.22);max-height:86vh;overflow:auto}
+#frBox .hd{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+#frBox .hd b{font-size:16px;line-height:1.3;flex:1}
+#frBox .x{width:26px;height:26px;border-radius:50%;background:#f2eeea;color:#6b615a;font-size:15px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+#frBox .ds{font-size:12.5px;color:#6b6259;line-height:1.7;margin-bottom:12px;white-space:pre-wrap}
+#frBox .kv{display:flex;align-items:center;gap:8px;background:#faf7f2;border:1px solid #f0e7d9;
+  border-radius:12px;padding:10px 11px;margin-bottom:8px}
+#frBox .kv .k{font-size:11px;color:#9a8f84;flex:0 0 42px}
+#frBox .kv .v{flex:1;font-size:14px;font-weight:800;color:#2b2320;word-break:break-all}
+#frBox .kv .cp{font-size:11px;border:1px solid #e6dccd;background:#fff;border-radius:8px;
+  padding:5px 9px;color:#b4471f;font-weight:700;cursor:pointer;flex:0 0 auto}
+#frBox .qr{display:block;width:132px;height:132px;object-fit:contain;margin:6px auto 12px;border-radius:12px;background:#faf7f2}
+#frBox ul{margin:0 0 12px;padding-left:18px;font-size:12.5px;color:#5a534b;line-height:1.85}
+#frBox .ft{font-size:12px;color:#8a7f76;background:#fff7ea;border:1px solid #f4e2c4;
+  border-radius:11px;padding:9px 11px;line-height:1.7;margin-bottom:12px;white-space:pre-wrap}
+#frBox .go2{width:100%;height:42px;border-radius:12px;border:0;background:linear-gradient(135deg,#ff6a4d,#e11d48);
+  color:#fff;font-size:14.5px;font-weight:800;font-family:inherit}
+#frBox .go3{width:100%;height:38px;margin-top:8px;border-radius:11px;border:1px solid #e9e2d9;background:#fff;
+  color:#5a534b;font-size:13px;font-family:inherit}
 #codeBox{position:fixed;inset:0;z-index:70;background:rgba(23,19,16,.55);display:none;padding:16px;overflow:auto}
 #codeBox.on{display:flex;align-items:flex-start;justify-content:center}
 #codeBox .box{background:#fff;border-radius:16px;padding:16px;max-width:520px;width:100%;margin-top:8vh}
@@ -145,6 +169,7 @@ textarea{min-height:64px;resize:vertical}
   <div class="top">
     <div class="av" id="topAv">玖</div>
     <div class="tt"><b id="topName">我的店</b><span id="topMeta">授权中</span></div>
+    <button class="lk" id="frBtn" type="button" style="cursor:pointer;font-family:inherit;color:#b4471f;border-color:#f0dcc2;background:#fffaf2">做同款</button>
     <a class="lk" id="previewLink" target="_blank" rel="noopener">预览</a>
   </div>
 
@@ -205,6 +230,20 @@ textarea{min-height:64px;resize:vertical}
 </div>
 
 <div id="toast"></div>
+
+<div id="frBox">
+  <div class="box">
+    <div class="hd"><b id="frTitle">做同款 · 开自己的接单站</b><span class="x" id="frClose">✕</span></div>
+    <div class="ds" id="frDesc">想自己当一个俱乐部老板？把同样的程序装到你名下，客人下单钱进你口袋。</div>
+    <div class="kv"><span class="k">微信</span><span class="v" id="frWx">—</span><button class="cp" type="button" data-cpf="wx">复制</button></div>
+    <div class="kv" id="frPhoneRow" style="display:none"><span class="k">手机</span><span class="v" id="frPhone">—</span><button class="cp" type="button" data-cpf="phone">复制</button></div>
+    <img class="qr" id="frQr" alt="二维码" style="display:none">
+    <ul id="frPoints" style="display:none"></ul>
+    <div class="ft" id="frFoot" style="display:none"></div>
+    <button class="go2" type="button" id="frCopyAll">复制联系方式发给我</button>
+    <a class="go3" href="https://jmnb7666.github.io/" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">看看总站长什么样</a>
+  </div>
+</div>
 
 <div id="codeBox">
   <div class="box">
@@ -377,8 +416,64 @@ textarea{min-height:64px;resize:vertical}
     var rb=$('#reqBtn'); if(rb) rb.style.display = apiReady ? 'none' : '';
     $('#status').textContent = TD ? ('上次保存 ' + (TD.updatedAt || '—')) : '还没上架过任何东西（空壳）';
     renderProducts(); renderPlayers();
+    fillFranchise();
     bindOnce();
   }
+
+  /* ---------- 做同款：从总代理配置里读联系方式 ---------- */
+  function copy2(txt, tip){
+    var done = function(){ toast(tip || '已复制'); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done).catch(function(){ window.prompt('长按复制：', txt); });
+    }else{ window.prompt('长按复制：', txt); }
+  }
+  function fillFranchise(){
+    var P = (SHELL && SHELL.proxy) || {};
+    var wx = P.wx || '', phone = P.phone || '', qr = P.qr || '';
+    if(P.title) $('#frTitle').textContent = P.title;
+    if(P.desc) $('#frDesc').textContent = P.desc;
+    $('#frWx').textContent = wx || '（总代理还没填微信）';
+    $('#frWx').parentNode.setAttribute('data-cpv', wx);
+    if(phone){
+      $('#frPhoneRow').style.display = '';
+      $('#frPhone').textContent = phone;
+      $('#frPhone').parentNode.setAttribute('data-cpv', phone);
+    }
+    if(qr){
+      $('#frQr').style.display = '';
+      $('#frQr').src = qr;
+      $('#frQr').onerror = function(){ this.style.display = 'none'; };
+    }
+    var pts = Array.isArray(P.points) ? P.points.filter(Boolean) : [];
+    if(pts.length){
+      $('#frPoints').style.display = '';
+      $('#frPoints').innerHTML = pts.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('');
+    }
+    if(P.foot){ $('#frFoot').style.display = ''; $('#frFoot').textContent = P.foot; }
+    $('#frCopyAll').onclick = function(){
+      var lines = ['【做同款 / 开自己的接单站】'];
+      if(P.title) lines.push(P.title);
+      if(P.desc) lines.push(P.desc);
+      if(wx) lines.push('微信：' + wx);
+      if(phone) lines.push('手机：' + phone);
+      if(pts.length) lines.push(pts.map(function(x){ return '· ' + x; }).join('\n'));
+      if(P.foot) lines.push(P.foot);
+      lines.push('我的俱乐部编号：' + TID + '（' + ((TD && TD.siteName) || TENANT.name || '') + '）');
+      copy2(lines.join('\n'), '联系方式已复制，直接发给总代理');
+    };
+  }
+  function openFr(){ fillFranchise(); $('#frBox').classList.add('on'); }
+  function closeFr(){ $('#frBox').classList.remove('on'); }
+  document.querySelectorAll('#frBox .cp').forEach(function(b){
+    b.addEventListener('click', function(){
+      var row = b.parentNode, v = row.getAttribute('data-cpv') || row.querySelector('.v').textContent;
+      if(!v || v.indexOf('还没填') > -1){ toast('总代理还没填，先看下面的联系方式'); return; }
+      copy2(v, '已复制，去微信搜这个号');
+    });
+  });
+  $('#frBtn').addEventListener('click', openFr);
+  $('#frClose').addEventListener('click', closeFr);
+  $('#frBox').addEventListener('click', function(e){ if(e.target === this) closeFr(); });
 
   function setF(name, val){
     document.querySelectorAll('[data-f="'+name+'"]').forEach(function(inp){ inp.value = val||''; });
