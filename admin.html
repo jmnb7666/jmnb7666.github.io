@@ -265,6 +265,7 @@ input[type=range]{width:100%;accent-color:#2563eb}
         <a class="ditem sub" data-tab="meicons">我的页图标</a>
         <a class="ditem sub" data-tab="goods">商品与服务</a>
         <a class="ditem sub" data-tab="channels">聊天频道<em class="hot" style="background:#dcfce7;color:#15803d">新</em></a>
+        <a class="ditem sub" data-tab="videos">视频广场<em class="hot" style="background:#ffe4e6;color:#be123c">新</em></a>
       </div>
     </div>
 
@@ -608,6 +609,14 @@ input[type=range]{width:100%;accent-color:#2563eb}
       <select id="rfAutoCond"><option value="unaccepted">未接单的订单</option><option value="any">所有未完成订单</option><option value="low">金额低于设定值的订单</option></select></div>
   </div>
   <div class="f"><label>退款接口地址（api.php，内部 act=refund）</label><input id="rfApiUrl" placeholder="https://你的易支付域名/api.php"></div>
+  <div class="row">
+    <div class="f"><label>退款中转地址（Cloudflare Worker，浏览器不能直连易支付退款）</label><input id="rfProxy" placeholder="https://xxx.workers.dev（部署 tenant-worker.js 后粘这）"></div>
+    <div class="f" style="flex:0 0 170px"><label>中转口令（可选，防别人乱调）</label><input id="rfToken" placeholder="随便设一串，Worker 里填同名"></div>
+  </div>
+  <div class="info"><b>为什么要中转：</b>浏览器直接调易支付退款接口会被跨域拦掉，而且密钥放前端不安全。
+  把仓库里的 <b>tenant-worker.js</b> 部署成 Cloudflare Worker（免费），在 Worker 里配好 EPAY_URL / EPAY_PID / EPAY_KEY，
+  再把它 <b>https://xxx.workers.dev</b> 粘到上面这栏、退款方式选「易支付原路退款」，顾客在订单里点「立即原路退回」就能直接退。
+  没部署也能用：退款方式选「人工处理」，你去易支付后台手动退，再回来把订单标成已退款。</div>
   <div class="info">
     <b>关于退款接口：</b>易支付标准接口只有三个——<b>submit.php</b>（发起支付）、<b>mapi.php</b>（API 支付）、<b>api.php</b>（查单，act=refund 才是退款）。
     退款接口<b>默认是关闭的</b>，要先在易支付商户后台 → 商户设置里打开「订单退款 API 接口开关」才会通；
@@ -715,6 +724,24 @@ input[type=range]{width:100%;accent-color:#2563eb}
   </div>
 </section>
 <section class="panel" data-panel="franchise"><div class="phead"><b>✦ 做同款 / 卖程序</b><span>这里填的东西，会显示在前台「我的 → 做同款」里</span></div><div id="franchiseBody"></div></section>
+<section class="panel" data-panel="videos">
+<div class="phead"><b>🎬 视频广场</b><span>前台「视频」页所有人都能刷到；这里能看列表、能下架</span></div>
+<div class="card">
+  <h2>说明 <small>视频走公共通道，不需要服务器</small></h2>
+  <p class="hint">顾客/打手在前台「视频」页点「＋ 发视频」，填标题 + 视频直链（mp4）就能发，所有人打开都能刷到。
+  视频文件本身不经过我们，只存标题、播放地址和封面，所以不占空间、也不卡钱。</p>
+  <p class="hint">下架后前台立刻看不到（本地会记一条下架标记）。建议：让发视频的人用自己图床/对象存储的直链。</p>
+  <div class="row" style="align-items:center;gap:10px;margin-top:6px">
+    <button class="btn sm ghost" type="button" id="vdRefresh">刷新列表</button>
+    <span class="hint" id="vdStat">点刷新拉最新</span>
+  </div>
+</div>
+<div class="card">
+  <h2>已发布的视频</h2>
+  <div id="vdList"><p class="hint">还没拉取</p></div>
+</div>
+</section>
+
 <section class="panel" data-panel="proofs"><div class="phead"><b>🧾 凭证审核</b><span>打手交单必须上传完成凭证；这里能看到最近 24 小时上交的凭证（跨手机查看）</span></div>
   <div class="card">
     <h2>打手上交的凭证 <small>点图片看大图；通过 / 驳回在客服工作台或订单里操作</small></h2>
@@ -1072,7 +1099,7 @@ function defaultPay(){ return { enabled: false, testMode: true, name: '易支付
   fee: 0.6, channels: ['wxpay','alipay'], titlePrefix: '玖米电竞-', noPrefix: 'JM', descTpl: '{商品}',
   min: 1, max: 5000, timeout: 15, notify: '', ret: 'https://jmnb7666.github.io/' }; }
 
-function defaultRefund(){ return { mode: 'manual', support: 'no', auto: false, autoCond: 'unaccepted', apiUrl: '',
+function defaultRefund(){ return { mode: 'manual', support: 'no', auto: false, autoCond: 'unaccepted', apiUrl: '', proxy: '', token: '',
   reuse: true, pid: '', key: '', max: 2000, hours: 24, manualGuide: '',
   rules: { r1: true, r2: true, r3: true, r4: false }, note: '', settle: 'T1', rate: 10, min: 100, withdraw: 'alipay' }; }
 
@@ -1406,7 +1433,7 @@ function fillPay(){
   set('rfMode', r.mode || 'manual'); set('rfAuto', r.auto ? '1' : '0');
   set('rfSupport', r.support || 'no'); set('rfAutoCond', r.autoCond || 'unaccepted');
   set('rfManual', r.manualGuide);
-  set('rfApiUrl', r.apiUrl); set('rfReuse', r.reuse === false ? '0' : '1');
+  set('rfApiUrl', r.apiUrl); set('rfProxy', r.proxy || ''); set('rfToken', r.token || ''); set('rfReuse', r.reuse === false ? '0' : '1');
   set('rfPid', r.pid); set('rfKey', r.key); set('rfMax', r.max); set('rfHours', r.hours);
   var rules = r.rules || {};
   set2('rfRule1', rules.r1 !== false); set2('rfRule2', rules.r2 !== false);
@@ -1450,6 +1477,7 @@ function collectPay(){
   data.refund.support = g('rfSupport'); data.refund.autoCond = g('rfAutoCond');
   data.refund.manualGuide = g('rfManual');
   data.refund.apiUrl = g('rfApiUrl').trim(); data.refund.reuse = g('rfReuse') === '1';
+  data.refund.proxy = g('rfProxy').trim(); data.refund.token = g('rfToken').trim();
   data.refund.pid = g('rfPid').trim(); data.refund.key = g('rfKey').trim();
   data.refund.max = num('rfMax'); data.refund.hours = num('rfHours');
   data.refund.rules = { r1: $('rfRule1').checked, r2: $('rfRule2').checked, r3: $('rfRule3').checked, r4: $('rfRule4').checked };
@@ -2777,7 +2805,7 @@ document.addEventListener('click', function(e){
 
 (function(){
   var drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
-  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理',tenants:'俱乐部代理',franchise:'做同款 / 卖程序',ranks:'打手等级',theme:'外观模板',channels:'聊天频道',proofs:'凭证审核'};
+  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理',tenants:'俱乐部代理',franchise:'做同款 / 卖程序',ranks:'打手等级',theme:'外观模板',channels:'聊天频道',proofs:'凭证审核',videos:'视频广场'};
   function openD(){drawer.classList.add('on');scrim.classList.add('on');}
   function closeD(){drawer.classList.remove('on');scrim.classList.remove('on');}
   document.getElementById('menuBtn').addEventListener('click',openD);
@@ -2786,6 +2814,72 @@ document.addEventListener('click', function(e){
   document.querySelectorAll('.dgt').forEach(function(t){
     t.addEventListener('click',function(){ t.parentNode.classList.toggle('open'); });
   });
+  /* ---------- 视频广场管理 ---------- */
+  var VD_SRVS = ['https://ntfy.envs.net','https://ntfy.mzte.de'];
+  var VD_TOPIC = 'jm9m-video';
+  function renderVideos(){
+    var box = document.getElementById('vdList');
+    var stat = document.getElementById('vdStat');
+    if(!box) return;
+    if(stat) stat.textContent = '正在拉取…';
+    var i = 0;
+    (function go2(){
+      if(i >= VD_SRVS.length){
+        box.innerHTML = '<p class="hint">拉取失败，检查网络后再点刷新</p>';
+        if(stat) stat.textContent = '拉取失败';
+        return;
+      }
+      var s = VD_SRVS[i++];
+      fetch(s + '/' + VD_TOPIC + '/json?poll=1&since=30d')
+        .then(function(r){ if(!r.ok) throw 0; return r.text(); })
+        .then(function(txt){
+          var list = [], del = {};
+          String(txt||'').split('\n').forEach(function(line){
+            if(!line.trim()) return;
+            try{
+              var d = JSON.parse(line); if(!d || d.event !== 'message') return;
+              var p = JSON.parse(d.message||'{}');
+              if(p.k === 'del'){ del[p.rid] = 1; return; }
+              if(p.k === 'video' && p.url) list.push({ id:d.id, t:p.t||'未命名', url:p.url, by:p.by||'匿名', at:(d.time?d.time*1000:0) });
+            }catch(e){}
+          });
+          list = list.filter(function(v){ return !del[v.id]; }).reverse();
+          if(stat) stat.textContent = '共 ' + list.length + ' 条（最近 30 天）';
+          if(!list.length){ box.innerHTML = '<p class="hint">还没有人发视频</p>'; return; }
+          box.innerHTML = list.map(function(v){
+            var t = v.at ? new Date(v.at) : null;
+            var ts = t ? (t.getMonth()+1) + '-' + t.getDate() + ' ' + ('0'+t.getHours()).slice(-2) + ':' + ('0'+t.getMinutes()).slice(-2) : '—';
+            return '<div class="item" style="margin-bottom:8px"><div class="hd" data-toggle>' +
+              '<div class="nm">' + esc(v.t) + '</div><div class="pr">' + esc(v.by) + '</div><span class="ar">›</span></div>' +
+              '<div class="bd"><div class="hint">' + ts + '</div>' +
+              '<div class="f"><label>播放地址</label><input value="' + esc(v.url) + '" readonly></div>' +
+              '<div style="display:flex;gap:8px;margin-top:4px">' +
+              '<button class="btn sm" type="button" data-vdgo="' + esc(v.url) + '">试播</button>' +
+              '<button class="btn sm ghost" type="button" data-vddel="' + esc(v.id) + '">下架这条</button></div></div></div>';
+          }).join('');
+          Array.prototype.forEach.call(box.querySelectorAll('[data-vdgo]'), function(b){
+            b.addEventListener('click', function(){ window.open(b.getAttribute('data-vdgo'), '_blank'); });
+          });
+          Array.prototype.forEach.call(box.querySelectorAll('[data-vddel]'), function(b){
+            b.addEventListener('click', function(){
+              var rid = b.getAttribute('data-vddel');
+              b.disabled = true; b.textContent = '下架中…';
+              var j = 0;
+              (function post(){
+                if(j >= VD_SRVS.length){ b.textContent = '下架失败'; b.disabled = false; return; }
+                var s2 = VD_SRVS[j++];
+                fetch(s2 + '/' + VD_TOPIC, { method:'POST', body: JSON.stringify({ k:'del', rid: rid }) })
+                  .then(function(r){ if(!r.ok) throw 0; b.textContent = '已下架'; renderVideos(); })
+                  .catch(function(){ post(); });
+              })();
+            });
+          });
+        }).catch(function(){ go2(); });
+    })();
+  }
+  var vdBtn = document.getElementById('vdRefresh');
+  if(vdBtn) vdBtn.addEventListener('click', renderVideos);
+
   /* ---------- 访问标签（浏览器式标签栏，逛过的页面都留着） ---------- */
   var TABS_KEY = 'jm_admin_tabs_v1', TABS_MAX = 12, OPEN_TABS = null;
   function loadTabs(){
@@ -2864,6 +2958,7 @@ document.addEventListener('click', function(e){
     if(name==='dash') renderDash();
     if(name==='theme') renderTheme();
     if(name==='proofs') renderProofs();
+    if(name==='videos') renderVideos();
     pushTab(name);
   }
   document.getElementById('dnav').addEventListener('click',function(e){

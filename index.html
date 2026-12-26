@@ -2,6 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#e11d48">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="玖米电竞">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#111827">
@@ -569,6 +574,44 @@ td .act{display:flex;gap:6px;flex-wrap:wrap}
 input,textarea,select{background:#fff;border-color:#EFE2C8}
 input:focus,textarea:focus,select:focus{border-color:#E23A2A}
 
+/* ===== 视频广场 ===== */
+.vwrap{padding:10px 12px 0}
+.vhead{display:flex;align-items:baseline;gap:8px;padding:4px 2px 10px}
+.vhead b{font-size:17px;font-weight:800;color:#1f1a16}
+.vhead span{font-size:11.5px;color:#9a8f84}
+.vfeed{height:calc(100dvh - 196px);overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;
+  border-radius:18px;background:#0b0b0f;scrollbar-width:none}
+.vfeed::-webkit-scrollbar{display:none}
+.vcard{position:relative;height:100%;scroll-snap-align:start;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vcard video,.vcard img.poster{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.vcard .vgrad{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78));pointer-events:none}
+.vcard .vinfo{position:absolute;left:14px;right:64px;bottom:16px;color:#fff;z-index:2}
+.vcard .vinfo h3{font-size:14.5px;font-weight:800;line-height:1.35;margin:0 0 5px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.vcard .vinfo p{font-size:11.5px;opacity:.8;margin:0}
+.vcard .vlike{position:absolute;right:10px;bottom:22px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:#fff;font-size:11px;cursor:pointer;user-select:none}
+.vcard .vlike .h{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-size:18px}
+.vcard .vlike.on .h{background:rgba(225,29,72,.9)}
+.vcard .vplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;
+  background:rgba(0,0,0,.25);border:0;color:#fff;font-size:40px}
+.vcard .vplay.hide{display:none}
+.vempty{padding:34px 14px;text-align:center;color:#8a7f76;font-size:12.5px;line-height:1.9}
+.vpub2{margin-left:auto;height:32px;padding:0 13px;border:0;border-radius:999px;
+  background:linear-gradient(135deg,#ff6a4d,#e11d48);color:#fff;font-size:12.5px;font-weight:800;font-family:inherit;
+  box-shadow:0 6px 16px rgba(225,29,72,.28)}
+.vmask{position:fixed;inset:0;z-index:80;background:rgba(20,16,14,.55);display:none;align-items:center;justify-content:center;padding:16px}
+.vmask.on{display:flex}
+.vbox{background:#fff;border-radius:18px;padding:16px;width:100%;max-width:400px;max-height:86vh;overflow:auto}
+.vbox h3{margin:0 0 4px;font-size:16px}
+.vbox .vh2{font-size:12px;color:#8a7f76;margin-bottom:12px;line-height:1.6}
+.vbox label{display:block;font-size:12px;color:#6b6259;margin:10px 0 5px;font-weight:700}
+.vbox input,.vbox textarea{width:100%;box-sizing:border-box;border:1px solid #e9e2d9;border-radius:11px;padding:10px 12px;
+  font-size:13.5px;font-family:inherit;background:#fbf9f6}
+.vbox .vrow{display:flex;gap:8px;margin-top:14px}
+.vbox .vrow button{flex:1;height:42px;border-radius:12px;border:1px solid #e9e2d9;background:#fff;font-family:inherit;font-size:13.5px}
+.vbox .vrow button.main{border:0;background:linear-gradient(135deg,#ff6a4d,#e11d48);color:#fff;font-weight:800}
+
 /* 悬浮胶囊 tabbar */
 .tabbar{left:12px;right:12px;bottom:10px;border:0;border-radius:26px;height:60px;padding:0;
   background:rgba(255,255,255,.97);box-shadow:0 10px 28px rgba(120,60,20,.20)}
@@ -1049,6 +1092,13 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
 .chanview .cav2 img{width:100%;height:100%;object-fit:cover;border-radius:10px}
 .chanview .chanbody .cbub{word-break:break-word}
 
+.meapk{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:11px 12px;border-radius:16px;background:linear-gradient(100deg,rgba(226,58,42,.10),rgba(255,255,255,.72));border:1px solid rgba(226,58,42,.22);box-shadow:0 6px 18px rgba(226,58,42,.10)}
+.meapk .apk-ic{width:32px;height:32px;flex:0 0 32px;border-radius:11px;background:#E23A2A;color:#fff;display:flex;align-items:center;justify-content:center}
+.meapk .apk-ic svg{width:18px;height:18px}
+.meapk .apk-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.meapk .apk-tx b{font-size:13.5px;color:var(--ink);font-weight:800}
+.meapk .apk-tx i{font-size:11.5px;color:var(--ink2);font-style:normal;line-height:1.35}
+.meapk .apk-go{font-size:12px;font-weight:800;color:#E23A2A;white-space:nowrap}
 </style>
 <script>
 /* 带 ?t= 打开时先盖一层，避免先闪总站首页 */
@@ -1133,6 +1183,15 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
     <div class="fb-list" id="msgList"></div>
   </section>
 
+  <!-- 视频广场 -->
+  <section class="view" id="view-video">
+    <div class="vwrap">
+      <div class="vhead"><b>视频广场</b><span>大家发的都在这，上下滑着刷</span>
+        <button class="vpub2" id="vpubBtn" type="button">＋ 发视频</button></div>
+      <div class="vfeed" id="vfeed"></div>
+    </div>
+  </section>
+
   <!-- 我 -->
   <section class="view" id="view-me">
     <div class="me-head" id="meHead"></div>
@@ -1144,10 +1203,16 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
       <div class="meo5" id="meO5"></div>
     </div>
 
+      <div class="meapk" data-me="install">
+        <span class="apk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4v11"/><path d="M7.6 10.4 12 14.8l4.4-4.4"/><path d="M4.4 17.2v2.2c0 .7.5 1.2 1.2 1.2h12.8c.7 0 1.2-.5 1.2-1.2v-2.2"/></svg></span>
+        <span class="apk-tx"><b>把这个平台装到手机桌面</b><i>当软件用 · 下次一点就开，不用再找链接</i></span>
+        <span class="apk-go">去安装 ›</span>
+      </div>
+
     <div class="meduo">
       <div class="medk" data-grid="wallet">
-        <div class="t">我的余额 ›</div>
-        <div class="v">¥<span id="meBal">0</span></div>
+        <div class="t">我的钱包 ›</div>
+        <div class="v"><span id="meBal" style="font-size:15px;font-weight:700">打手收入 / 提现</span></div>
       </div>
       <div class="mekf" data-grid="kefu">
         <div class="t">实时在线</div>
@@ -1823,6 +1888,21 @@ var PRESET = {
       scheduleRefund(o);
       return Promise.resolve({ ok: true });
     },
+    /* 原路退回成功：标记订单已退款（金额已由易支付退回） */
+    markRefunded: function (id, amount, msg) {
+      var o = DB.orders.filter(function (x) { return x.id === id; })[0];
+      if (!o) return Promise.reject(new Error('订单不存在'));
+      var amt = r2(Number(amount || o.payAmount || o.amount || 0));
+      o.applyRefundStatus = 1;
+      o.applyRefundResult = 1;
+      o.refundStatus = 2;
+      o.refunded = amt;
+      o.refundMessage = msg || ('已原路退回 ¥' + amt.toFixed(2) + '，1-3 个工作日到账');
+      o.refundedAt = now();
+      o.status = 'cancelled';
+      save(); fire('jm:orders-changed');
+      return Promise.resolve({ ok: true });
+    },
     refundCancel: function (id) {
       var o = DB.orders.filter(function (x) { return x.id === id; })[0];
       if (!o) return Promise.reject(new Error('订单不存在'));
@@ -1848,7 +1928,8 @@ var PRESET = {
       return Promise.resolve(staffCalc(acc));
     },
     userWallet: function () {
-      return Promise.resolve({ balance: DB.balance, logs: DB.balanceLogs });
+      /* 站内余额已停用：永远 0，也不产生任何明细 */
+      return Promise.resolve({ balance: 0, logs: [] });
     },
     /* 打手提现：收款码必填，没码不给提交 */
     withdraw: function (body) {
@@ -2409,10 +2490,16 @@ var PRESET = {
     category: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.6" y="3.6" width="7" height="7" rx="1.8"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.8"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.8"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.8"/></svg>',
     players: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="7.4" width="18.8" height="10.6" rx="4.2"/><path d="M7.4 11.2v3.6M5.6 13h3.6"/><circle cx="16.4" cy="11.9" r="1.05" fill="currentColor" stroke="none"/><circle cx="18.6" cy="14.1" r="1.05" fill="currentColor" stroke="none"/></svg>',
     message: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 11.8a7.7 7.7 0 0 1-7.7 7.7H7.6L3.6 22v-6.1a7.7 7.7 0 0 1 7.7-11.3 7.7 7.7 0 0 1 9.1 7.2Z"/></svg>',
+    video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.8" y="5.2" width="13.4" height="13.6" rx="3.4"/><path d="M16.2 10.4l4.2-2.6v8.4l-4.2-2.6z"/></svg>',
     me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20.2c.8-3.9 3.7-5.9 7.4-5.9s6.6 2 7.4 5.9"/></svg>'
   };
   function renderNav() {
-    const nav = ((S.boot.meta && S.boot.meta.nav) || []).filter((n) => n.show !== false);
+    let nav = ((S.boot.meta && S.boot.meta.nav) || []).filter((n) => n.show !== false).slice();
+    /* 视频广场固定存在（服务端旧配置里没有也补上），排在「消息」前面 */
+    if (!nav.some((n) => n.key === 'video')) {
+      const mi = nav.findIndex((n) => n.key === 'message');
+      nav.splice(mi < 0 ? nav.length : mi, 0, { key: 'video', label: '视频', icon: '🎬', show: true });
+    }
     el('tabbar').innerHTML = nav.map((n) => {
       const ic = NAV_ICON[n.key] || '<span class="em">' + esc(n.icon || '•') + '</span>';
       return '<div class="ti' + (n.key === S.tab ? ' on' : '') + '" data-tab="' + esc(n.key) + '">' +
@@ -2432,7 +2519,7 @@ var PRESET = {
 
   function switchTab(key) {
     S.tab = key;
-    ['home', 'category', 'players', 'message', 'me'].forEach((k) => {
+    ['home', 'category', 'players', 'video', 'message', 'me'].forEach((k) => {
       const v = el('view-' + k);
       if (v) v.classList.toggle('active', k === key);
     });
@@ -3051,7 +3138,7 @@ var PRESET = {
       '</div>' +
       '<div class="me-metrics">' +
         '<div><b>' + activeCount + '</b><span>进行中订单</span></div>' +
-        '<div><b>¥' + money(u ? u.balance : 0) + '</b><span>账户余额</span></div>' +
+        '<div><b>¥' + money((u && u.consume) || 0) + '</b><span>累计消费</span></div>' +
         '<div><b>' + esc(lv.name) + '</b><span>会员等级</span></div>' +
       '</div>';
 
@@ -3105,10 +3192,10 @@ var PRESET = {
       }).join('');
     } catch (e) { console.error('meGrid2 render fail:', e && e.message); }
 
-    if (el('meBal')) el('meBal').textContent = money(u ? u.balance : 0);
+    if (el('meBal')) el('meBal').textContent = '打手收入 / 提现';
     if (el('orderHint')) {
       el('orderHint').textContent = u
-        ? ('进行中 ' + activeCount + ' 单 · 余额 ¥' + money(u.balance))
+        ? ('进行中 ' + activeCount + ' 单 · 累计消费 ¥' + money(u.consume || 0))
         : '登录后查看你的订单';
     }
 
@@ -3119,6 +3206,7 @@ var PRESET = {
       logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 4.4H6.2v15.2h8.4"/><path d="M13.4 12h7.4M18.2 8.8 21.4 12l-3.2 3.2"/></svg>'
     };
     el('meMenu').innerHTML = [
+      ['装到手机桌面（当软件用）', 'install'],
       ['做同款 · 开自己的接单站', 'franchise'],
       ['设置资料', 'profile'],
       ['我的留言', 'feedback'],
@@ -3585,8 +3673,7 @@ var PRESET = {
     { v: 'bank', type: 'bank', name: '网银支付' },
     { v: 'jdpay', type: 'jdpay', name: '京东支付' },
     { v: 'wxscan', type: 'wxpay', name: '微信扫码' },
-    { v: 'aliscan', type: 'alipay', name: '支付宝扫码' },
-    { v: 'balance', type: 'balance', name: '站内余额' }
+    { v: 'aliscan', type: 'alipay', name: '支付宝扫码' }
   ];
 
   function payCfg() { var pp = (window.PRESET && window.PRESET.pay) || {}; return pp; }
@@ -3613,7 +3700,8 @@ var PRESET = {
   function payChannels() {
     var c = payCfg();
     var list = Array.isArray(c.channels) && c.channels.length ? c.channels : ['wxpay', 'alipay'];
-    return PAY_CH.filter(function (x) { return list.indexOf(x.v) >= 0; });
+    /* 站内余额已停用，任何配置都不再出现余额支付 */
+    return PAY_CH.filter(function (x) { return x.v !== 'balance' && list.indexOf(x.v) >= 0; });
   }
   function epaySign(params, key) {
     var ks = Object.keys(params).filter(function (k) { return params[k] !== '' && params[k] !== null && params[k] !== undefined && k !== 'sign' && k !== 'sign_type'; }).sort();
@@ -3825,13 +3913,57 @@ var PRESET = {
       });
   }
 
+  function refundCfg() { return (window.PRESET && window.PRESET.refund) || {}; }
+  function refundDirectReady() {
+    var r = refundCfg();
+    return r.mode === 'api' && String(r.proxy || '').trim() && payReady();
+  }
+  /* 走中转直接让易支付原路退回 */
+  async function epayRefundDirect(o) {
+    var r = refundCfg();
+    var url = String(r.proxy || '').trim().replace(/\/+$/, '');
+    if (!url) throw new Error('后台还没填退款中转地址');
+    var resp = await fetch(url + '/refund', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        act: 'refund', no: String(o.orderNo || ''), money: Number(o.payAmount || o.amount || 0),
+        tradeNo: String(o.tradeNo || ''), token: String(r.token || '')
+      })
+    });
+    var j = {};
+    try { j = await resp.json(); } catch (e) { j = {}; }
+    if (!resp.ok || !j.ok) throw new Error(j.msg || ('退款没成功（' + resp.status + '）'));
+    return j;
+  }
+
   function openRefund(id) {
+    var o = (S.orders || []).filter(function (x) { return x.id === id; })[0] || {};
+    var amt = Number(o.payAmount || o.amount || 0);
+    var direct = refundDirectReady();
+    var note = refundCfg().note || '原路退回一般在 1-3 个工作日回到你付款的账户。';
     openSheet('申请退款',
-      '<p class="hint">提交后由后台审核，审核通过会按「原路退回」或「退到站内余额」处理，你可以在订单里看到进度。</p>' +
-      '<div class="field" style="margin-top:12px"><label>退款原因</label>' +
+      '<p class="hint">' + esc(note) + '</p>' +
+      (direct ? ('<div class="mcard" style="margin:12px 0"><div class="v">¥' + money(amt) + '</div>' +
+        '<div class="k">可原路退回（退回你当初付款的微信/支付宝）</div></div>' +
+        '<button class="btn red block" id="rfDirect">立即原路退回 ¥' + money(amt) + '</button>' +
+        '<p class="hint" style="text-align:center;margin:8px 0 0">点一下直接退，不用等审核</p>' +
+        '<div class="sec" style="margin:16px 0 8px"><h2 style="font-size:13px">或者提交申请，让客服处理</h2></div>') : '') +
+      '<div class="field"><label>退款原因</label>' +
       '<textarea id="rfReason" rows="3" placeholder="例如：不想玩了 / 打手未按时开工 / 服务与描述不符"></textarea></div>' +
-      '<button class="btn red block" id="rfOk">提交申请</button>',
+      '<button class="btn ' + (direct ? 'line' : 'red') + ' block" id="rfOk">提交申请</button>',
       (m) => {
+        var dbtn = m.querySelector('#rfDirect');
+        if (dbtn) dbtn.addEventListener('click', async () => {
+          dbtn.disabled = true; dbtn.textContent = '正在原路退回…';
+          try {
+            await epayRefundDirect(o);
+            await Api.markRefunded(o.id, amt, '已原路退回 ¥' + amt.toFixed(2) + '（易支付），1-3 个工作日到账');
+            closeSheet(); toast('已原路退回，钱会回到你付款的账户'); loadOrders();
+          } catch (e) {
+            dbtn.disabled = false; dbtn.textContent = '立即原路退回 ¥' + money(amt);
+            toast('直退没成功：' + e.message + '（可以下面提交申请找客服）');
+          }
+        });
         m.querySelector('#rfOk').addEventListener('click', async () => {
           try {
             await Api.refundApply(id, m.querySelector('#rfReason').value.trim() || '顾客申请退款');
@@ -4746,13 +4878,52 @@ var PRESET = {
     }
   }
 
+  /* ---------------- 装到桌面（PWA） ---------------- */
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+  function openInstall() {
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone;
+    if (standalone) { toast('已经在当软件用了，桌面图标就是它'); return; }
+    let html = '';
+    if (installEvt) {
+      html = '<p class="hint">点下面按钮，会装到手机桌面，以后点图标直接打开，全屏没有浏览器地址栏，跟 App 一样。</p>' +
+        '<button class="btn red block" id="insGo" style="margin-top:12px">装到桌面</button>';
+    } else if (isIOS) {
+      html = '<p class="hint">iPhone / iPad 上这样做（Safari 里操作）：</p>' +
+        '<ol style="font-size:13px;line-height:2;padding-left:20px;color:#3c4150">' +
+        '<li>点浏览器底部中间的「分享」按钮 <b>⬆️</b></li>' +
+        '<li>在菜单里往下找「添加到主屏幕」</li>' +
+        '<li>右上角点「添加」，桌面就有玖米的图标了</li></ol>' +
+        '<p class="hint" style="margin-top:10px">加好后点桌面图标打开，就是全屏的，不用再输网址。</p>';
+    } else {
+      html = '<p class="hint">安卓手机这样做：</p>' +
+        '<ol style="font-size:13px;line-height:2;padding-left:20px;color:#3c4150">' +
+        '<li>点浏览器右上角「⋮」菜单</li>' +
+        '<li>选「添加到主屏幕」或「安装应用」</li>' +
+        '<li>确认后桌面出现玖米图标，点开就是全屏 App</li></ol>' +
+        '<p class="hint" style="margin-top:10px">用 Chrome / Edge / 手机自带浏览器都可以。</p>';
+    }
+    openSheet('装到手机桌面', html, (m) => {
+      const b = m.querySelector('#insGo');
+      if (b) b.addEventListener('click', async () => {
+        const ev = installEvt; installEvt = null;
+        try { ev.prompt(); await ev.userChoice; } catch (e) {}
+        closeSheet(); toast('装好了就去桌面找「玖米电竞」');
+      });
+    });
+  }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
   /* ---------------- 钱包 ---------------- */
   async function openWallet() {
     try {
       const w = await Api.wallet();
-      const cw = await Api.userWallet();
-      let html = '<div class="mcard" style="margin-bottom:12px"><div class="v">¥' + money(cw.balance) + '</div>' +
-        '<div class="k">站内余额（退款到账用）</div></div>';
+      let html = '';
       if (w && w.isPlayer) {
         html += '<div class="mcard" style="margin-bottom:12px"><div class="v">¥' + money(w.balance) + '</div>' +
           '<div class="k">打手可提现（已完成订单 ¥' + money(w.income || 0) + ' · 已申请 ¥' + money(w.used || 0) + '）</div></div>' +
@@ -4783,12 +4954,6 @@ var PRESET = {
       } else {
         html += '<p class="hint">你还不是入驻打手，暂无打手钱包。想接单赚钱可以先去「入驻申请」。</p>';
       }
-      html += '<div class="sec" style="margin:16px 0 6px"><h2 style="font-size:14px">余额明细</h2></div>' +
-        ((cw.logs || []).length ? cw.logs.map((l) =>
-          '<div class="mli"><span class="ic">💰</span><span style="flex:1;font-size:12.5px">' + esc(l.note) +
-          '<br><span class="hint">' + fmtDay(l.created_at) + '</span></span>' +
-          '<b style="color:#16a34a">+' + money(l.amount) + '</b></div>').join('')
-          : '<div class="empty">暂无记录</div>');
 
       openSheet('我的钱包', html, (m) => {
         if (!(w && w.isPlayer)) return;
@@ -4968,6 +5133,7 @@ var PRESET = {
       if (meEl) {
         const k = meEl.dataset.me;
         if (k === 'wallet') { if (S.user) openWallet(); else ensureLogin(); }
+        if (k === 'install') { openInstall(); }
         if (k === 'franchise') { openFranchise(); }
         if (k === 'profile') { if (S.user) openProfile(); else ensureLogin(); }
         if (k === 'feedback') switchTab('message');
@@ -5476,6 +5642,201 @@ var PRESET = {
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bindChan);
   else bindChan();
+})();
+</script>
+
+<script>
+/* ========== 视频广场：所有人发的视频都在这，能刷、能发、能点赞 ========== */
+(function(){
+  var TOPIC = 'jm9m-video';
+  var SRVS = ['https://ntfy.envs.net','https://ntfy.mzte.de'];
+  var vids = [], dels = {}, es = null, srvIdx = 0, loading = false;
+
+  function esc(t){
+    return String(t==null?'':t).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function toast3(msg){
+    var t=document.createElement('div');
+    t.textContent=msg;
+    t.style.cssText='position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:999;background:rgba(28,24,20,.92);color:#fff;font-size:12.5px;padding:9px 15px;border-radius:20px;box-shadow:0 8px 22px rgba(0,0,0,.24);max-width:78vw;text-align:center';
+    document.body.appendChild(t);
+    setTimeout(function(){ t.style.transition='opacity .3s'; t.style.opacity='0'; setTimeout(function(){ t.remove(); },320); },1900);
+  }
+  function me(){
+    var u={};
+    try{ u=(JSON.parse(localStorage.getItem('jm_h5_v1')||'{}').user)||{}; }catch(e){}
+    return { name: u.nickname || '游客', avatar: u.avatar || '', id: String(u.uid || 'guest') };
+  }
+  function liked(id){
+    try{ return (JSON.parse(localStorage.getItem('jm_video_like')||'{}'))[id] === 1; }catch(e){ return false; }
+  }
+  function setLike(id, on){
+    var m={};
+    try{ m=JSON.parse(localStorage.getItem('jm_video_like')||'{}')||{}; }catch(e){ m={}; }
+    if(on) m[id]=1; else delete m[id];
+    try{ localStorage.setItem('jm_video_like', JSON.stringify(m)); }catch(e){}
+  }
+  function clock(ts){
+    var d=new Date(ts||Date.now()), n=new Date(), hm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    if(d.toDateString()===n.toDateString()) return '今天 '+hm;
+    return (d.getMonth()+1)+'月'+d.getDate()+'日 '+hm;
+  }
+  function parseLine(d){
+    if(!d) return null;
+    var p={};
+    try{ p=JSON.parse(d.message||''); }catch(e){ return null; }
+    if(!p || typeof p!=='object') return null;
+    if(p.k==='del'){ dels[p.rid]=1; return null; }
+    if(p.k!=='video' || !p.url) return null;
+    return { id: d.id, t:String(p.t||'未命名视频'), url:String(p.url), poster:String(p.poster||''),
+             by:String(p.by||'匿名'), av:String(p.av||''), ts:(d.time?d.time*1000:Date.now()), likes:Number(p.likes)||0 };
+  }
+  function paint(){
+    var host=document.getElementById('vfeed'); if(!host) return;
+    var list=vids.filter(function(v){ return !dels[v.id]; });
+    if(!list.length){
+      host.innerHTML='<div class="vempty">这里还空着 🎬<br>点右下角「发视频」，把你的高光局发上来<br><span style="opacity:.7">所有人打开都能刷到</span></div>';
+      return;
+    }
+    host.innerHTML=list.map(function(v,i){
+      var on=liked(v.id);
+      return '<div class="vcard" data-vi="'+i+'">'+
+        '<video src="'+esc(v.url)+'"'+(v.poster?(' poster="'+esc(v.poster)+'"'):'')+' playsinline preload="none" webkit-playsinline controlslist="nodownload"></video>'+
+        '<div class="vgrad"></div>'+
+        '<div class="vinfo"><h3>'+esc(v.t)+'</h3><p>'+esc(v.by)+' · '+clock(v.ts)+'</p></div>'+
+        '<div class="vlike'+(on?' on':'')+'" data-vlike="'+esc(v.id)+'"><div class="h">'+(on?'❤️':'🤍')+'</div><span>'+(v.likes+ (on?1:0))+'</span></div>'+
+        '</div>';
+    }).join('');
+    // 点赞
+    Array.prototype.forEach.call(host.querySelectorAll('[data-vlike]'), function(el){
+      el.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        var id=el.getAttribute('data-vlike');
+        var on=!liked(id);
+        setLike(id,on);
+        el.classList.toggle('on',on);
+        el.querySelector('.h').textContent = on?'❤️':'🤍';
+        var base=el.querySelector('span'), n=Number(base.textContent)||0;
+        base.textContent = on? n+1 : Math.max(0,n-1);
+      });
+    });
+    // 滚动到卡片就自动播放，离开暂停
+    if('IntersectionObserver' in window){
+      var io=new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          var v=en.target.querySelector('video');
+          if(!v) return;
+          if(en.isIntersecting && en.intersectionRatio>0.6){ v.play().catch(function(){}); }
+          else { try{ v.pause(); }catch(e){} }
+        });
+      },{ threshold:[0,0.6,1] });
+      Array.prototype.forEach.call(host.querySelectorAll('.vcard'), function(c){ io.observe(c); });
+    }
+  }
+  function load(){
+    if(loading) return; loading=true;
+    var i=0;
+    (function go(){
+      if(i>=SRVS.length){ loading=false; paint(); return; }
+      var s=SRVS[i++];
+      fetch(s+'/'+TOPIC+'/json?poll=1&since=7d')
+        .then(function(r){ if(!r.ok) throw 0; return r.text(); })
+        .then(function(txt){
+          vids=[]; dels={};
+          String(txt||'').split('\n').forEach(function(line){
+            if(!line.trim()) return;
+            try{ var d=JSON.parse(line); if(d && d.event==='message'){ var v=parseLine(d); if(v) vids.push(v); } }catch(e){}
+          });
+          vids.sort(function(a,b){ return b.ts-a.ts; });
+          if(vids.length>120) vids=vids.slice(0,120);
+          loading=false; paint(); connect();
+        }).catch(function(){ go(); });
+    })();
+  }
+  function connect(){
+    if(es){ try{ es.close(); }catch(e){} es=null; }
+    if(srvIdx>=SRVS.length) srvIdx=0;
+    var s=SRVS[srvIdx];
+    try{
+      es=new EventSource(s+'/'+TOPIC+'/sse');
+      es.onmessage=function(e){
+        try{
+          var d=JSON.parse(e.data);
+          if(!d || d.event!=='message') return;
+          var p={}; try{ p=JSON.parse(d.message||''); }catch(err){ return; }
+          if(p && p.k==='video' && p.url){
+            if(vids.some(function(v){ return v.id===d.id; })) return;
+            vids.unshift({ id:d.id, t:String(p.t||'未命名视频'), url:String(p.url), poster:String(p.poster||''),
+              by:String(p.by||'匿名'), av:String(p.av||''), ts:(d.time?d.time*1000:Date.now()), likes:Number(p.likes)||0 });
+            paint();
+          }else if(p && p.k==='del'){ dels[p.rid]=1; paint(); }
+        }catch(err){}
+      };
+      es.onerror=function(){ if(es && es.readyState===2){ srvIdx++; setTimeout(connect,1200); } };
+    }catch(e){}
+  }
+  function post(payload){
+    var i=0;
+    return new Promise(function(resolve,reject){
+      (function go(){
+        if(i>=SRVS.length){ reject(new Error('发送失败，换个网络再试')); return; }
+        var s=SRVS[i++];
+        fetch(s+'/'+TOPIC, { method:'POST', body:JSON.stringify(payload) })
+          .then(function(r){ if(!r.ok) throw 0; resolve(true); })
+          .catch(function(){ go(); });
+      })();
+    });
+  }
+
+  /* ---------- 发布 ---------- */
+  function openPub(){
+    var u=me();
+    var mask=document.createElement('div');
+    mask.className='vmask on';
+    mask.innerHTML='<div class="vbox">'+
+      '<h3>发视频</h3>'+
+      '<div class="vh2">填一条能直接播放的视频地址（mp4 直链）。没有直链的话，先用电脑把视频传到图床/对象存储，复制播放地址过来。所有人打开「视频」都能刷到。</div>'+
+      '<label>标题</label><input id="vT" maxlength="40" placeholder="例如：三角洲 · 一穿三撤离">'+
+      '<label>视频地址（mp4 直链）</label><input id="vU" placeholder="https://…/xxx.mp4">'+
+      '<label>封面图（可选）</label><input id="vP" placeholder="https://…/cover.jpg">'+
+      '<div class="vrow"><button type="button" data-vx>取消</button><button type="button" class="main" data-vok>发布</button></div>'+
+      '</div>';
+    document.body.appendChild(mask);
+    function close(){ mask.remove(); }
+    mask.addEventListener('click', function(e){ if(e.target===mask) close(); });
+    mask.querySelector('[data-vx]').addEventListener('click', close);
+    mask.querySelector('[data-vok]').addEventListener('click', function(){
+      var t=mask.querySelector('#vT').value.trim();
+      var url=mask.querySelector('#vU').value.trim();
+      var poster=mask.querySelector('#vP').value.trim();
+      if(!t){ toast3('先写个标题'); return; }
+      if(!/^https?:\/\//i.test(url)){ toast3('视频地址要以 http(s):// 开头'); return; }
+      this.textContent='发布中…'; this.disabled=true;
+      post({ k:'video', t:t, url:url, poster:poster, by:u.name, av:u.avatar, at:Date.now() }).then(function(){
+        close(); toast3('发出去了，大家打开视频就能看到');
+        setTimeout(load, 800);
+      }).catch(function(e){ toast3(e.message); });
+    });
+  }
+
+  var inited=false;
+  function init(){
+    if(inited) return; inited=true;
+    var btn=document.getElementById('vpubBtn');
+    if(btn) btn.addEventListener('click', openPub);
+    // 切到视频页才首次加载
+    var last='';
+    setInterval(function(){
+      var active=document.querySelector('#view-video.active');
+      if(active && last!=='on'){ last='on'; load(); }
+      if(!active && last==='on'){ last='off'; var vs=document.querySelectorAll('#vfeed video'); Array.prototype.forEach.call(vs,function(v){ try{v.pause();}catch(e){} }); }
+    }, 500);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  window.__jmVideoReload=load;
 })();
 </script>
 </body>
