@@ -133,7 +133,7 @@
       "oldPrice": 0,
       "stock": 10,
       "sales": 0,
-      "seckillOn": "0",
+      "seckillOn": "1",
       "seckillPrice": 0,
       "seckillEnd": 0,
       "categoryId": "c1",
@@ -157,7 +157,10 @@
       "account": "jm1234",
       "pwd": "ABC12345",
       "status": "approved",
-      "id": "pl1234"
+      "id": "pl1234",
+      "phone": "",
+      "game": "",
+      "joinedAt": ""
     },
     {
       "nickname": "小柚",
@@ -171,7 +174,10 @@
       "account": "jm2345",
       "pwd": "YZ223344",
       "status": "approved",
-      "id": "pl2345"
+      "id": "pl2345",
+      "phone": "",
+      "game": "",
+      "joinedAt": ""
     },
     {
       "nickname": "冷锋",
@@ -185,7 +191,10 @@
       "account": "jm3456",
       "pwd": "LF556677",
       "status": "approved",
-      "id": "pl3456"
+      "id": "pl3456",
+      "phone": "",
+      "game": "",
+      "joinedAt": ""
     },
     {
       "nickname": "阿狸",
@@ -199,34 +208,74 @@
       "account": "jm4567",
       "pwd": "AL778899",
       "status": "approved",
-      "id": "pl4567"
+      "id": "pl4567",
+      "phone": "",
+      "game": "",
+      "joinedAt": ""
     }
   ],
   "gifts": [
-    { "name": "小心心", "price": 0, "id": "g1" },
-    { "name": "鲜花", "price": 0, "id": "g2" },
-    { "name": "跑车", "price": 0, "id": "g3" },
-    { "name": "火箭", "price": 0, "id": "g4" }
+    {
+      "name": "小心心",
+      "price": 0,
+      "id": "g1"
+    },
+    {
+      "name": "鲜花",
+      "price": 0,
+      "id": "g2"
+    },
+    {
+      "name": "跑车",
+      "price": 0,
+      "id": "g3"
+    },
+    {
+      "name": "火箭",
+      "price": 0,
+      "id": "g4"
+    }
   ],
   "levels": [
-    { "name": "青铜", "need": 0 },
-    { "name": "白银", "need": 100 },
-    { "name": "黄金", "need": 300 },
-    { "name": "铂金", "need": 600 },
-    { "name": "钻石", "need": 1000 },
-    { "name": "王者", "need": 2000 }
+    {
+      "name": "青铜",
+      "need": 0
+    },
+    {
+      "name": "白银",
+      "need": 100
+    },
+    {
+      "name": "黄金",
+      "need": 300
+    },
+    {
+      "name": "铂金",
+      "need": 600
+    },
+    {
+      "name": "钻石",
+      "need": 1000
+    },
+    {
+      "name": "王者",
+      "need": 2000
+    }
   ],
   "pay": {
     "enabled": true,
     "testMode": false,
     "name": "易支付",
-    "apiUrl": "https://pay.tzyzkj.com/",
+    "apiUrl": "https://pay.tzyzkj.com/submit.php",
     "pid": "1479",
     "key": "m9cF67OtaMW9u7vzAEf7COazA7a3mcE1",
     "sign": "MD5",
     "apiType": "page",
     "fee": 0,
-    "channels": ["wxpay", "alipay"],
+    "channels": [
+      "wxpay",
+      "alipay"
+    ],
     "titlePrefix": "玖米电竞",
     "noPrefix": "jm",
     "descTpl": "",
@@ -234,7 +283,10 @@
     "max": 0,
     "timeout": 0,
     "notify": "https://pay.tzyzkj.com/",
-    "ret": "https://jmnb7666.github.io/"
+    "ret": "https://jmnb7666.github.io/",
+    "privKey": "",
+    "pubKey": "",
+    "platKey": ""
   },
   "refund": {
     "mode": "api",
@@ -245,7 +297,12 @@
     "key": "m9cF67OtaMW9u7vzAEf7COazA7a3mcE1",
     "max": 0,
     "hours": 0,
-    "rules": { "r1": true, "r2": true, "r3": false, "r4": true },
+    "rules": {
+      "r1": true,
+      "r2": true,
+      "r3": false,
+      "r4": true
+    },
     "note": "",
     "settle": "T0",
     "rate": 0,
@@ -276,45 +333,283 @@
     }
   ],
   "giftlog": [
-    { "user": "阿伟", "player": "玖米夜枭", "gift": "火箭", "amount": 131.4, "time": "2026-12-24 21:10", "status": "已到账" },
-    { "user": "柚子", "player": "小柚", "gift": "鲜花", "amount": 10, "time": "2026-12-24 20:02", "status": "已到账" }
+    {
+      "user": "阿伟",
+      "player": "玖米夜枭",
+      "gift": "火箭",
+      "amount": 131.4,
+      "time": "2026-12-24 21:10",
+      "status": "已到账"
+    },
+    {
+      "user": "柚子",
+      "player": "小柚",
+      "gift": "鲜花",
+      "amount": 10,
+      "time": "2026-12-24 20:02",
+      "status": "已到账"
+    }
   ],
   "admins": [
-    { "name": "站长", "account": "jmnb7666", "role": "超管", "last": "2026-12-25 20:40", "status": "启用" },
-    { "name": "夜班客服", "account": "kf_night", "role": "客服", "last": "2026-12-24 23:11", "status": "启用" }
+    {
+      "name": "站长",
+      "account": "jmnb7666",
+      "role": "超管",
+      "last": "2026-12-25 20:40",
+      "status": "启用"
+    },
+    {
+      "name": "夜班客服",
+      "account": "kf_night",
+      "role": "客服",
+      "last": "2026-12-24 23:11",
+      "status": "启用"
+    }
   ],
   "roles": [
-    { "name": "超管", "count": 1, "desc": "全部菜单", "perms": "可退款、可改价、可打款、可删数据" },
-    { "name": "客服", "count": 2, "desc": "控制台 / 订单流水 / 评论管理 / 退款与结算", "perms": "可发起退款申请，不可打款" }
+    {
+      "name": "超管",
+      "count": 1,
+      "desc": "全部菜单",
+      "perms": "可退款、可改价、可打款、可删数据"
+    },
+    {
+      "name": "客服",
+      "count": 2,
+      "desc": "控制台 / 订单流水 / 评论管理 / 退款与结算",
+      "perms": "可发起退款申请，不可打款"
+    }
   ],
   "orders": [
-    { "no": "JM20261224001", "user": "阿伟", "item": "萤火突击·撤离护航", "amount": 29.9, "channel": "易支付", "status": "已支付", "time": "2026-12-24 21:05" },
-    { "no": "JM20261224002", "user": "柚子", "item": "王者·星耀上王者", "amount": 69.9, "channel": "易支付", "status": "已退款", "time": "2026-12-24 19:40" }
+    {
+      "no": "JM20261224001",
+      "user": "阿伟",
+      "item": "萤火突击·撤离护航",
+      "amount": 29.9,
+      "channel": "易支付",
+      "status": "已支付",
+      "time": "2026-12-24 21:05"
+    },
+    {
+      "no": "JM20261224002",
+      "user": "柚子",
+      "item": "王者·星耀上王者",
+      "amount": 69.9,
+      "channel": "易支付",
+      "status": "已退款",
+      "time": "2026-12-24 19:40"
+    }
   ],
   "withdraw": [
-    { "player": "玖米夜枭", "amount": 420, "method": "支付宝", "account": "138****8842", "status": "待打款", "time": "2026-12-25 10:20" },
-    { "player": "小柚", "amount": 180, "method": "微信", "account": "you****", "status": "已打款", "time": "2026-12-23 22:10" }
+    {
+      "player": "玖米夜枭",
+      "amount": 420,
+      "method": "支付宝",
+      "account": "138****8842",
+      "status": "待打款",
+      "time": "2026-12-25 10:20",
+      "staffAccount": "",
+      "img": ""
+    },
+    {
+      "player": "小柚",
+      "amount": 180,
+      "method": "微信",
+      "account": "you****",
+      "status": "已打款",
+      "time": "2026-12-23 22:10",
+      "staffAccount": "",
+      "img": ""
+    }
   ],
   "serverfee": [
-    { "item": "GitHub Pages 域名", "amount": 0, "cycle": "年", "due": "长期", "status": "正常", "note": "jmnb7666.github.io 免费托管" },
-    { "item": "易支付通道费", "amount": 0, "cycle": "一次性", "due": "", "status": "正常", "note": "按你的易支付站点实际政策填" }
+    {
+      "item": "GitHub Pages 域名",
+      "amount": 0,
+      "cycle": "年",
+      "due": "长期",
+      "status": "正常",
+      "note": "jmnb7666.github.io 免费托管"
+    },
+    {
+      "item": "易支付通道费",
+      "amount": 0,
+      "cycle": "一次性",
+      "due": "",
+      "status": "正常",
+      "note": "按你的易支付站点实际政策填"
+    }
   ],
   "lottery": [
-    { "user": "阿伟", "prize": "免费陪玩一局", "cost": 9.9, "time": "2026-12-24 22:30", "status": "已发放" }
+    {
+      "user": "阿伟",
+      "prize": "免费陪玩一局",
+      "cost": 9.9,
+      "time": "2026-12-24 22:30",
+      "status": "已发放"
+    }
   ],
   "comment": [
-    { "user": "阿伟", "target": "玖米夜枭", "score": 5, "content": "全程没掉线，撤离很稳。", "time": "2026-12-24 21:40", "status": "显示" }
+    {
+      "user": "阿伟",
+      "target": "玖米夜枭",
+      "score": 5,
+      "content": "全程没掉线，撤离很稳。",
+      "time": "2026-12-24 21:40",
+      "status": "显示"
+    }
   ],
   "rank": [
-    { "name": "接单王", "scope": "周榜", "top": "玖米夜枭", "note": "按已接单数排序，同分看评分", "status": "启用" },
-    { "name": "战力榜", "scope": "月榜", "top": "冷锋", "note": "按近 30 天完成局数排序", "status": "启用" }
+    {
+      "name": "接单王",
+      "scope": "周榜",
+      "top": "玖米夜枭",
+      "note": "按已接单数排序，同分看评分",
+      "status": "启用"
+    },
+    {
+      "name": "战力榜",
+      "scope": "月榜",
+      "top": "冷锋",
+      "note": "按近 30 天完成局数排序",
+      "status": "启用"
+    }
   ],
   "agent": [
-    { "name": "老王", "code": "JM888", "rate": 12, "users": 37, "income": 1268.4, "status": "启用" }
+    {
+      "name": "老王",
+      "code": "JM888",
+      "rate": 12,
+      "users": 37,
+      "income": 1268.4,
+      "status": "启用"
+    }
   ],
   "prefix": "玖米",
   "agents": [
-    { "name": "玖米小客服", "role": "客服", "account": "jm8001", "pwd": "KEFU8888", "phone": "", "status": "在职", "note": "10:00-24:00，负责客户留言与咨询" },
-    { "name": "玖米阿凯", "role": "员工", "account": "jm8002", "pwd": "STAFF888", "phone": "", "status": "在职", "note": "员工后台：接单、订单处理" }
-  ]
+    {
+      "name": "玖米小客服",
+      "role": "客服",
+      "account": "jm8001",
+      "pwd": "KEFU8888",
+      "phone": "",
+      "status": "在职",
+      "note": "10:00-24:00，负责客户留言与咨询"
+    },
+    {
+      "name": "玖米阿凯",
+      "role": "员工",
+      "account": "jm8002",
+      "pwd": "STAFF888",
+      "phone": "",
+      "status": "在职",
+      "note": "员工后台：接单、订单处理"
+    }
+  ],
+  "service": {
+    "enabled": true,
+    "title": "服务通知",
+    "textNew": "有新订单可接：{商品}",
+    "textGrab": "订单已被接走：{商品}",
+    "textDone": "订单已完成：{商品}",
+    "appId": "",
+    "appSecret": "",
+    "tplNew": "",
+    "tplGrab": "",
+    "tplDone": "",
+    "link": "https://jmnb7666.github.io/",
+    "wxEnabled": false,
+    "corpId": "",
+    "agentId": "",
+    "corpSecret": "",
+    "toUser": "@all",
+    "webhook": "",
+    "proxyUrl": "",
+    "pushKey": ""
+  },
+  "wechat": {
+    "enabled": false,
+    "appId": "",
+    "apiBase": "",
+    "scope": "snsapi_userinfo",
+    "home": "https://jmnb7666.github.io/",
+    "tip": "微信登录还在配置中，先随便看看或联系客服"
+  },
+  "entries": [
+    {
+      "id": "e1",
+      "label": "在线客服",
+      "icon": "🎧",
+      "img": "img/e1.jpg",
+      "type": "page",
+      "value": "kefu"
+    },
+    {
+      "id": "e2",
+      "label": "考核入驻",
+      "icon": "🎖️",
+      "img": "img/e2.jpg",
+      "type": "page",
+      "value": "players"
+    },
+    {
+      "id": "e3",
+      "label": "老板权益",
+      "icon": "👑",
+      "img": "img/e3.jpg",
+      "type": "page",
+      "value": "me"
+    },
+    {
+      "id": "e4",
+      "label": "售后客服",
+      "icon": "🛠️",
+      "img": "img/e4.jpg",
+      "type": "page",
+      "value": "message"
+    }
+  ],
+  "meicons": [
+    {
+      "key": "wallet",
+      "name": "钱包",
+      "img": ""
+    },
+    {
+      "key": "staff",
+      "name": "员工后台",
+      "img": ""
+    },
+    {
+      "key": "kefu2",
+      "name": "客服后台",
+      "img": ""
+    },
+    {
+      "key": "level",
+      "name": "会员等级",
+      "img": ""
+    },
+    {
+      "key": "complain",
+      "name": "订单投诉",
+      "img": ""
+    },
+    {
+      "key": "fav",
+      "name": "我的关注",
+      "img": ""
+    },
+    {
+      "key": "goods",
+      "name": "商品",
+      "img": ""
+    },
+    {
+      "key": "feedback",
+      "name": "我的留言",
+      "img": ""
+    }
+  ],
+  "applies": []
 }
