@@ -122,6 +122,7 @@ body.ro [data-del],body.ro [data-add],body.ro .quick{display:none}
 </style>
 </head>
 <body>
+<input type="file" id="filePick" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
 
 <div class="wrap" id="app" style="display:none">
 <div class="topbar">
@@ -1749,43 +1750,51 @@ document.addEventListener('click', function(e){
   if (hd) { hd.parentNode.classList.toggle('open'); return; }
   var up = e.target.closest('[data-upload]');
   if (up) {
-    var target = up.getAttribute('data-upload');
-    var fileInput = document.createElement('input');
-    fileInput.type = 'file'; fileInput.accept = 'image/*';
-    fileInput.onchange = function(){
-      var f = fileInput.files[0]; if (!f) return;
-      if (f.size > 3 * 1024 * 1024) { toast('图片别超过 3MB'); return; }
-      var reader = new FileReader();
-      reader.onload = function(){
-        var dataUrl = reader.result, base = dataUrl.split(',')[1];
-        var ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-        var path = 'img/uploads/' + Date.now().toString(36) + '.' + ext;
-        setStatus('正在上传图片…');
-        api('/repos/' + OWNER + '/' + REPO + '/contents/' + path, {
-          method: 'PUT',
-          body: JSON.stringify({ message: 'upload ' + path, content: base, branch: BRANCH })
-        }).then(function(){
-          var url = path;
-          var seg = target.split(':');
-          if (seg.length === 1) { $(target).value = url; }
-          else {
-            var kind = seg[0], idx = Number(seg[1]), f2 = seg[2];
-            var node = document.querySelector('[data-kind="' + kind + '"][data-i="' + idx + '"]');
-            var inp = node.querySelector('[data-f="' + f2 + '"]');
-            if (inp) inp.value = url;
-            var th = node.querySelector('.thumb');
-            if (th) th.style.backgroundImage = 'url(\'' + url + '\')';
-          }
-          setStatus('图片已上传，记得点保存');
-          toast('图片已上传');
-        }).catch(function(err){ toast('上传失败：' + err.message); setStatus('上传失败'); });
-      };
-      reader.readAsDataURL(f);
-    };
-    fileInput.click();
+    var fi = document.getElementById('filePick');
+    if (!fi) return;
+    fi.setAttribute('data-target', up.getAttribute('data-upload'));
+    fi.value = '';
+    fi.click();
     return;
   }
 });
+
+(function(){
+  var fi = document.getElementById('filePick');
+  if (!fi) return;
+  fi.addEventListener('change', function(){
+    var f = fi.files && fi.files[0];
+    if (!f) return;
+    var target = fi.getAttribute('data-target') || '';
+    if (f.size > 3 * 1024 * 1024) { toast('图片别超过 3MB'); fi.value = ''; return; }
+    var reader = new FileReader();
+    reader.onload = function(){
+      var dataUrl = reader.result, base = dataUrl.split(',')[1];
+      var ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      var path = 'img/uploads/' + Date.now().toString(36) + '.' + ext;
+      setStatus('正在上传图片…');
+      api('/repos/' + OWNER + '/' + REPO + '/contents/' + path, {
+        method: 'PUT',
+        body: JSON.stringify({ message: 'upload ' + path, content: base, branch: BRANCH })
+      }).then(function(){
+        var seg = target.split(':');
+        if (seg.length === 1 && target) { $(target).value = path; }
+        else if (seg.length > 1) {
+          var kind = seg[0], idx = Number(seg[1]), f2 = seg[2];
+          var node = document.querySelector('[data-kind="' + kind + '"][data-i="' + idx + '"]');
+          var inp = node && node.querySelector('[data-f="' + f2 + '"]');
+          if (inp) inp.value = path;
+          var th = node && node.querySelector('.thumb');
+          if (th) th.style.backgroundImage = 'url(\'' + path + '\')';
+        }
+        setStatus('图片已上传，记得点保存');
+        toast('图片已上传');
+      }).catch(function(err){ toast('上传失败：' + err.message); setStatus('上传失败'); });
+      fi.value = '';
+    };
+    reader.readAsDataURL(f);
+  });
+})();
 
 $('saveBtn').addEventListener('click', save);
 var GEN_URL='https://github.com/settings/personal-access-tokens/new?name=jiumi-admin&description=jiumi%20admin&target_name=jmnb7666&contents=write';
