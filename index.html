@@ -1365,7 +1365,7 @@ var PRESET = {
   /* 站内通知（消息页右上那段） */
   messages: [
     { id: 'm1', title: '下单须知', content: '下单后请保持微信畅通，客服会在 10 分钟内联系你确认区服与时间。', created_at: Date.now() - 3600e3 },
-    { id: 'm2', title: '退款说明', content: '未开工可全额退；已开工按进度协商，退款会退到你的站内余额或原路退回。', created_at: Date.now() - 86400e3 }
+    { id: 'm2', title: '退款说明', content: '未开工可全额退；已开工按进度协商，退款一律原路退回你的付款账户。', created_at: Date.now() - 86400e3 }
   ],
 
   /* 易支付：后台「财务管理 → 易支付通道」保存后会覆盖这里 */
@@ -1547,7 +1547,7 @@ var PRESET = {
     };
   }
 
-  /* 申请退款后：自动通过 + 退到站内余额，模拟后台处理 */
+  /* 申请退款后：自动通过 + 原路退回（不走站内余额，余额恒为 0） */
   function scheduleRefund(o) {
     var sec = Number(P.demo && P.demo.autoRefundSeconds || 0);
     if (!sec) return;
@@ -1558,11 +1558,8 @@ var PRESET = {
       cur.applyRefundResult = 1;
       cur.refundStatus = 2;
       cur.refunded = amount;
-      cur.refundMessage = '已退款 ¥' + amount.toFixed(2) + ' 到站内余额（' + new Date().toLocaleString('zh-CN', { hour12: false }) + '）';
+      cur.refundMessage = '已原路退回 ¥' + amount.toFixed(2) + '（1-3 个工作日到账）';
       cur.status = 'cancelled';
-      DB.balance = r2(DB.balance + amount);
-      if (DB.user) DB.user.balance = DB.balance;
-      DB.balanceLogs.unshift({ id: 'bl' + now(), amount: amount, note: '订单退款 ' + cur.orderNo, created_at: now() });
       DB.orders.forEach(function (x) { if (x.id === cur.id) Object.assign(x, cur); });
       save();
       fire('jm:orders-changed');
