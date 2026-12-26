@@ -661,6 +661,128 @@ input:focus,textarea:focus,select:focus{border-color:#E23A2A}
   .tabbar{left:50%;right:auto;width:calc(100% - 24px);max-width:576px;transform:translateX(-50%)}
   .topbar,.mecard,.meduo,.mlist,.grid4,.order,.sec,.tabs,.me-head,.cat-row,.hero{margin-left:auto;margin-right:auto;max-width:576px}
 }
+
+/* ================= 科技感主题层 ================= */
+:root{
+  --tech:#0E1116; --tech2:#171B22; --neon:#FF3B2F; --cyan:#2BE3C9;
+  --shadow:0 8px 22px rgba(18,22,30,.09);
+  --shadow-2:0 10px 30px rgba(16,20,28,.10);
+}
+body{
+  background:
+    radial-gradient(920px 340px at 50% -70px, rgba(226,58,42,.13), transparent 72%),
+    linear-gradient(180deg,#FBF2DE 0%, #F8EFDC 58%, #F3E8D3 100%);
+  background-attachment:fixed;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(23,19,16,.04) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(23,19,16,.04) 1px,transparent 1px);
+  background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.4) 40%,transparent 62%);
+  mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.4) 40%,transparent 62%)}
+.shell{position:relative;z-index:1}
+#jmProgress{position:fixed;left:0;top:0;height:2px;width:0;z-index:300;border-radius:0 2px 2px 0;
+  background:linear-gradient(90deg,#FF3B2F,#F0A32A,#2BE3C9);box-shadow:0 0 12px rgba(255,59,47,.65)}
+
+/* 顶栏：深墨玻璃 */
+.topbar{background:rgba(14,17,22,.90);backdrop-filter:blur(14px) saturate(1.25);
+  -webkit-backdrop-filter:blur(14px) saturate(1.25);
+  box-shadow:0 10px 26px rgba(10,12,16,.20)}
+.topbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,59,47,.9) 30%,rgba(43,227,201,.65) 72%,transparent)}
+.search{background:rgba(255,255,255,.09);border-radius:12px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),0 2px 10px rgba(0,0,0,.14)}
+.search span{opacity:.55;filter:grayscale(1) brightness(3)}
+.search input{color:#F4F7FB;font-weight:500}
+.search input::placeholder{color:rgba(255,255,255,.42);letter-spacing:.3px}
+.ico-btn{background:rgba(255,255,255,.10);color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),0 2px 10px rgba(0,0,0,.14)}
+
+/* 轮播：暗色 HUD + 扫描光 */
+.swiper{border-radius:14px;box-shadow:0 16px 36px rgba(110,28,10,.24),inset 0 0 0 1px rgba(255,255,255,.09)}
+.swiper .hud{position:absolute;left:12px;top:10px;z-index:4;display:flex;align-items:center;gap:7px;
+  font-size:9.5px;letter-spacing:1.4px;color:rgba(255,255,255,.86);text-transform:uppercase}
+.swiper .hud b{display:inline-flex;align-items:center;gap:4px;background:rgba(255,59,47,.92);
+  color:#fff;padding:2px 7px;border-radius:4px;font-weight:800;font-size:9px;letter-spacing:1px;
+  box-shadow:0 0 12px rgba(255,59,47,.55)}
+.swiper .hud b i{width:5px;height:5px;border-radius:50%;background:#fff;animation:jmPulse 1.5s infinite}
+.swiper .hud .ln{height:1px;width:24px;background:linear-gradient(90deg,rgba(255,255,255,.9),transparent)}
+.swiper::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.055) 0 1px,transparent 1px 3px);
+  mix-blend-mode:overlay}
+.swiper::after{content:"";position:absolute;left:0;right:0;top:0;height:34%;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(255,59,47,.30),transparent);
+  animation:jmScan 5.2s linear infinite;opacity:.6}
+@keyframes jmScan{0%{transform:translateY(-45%)}100%{transform:translateY(320%)}}
+@keyframes jmPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+
+/* 实时数据条 */
+.statbar{margin:10px 12px 0;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;
+  background:rgba(14,17,22,.92);color:rgba(255,255,255,.82);font-size:11.5px;letter-spacing:.2px;
+  box-shadow:0 8px 20px rgba(10,12,16,.16),inset 0 0 0 1px rgba(255,255,255,.07);overflow:hidden}
+.statbar .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);flex:0 0 6px;
+  box-shadow:0 0 8px var(--cyan);animation:jmPulse 1.8s infinite}
+.statbar b{color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+.statbar i{width:1px;height:10px;background:rgba(255,255,255,.16);display:inline-block}
+
+/* 四宫格 */
+.entry .sq{position:relative;border-radius:12px;overflow:hidden;
+  box-shadow:0 10px 20px rgba(18,20,26,.24),inset 0 0 0 1px rgba(255,255,255,.10);
+  transition:transform .16s ease}
+.entry .sq::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,59,47,.26),transparent 46%),
+             radial-gradient(120px 64px at 82% 112%,rgba(43,227,201,.22),transparent 72%)}
+.entry:active .sq{transform:scale(.965)}
+.entry .lb{letter-spacing:.5px}
+.entry .lb::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;
+  background:var(--neon);margin-right:5px;vertical-align:2px;box-shadow:0 0 7px var(--neon)}
+
+/* 商品卡 */
+.product{box-shadow:0 8px 22px rgba(18,22,30,.09),inset 0 0 0 1px rgba(255,255,255,.8);
+  transition:transform .16s ease,box-shadow .2s ease}
+.product:active{transform:translateY(1px) scale(.996);box-shadow:0 4px 14px rgba(18,22,30,.10)}
+.product .thumb::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;z-index:2;
+  background:linear-gradient(90deg,transparent,rgba(255,59,47,.65),transparent)}
+.product .pr,.sk-card .pr{font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.product .thumb .stock{background:rgba(14,17,22,.72);backdrop-filter:blur(4px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+
+/* 打手卡 */
+.player{box-shadow:0 8px 22px rgba(18,22,30,.09),inset 0 0 0 1px rgba(255,255,255,.8)}
+.player .av{box-shadow:0 0 0 2px #fff,0 0 0 3.5px rgba(226,58,42,.30),0 8px 18px rgba(18,22,30,.14)}
+.player .av .on-dot{box-shadow:0 0 0 2px #fff,0 0 9px rgba(31,164,91,.85)}
+
+/* 底部导航：玻璃 */
+.tabbar{background:rgba(255,255,255,.86);backdrop-filter:blur(16px) saturate(1.3);
+  -webkit-backdrop-filter:blur(16px) saturate(1.3);
+  border-top:1px solid rgba(23,19,16,.07);box-shadow:0 -10px 26px rgba(18,22,30,.08)}
+.tabbar .ti{position:relative}
+.tabbar .ti.on::before{content:"";position:absolute;top:-9px;width:22px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--neon),#F0A32A);box-shadow:0 0 12px rgba(255,59,47,.65)}
+
+/* 按钮与数字 */
+.btn.red{box-shadow:0 6px 16px rgba(226,58,42,.26),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:transform .14s ease}
+.btn.red:active{transform:translateY(1px)}
+#meBal,.me-metrics b,.countdown,#skTimer,.price,.pr,.money{font-variant-numeric:tabular-nums}
+
+/* 卡片进场 */
+@keyframes jmUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.products .product,.players .player,.entries .entry,.seckill .sk-card{
+  animation:jmUp .46s cubic-bezier(.2,.72,.3,1) both}
+.products .product:nth-child(2),.players .player:nth-child(2),.entries .entry:nth-child(2),.seckill .sk-card:nth-child(2){animation-delay:.04s}
+.products .product:nth-child(3),.players .player:nth-child(3),.entries .entry:nth-child(3),.seckill .sk-card:nth-child(3){animation-delay:.08s}
+.products .product:nth-child(4),.players .player:nth-child(4),.entries .entry:nth-child(4),.seckill .sk-card:nth-child(4){animation-delay:.12s}
+.products .product:nth-child(n+5),.players .player:nth-child(n+5),.seckill .sk-card:nth-child(n+5){animation-delay:.16s}
+
+@media (min-width:700px){
+  .swiper{height:230px}
+  .statbar{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+
 </style>
 <script>
 /* 带 ?t= 打开时先盖一层，避免先闪总站首页 */
@@ -1168,6 +1290,7 @@ var PRESET = {
 
         /* 总代理联系方式（前台「我的 → 做同款」用） */
         window.__JM_PROXY = d.proxy || {};
+        window.__JM_P = P;
         /* 打手等级表（子站也用同一套，算功能装修，不算数据） */
         window.__JM_RANKS = (Array.isArray(d.ranks) && d.ranks.length) ? d.ranks : null;
 
@@ -4422,6 +4545,48 @@ var PRESET = {
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
   else go();
+})();
+</script>
+
+<script>
+/* 科技感增强：顶部进度、轮播 HUD、实时数据条 */
+(function(){
+  try{
+    var bar=document.createElement('div'); bar.id='jmProgress'; document.body.appendChild(bar);
+    var upd=function(){
+      var h=document.documentElement, m=h.scrollHeight-h.clientHeight;
+      bar.style.width=(m>0?(h.scrollTop/m*100):0)+'%';
+    };
+    window.addEventListener('scroll',upd,{passive:true});
+    window.addEventListener('resize',upd); upd();
+
+    var bn=document.getElementById('banner');
+    if(bn && !bn.querySelector('.hud')){
+      var tt=(window.__JM_TENANT && window.__JM_TENANT.name) ? (window.__JM_TENANT.name+' · 实时护航') : '玖米 · 实时护航';
+      bn.insertAdjacentHTML('afterbegin','<div class="hud"><b><i></i>LIVE</b><span class="ln"></span><span>'+tt+'</span></div>');
+    }
+
+    var ent=document.getElementById('entries');
+    if(ent && !document.getElementById('statbar')){
+      var sb=document.createElement('div'); sb.className='statbar'; sb.id='statbar';
+      sb.innerHTML='<span class="dot"></span><span>打手在线 <b id="sbOn">—</b></span><i></i>'
+        +'<span>在售 <b id="sbSku">—</b> 单</span><i></i><span id="sbTime">客服在线</span>';
+      ent.parentNode.insertBefore(sb, ent);
+    }
+    function fill(n){
+      var P=window.__JM_P, on=document.getElementById('sbOn'), sku=document.getElementById('sbSku'), tm=document.getElementById('sbTime');
+      if(!on) return;
+      if(P && (P.players || P.products)){
+        var ps=(P.players||[]).filter(function(x){ return x && x.online; }).length;
+        on.textContent=ps; sku.textContent=(P.products||[]).length;
+        var wt=(P.kefu && P.kefu.workTime) || '';
+        if(tm) tm.textContent=wt ? ('客服 '+wt) : '客服在线';
+        return;
+      }
+      if(n<12) setTimeout(function(){ fill(n+1); }, 400);
+    }
+    fill(0);
+  }catch(e){}
 })();
 </script>
 </body>
