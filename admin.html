@@ -237,6 +237,7 @@ body.ro #cmdBtn{display:none}
       <div class="dgc">
         <a class="ditem sub" data-tab="applies">打手申请<em class="hot" id="apDot" style="display:none">待审</em></a>
         <a class="ditem sub" data-tab="player">打手管理</a>
+        <a class="ditem sub" data-tab="ranks">打手等级<em class="hot">新</em></a>
         <a class="ditem sub" data-tab="agents">员工账号</a>
         <a class="ditem sub" data-tab="level">会员等级</a>
         <a class="ditem sub" data-tab="wxlogin">微信登录</a>
@@ -1096,6 +1097,7 @@ function clearDirty(){
 
 /* ---------- 表单填充 ---------- */
 function fill(){
+  if (typeof ensureRanks === 'function') ensureRanks();
   $('siteName').value = data.siteName || '';
   sysPrefix();
   renderApplies();
@@ -1666,6 +1668,24 @@ var MODULES = {
     def:function(){return {user:'',target:'',score:5,content:'',time:'',status:'显示'};},
     demo:[{user:'阿伟',target:'玖米夜枭',score:5,content:'全程没掉线，撤离很稳。',time:'2026-12-24 21:40',status:'显示'}]
   },
+  ranks: {
+    name:'打手等级', sub:'自己定档位和门槛，打手接够多少单自动晋级；也能单独手动指定',
+    add:'+ 新增一档',
+    empty:'还没有等级档位。点下面按钮加一档，比如「王牌」900 单起。',
+    title:function(r){return r.name || '未命名档位';},
+    sub2:function(r){return '满 ' + (r.need||0) + ' 单 · ' + (r.tone||'灰') + '色';},
+    tone:function(r){return r.tone||'灰';},
+    fields:function(i){
+      return '<div class="row">' +
+        field('ranks',i,'name','档位名称（前台就显示这个）') +
+        field('ranks',i,'need','达到接单数（单）',{type:'num'}) +
+        field('ranks',i,'tone','配色',{type:'select',options:['灰','铜','银','金','红','紫','蓝','绿']}) +
+        '</div>' +
+        '<div class="hint" style="margin-top:-4px">门槛从低到高排，打手接单数到了就自动升到这档。手动指定的打手不受单量影响。</div>';
+    },
+    def:function(){return {id:'rk'+Date.now().toString(36), name:'新档位', need:0, tone:'灰'};},
+    demo:[]
+  },
   rank: {
     name:'排行榜管理', sub:'战力榜、接单榜，改完前台实时变',
     add:'+ 新增榜单',
@@ -1755,6 +1775,55 @@ function sha256Hex(str){
   });
 }
 function pwdHashOf(pwd){ return sha256Hex('jm-tenant:' + pwd); }
+/* ================= 打手等级 ================= */
+var RANK_TONES = {
+  '灰':{bg:'#eef2f7',color:'#5b6472'},
+  '铜':{bg:'#f8e7db',color:'#a5622f'},
+  '银':{bg:'#eef1f4',color:'#5f6b7a'},
+  '金':{bg:'linear-gradient(135deg,#ffe9a8,#f5c33b)',color:'#7a4f00'},
+  '红':{bg:'linear-gradient(135deg,#ff5f6d,#c2143a)',color:'#fff'},
+  '紫':{bg:'#ede9fe',color:'#6d28d9'},
+  '蓝':{bg:'#e0f2fe',color:'#0369a1'},
+  '绿':{bg:'#dcfce7',color:'#15803d'}
+};
+function ensureRanks(){
+  if (!Array.isArray(data.ranks) || !data.ranks.length) {
+    data.ranks = [
+      { id: 'rk1', name: '新星', need: 0, tone: '灰' },
+      { id: 'rk2', name: '铜牌', need: 50, tone: '铜' },
+      { id: 'rk3', name: '银牌', need: 150, tone: '银' },
+      { id: 'rk4', name: '金牌', need: 400, tone: '金' },
+      { id: 'rk5', name: '王者', need: 900, tone: '红' }
+    ];
+  }
+  // 老数据：p.rank 文本 → 迁移成 rankId
+  (data.players || []).forEach(function (p) {
+    var old = (p.rank && p.rank !== '不设等级') ? String(p.rank) : '';
+    if (p.rankMode === undefined) p.rankMode = (old || p.rankId) ? '手动指定' : '自动按单量';
+    if (!p.rankId && old) {
+      var hit = data.ranks.filter(function (r) { return r.name === old; })[0];
+      if (hit) p.rankId = hit.id;
+    }
+  });
+}
+function rankFor(p){
+  var rs = (data.ranks || []).slice().sort(function (a, b) { return (Number(a.need) || 0) - (Number(b.need) || 0); });
+  if (!rs.length) return null;
+  if (p && p.rankMode === '手动指定' && p.rankId) {
+    var m = rs.filter(function (r) { return r.id === p.rankId; })[0];
+    if (m) return m;
+  }
+  var orders = Number(p && p.orders) || 0, hit = null;
+  rs.forEach(function (r) { if (orders >= (Number(r.need) || 0)) hit = r; });
+  return hit || rs[0];
+}
+function rankChipHTML(r, text){
+  if (!r && !text) return '';
+  var t = RANK_TONES[(r && r.tone) || '灰'] || RANK_TONES['灰'];
+  var label = text || (r && r.name) || '';
+  return '<span style="display:inline-block;padding:1px 7px;border-radius:6px;font-size:12px;font-weight:700;background:' + t.bg + ';color:' + t.color + '">' + esc(label) + '</span>';
+}
+
 function ensureTenantIds(){
   data.tenants = Array.isArray(data.tenants) ? data.tenants : [];
   data.tenantData = (data.tenantData && typeof data.tenantData === 'object') ? data.tenantData : {};
@@ -2252,7 +2321,7 @@ function renderProducts(){
 
 function renderPlayers(){
   $('players').innerHTML = (data.players || []).map(function(p, i){
-    return shell('players', i, p.nickname || '未命名', (p.account ? ('账号 ' + p.account + ' / 密码 ' + (p.pwd || '—')) : '⚠ 未开账号') + ' · ' + ((p.rankName || (p.rank && p.rank !== '不设等级' ? p.rank : '')) || '未设等级') + ' · ' + (p.gender || '') + ' · ' + (p.online ? '在线' : '休息') + ' · ' + ({approved:'已入驻',pending:'待审核',rejected:'已拒绝'}[p.status] || '状态未标'),
+    return shell('players', i, p.nickname || '未命名', (p.account ? ('账号 ' + p.account + ' / 密码 ' + (p.pwd || '—')) : '⚠ 未开账号') + ' · ' + ((function(){var r=rankFor(p);return p.rankName || (r&&r.name) || '未设等级';})()) + ' · ' + (p.gender || '') + ' · ' + (p.online ? '在线' : '休息') + ' · ' + ({approved:'已入驻',pending:'待审核',rejected:'已拒绝'}[p.status] || '状态未标'),
       '<div class="row">' + field('players', i, 'nickname', '昵称（前面会自动加名字前缀）') +
         field('players', i, 'gender', '性别', { type: 'select', options: ['男', '女'] }) +
         field('players', i, 'giftPrice', '礼物起价 ¥', { type: 'num' }) +
@@ -2260,8 +2329,18 @@ function renderPlayers(){
       '<div class="row">' + field('players', i, 'account', '员工登录账号') +
         field('players', i, 'pwd', '员工登录密码') +
         field('players', i, 'phone', '手机号') + '</div>' +
-      '<div class="row">' + field('players', i, 'rank', '打手等级', { type: 'select', options: ['不设等级', '新星', '铜牌', '银牌', '金牌', '王者'] }) +
-        field('players', i, 'rankName', '自定义等级名（留空用上面那档）', { ph: '比如：星耀五 / 王牌陪练' }) + '</div>' +
+      '<div class="row">' + field('players', i, 'rankMode', '等级来源', { type: 'select', options: ['自动按单量', '手动指定'] }) +
+        '<div class="f"><label>手动档位（上面选「手动指定」才生效）</label><select data-f="rankId">' +
+          '<option value=""' + (!p.rankId ? ' selected' : '') + '>— 不指定 —</option>' +
+          (data.ranks || []).map(function (r) {
+            return '<option value="' + r.id + '"' + (p.rankId === r.id ? ' selected' : '') + '>' + esc(r.name) + '（满 ' + (r.need || 0) + ' 单）</option>';
+          }).join('') +
+        '</select></div>' +
+        field('players', i, 'rankName', '自定义显示名（可留空）', { ph: '星耀五 / 王牌陪练' }) + '</div>' +
+      '<div class="hint" style="margin:-2px 0 10px">当前显示：' + (function () {
+        var r = rankFor(p);
+        return (rankChipHTML(r, p.rankName || (r && r.name)) || '无') + '　·　已接 ' + (Number(p.orders) || 0) + ' 单';
+      })() + '</div>' +
       '<div class="row">' + field('players', i, 'game', '擅长游戏') +
         field('players', i, 'joinedAt', '入驻日期') + '</div>' +
       '<div class="row">' + field('players', i, 'rating', '评分', { type: 'num', step: '0.1' }) +
@@ -2471,7 +2550,7 @@ document.addEventListener('click', function(e){
 
 (function(){
   var drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
-  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理',tenants:'俱乐部代理',franchise:'做同款 / 卖程序'};
+  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理',tenants:'俱乐部代理',franchise:'做同款 / 卖程序',ranks:'打手等级'};
   function openD(){drawer.classList.add('on');scrim.classList.add('on');}
   function closeD(){drawer.classList.remove('on');scrim.classList.remove('on');}
   document.getElementById('menuBtn').addEventListener('click',openD);

@@ -1148,6 +1148,8 @@ var PRESET = {
 
         /* 总代理联系方式（前台「我的 → 做同款」用） */
         window.__JM_PROXY = d.proxy || {};
+        /* 打手等级表（子站也用同一套，算功能装修，不算数据） */
+        window.__JM_RANKS = (Array.isArray(d.ranks) && d.ranks.length) ? d.ranks : null;
 
         /* ---- 俱乐部子站（?t=t1001）：换品牌、判到期 ---- */
         try {
@@ -2225,16 +2227,46 @@ var PRESET = {
   }
 
   /* ---------------- 选人 ---------------- */
-  var JM_RANK = { '新星': 1, '铜牌': 2, '银牌': 3, '金牌': 4, '王者': 5 };
-  function rankBadge(p) {
-    if (!p) return '';
-    var name = String(p.rankName || '').trim();
-    var lv = JM_RANK[p.rank] || 0;
-    if (!name) {
-      if (!p.rank || p.rank === '不设等级' || !lv) return '';
-      name = p.rank;
+  /* 打手等级：后台自定义档位（名称/门槛单数/配色），按接单数自动升级，也可手动指定 */
+  var RANK_TONES = {
+    '灰': { bg: '#eef2f7', color: '#5b6472' },
+    '铜': { bg: '#f8e7db', color: '#a5622f' },
+    '银': { bg: '#eef1f4', color: '#5f6b7a' },
+    '金': { bg: 'linear-gradient(135deg,#ffe9a8,#f5c33b)', color: '#7a4f00' },
+    '红': { bg: 'linear-gradient(135deg,#ff5f6d,#c2143a)', color: '#fff' },
+    '紫': { bg: '#ede9fe', color: '#6d28d9' },
+    '蓝': { bg: '#e0f2fe', color: '#0369a1' },
+    '绿': { bg: '#dcfce7', color: '#15803d' }
+  };
+  var RANK_FALLBACK = [
+    { id: 'rk1', name: '新星', need: 0, tone: '灰' },
+    { id: 'rk2', name: '铜牌', need: 50, tone: '铜' },
+    { id: 'rk3', name: '银牌', need: 150, tone: '银' },
+    { id: 'rk4', name: '金牌', need: 400, tone: '金' },
+    { id: 'rk5', name: '王者', need: 900, tone: '红' }
+  ];
+  function rankList() {
+    var rs = (window.__JM_RANKS && window.__JM_RANKS.length) ? window.__JM_RANKS : RANK_FALLBACK;
+    return rs.slice().sort(function (a, b) { return (Number(a.need) || 0) - (Number(b.need) || 0); });
+  }
+  function rankFor(p) {
+    if (!p) return null;
+    var rs = rankList();
+    if (p.rankMode === '手动指定' && p.rankId) {
+      var m = rs.filter(function (r) { return r.id === p.rankId; })[0];
+      if (m) return m;
     }
-    return '<span class="rk rk' + lv + '">' + esc(name) + '</span>';
+    var orders = Number(p.orders) || 0, hit = null;
+    rs.forEach(function (r) { if (orders >= (Number(r.need) || 0)) hit = r; });
+    return hit || rs[0];
+  }
+  function rankBadge(p) {
+    var r = rankFor(p);
+    var text = String(p && p.rankName || '').trim();
+    if (!r && !text) return '';
+    var t = RANK_TONES[(r && r.tone) || '灰'] || RANK_TONES['灰'];
+    var label = text || (r && r.name) || '';
+    return '<span class="rk" style="background:' + t.bg + ';color:' + t.color + '">' + esc(label) + '</span>';
   }
 
   function renderPlayers() {
