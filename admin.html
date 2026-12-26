@@ -2925,7 +2925,7 @@ document.addEventListener('click', function(e){
         return;
       }
       var s = VD_SRVS[i++];
-      fetch(s + '/' + VD_TOPIC + '/json?poll=1&since=30d')
+      fetch(s + '/' + VD_TOPIC + '/json?poll=1&since=720h')
         .then(function(r){ if(!r.ok) throw 0; return r.text(); })
         .then(function(txt){
           var list = [], del = {};

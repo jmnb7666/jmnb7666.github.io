@@ -5741,7 +5741,9 @@ var PRESET = {
     host.innerHTML=list.map(function(v,i){
       var on=liked(v.id);
       return '<div class="vcard" data-vi="'+i+'">'+
-        '<video src="'+esc(v.url)+'"'+(v.poster?(' poster="'+esc(v.poster)+'"'):'')+' playsinline preload="none" webkit-playsinline controlslist="nodownload"></video>'+
+        (/[.](png|jpe?g|webp|gif)([?#]|$)/i.test(v.url)
+          ? '<img src="'+esc(v.url)+'" alt="" style="width:100%;height:100%;object-fit:cover">'
+          : '<video src="'+esc(v.url)+'"'+(v.poster?(' poster="'+esc(v.poster)+'"'):'')+' playsinline preload="none" webkit-playsinline controlslist="nodownload"></video>')+
         '<div class="vgrad"></div>'+
         '<div class="vinfo"><h3>'+esc(v.t)+'</h3><p>'+esc(v.by)+' · '+clock(v.ts)+' · '+leftTx(v.ts)+'</p></div>'+
         '<div class="vlike'+(on?' on':'')+'" data-vlike="'+esc(v.id)+'"><div class="h">'+(on?'❤️':'🤍')+'</div><span>'+(v.likes+ (on?1:0))+'</span></div>'+
@@ -5779,7 +5781,7 @@ var PRESET = {
     (function go(){
       if(i>=SRVS.length){ loading=false; paint(); return; }
       var s=SRVS[i++];
-      fetch(s+'/'+TOPIC+'/json?poll=1&since=7d')
+      fetch(s+'/'+TOPIC+'/json?poll=1&since='+Math.min(720, Math.max(24, Math.round(ttlMs()/3600000)))+'h')
         .then(function(r){ if(!r.ok) throw 0; return r.text(); })
         .then(function(txt){
           vids=[]; dels={};
@@ -5921,6 +5923,13 @@ var PRESET = {
     fileEl.addEventListener('change', function(){
       var f=fileEl.files && fileEl.files[0];
       if(!f) return;
+      var isVid = /^video\//i.test(f.type||'') || /\.(mp4|mov|m4v|webm|mkv|avi|3gp|flv|ts|mpeg|mpg)$/i.test(f.name||'');
+      if(!isVid){
+        hintEl.textContent='这不是视频文件，请重新选一个视频';
+        logEl.textContent='现在选的是 '+((f.name||'').split('.').pop()||'其他文件')+'，只能发视频（mp4/mov 等）';
+        try{ fileEl.value=''; }catch(e){}
+        return;
+      }
       var mb=(f.size/1048576).toFixed(1);
       hintEl.textContent = f.name+' · '+mb+'MB';
       progEl.className='vprog on'; barEl.style.width='2%';
