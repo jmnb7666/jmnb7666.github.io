@@ -1148,10 +1148,27 @@ var PRESET = {
             window.__JM_TENANT_COUNT = (Array.isArray(d.tenants) ? d.tenants : []).length;
             window.__JM_PROXY = d.proxy || {};
             if (tn) {
-              if (tn.name) P.brand.siteName = tn.name;
-              if (tn.avatar) { P.brand.logo = tn.avatar; window.__JM_LOGO = tn.avatar; }
-              if (tn.kefu) P.kefu.notice = tn.kefu;
-              if (tn.kefuQr) P.kefu.qr = tn.kefuQr;
+              /* 空壳原则：商品 / 打手 / 轮播 / 公告 只用这家俱乐部自己的，不继承总站 */
+              var td = (d.tenantData && d.tenantData[tn.id]) || null;
+              window.__JM_TENANT_DATA = td;
+              P.products = (td && Array.isArray(td.products)) ? td.products : [];
+              P.banners  = (td && Array.isArray(td.banners))  ? td.banners  : [];
+              P.players  = (td && Array.isArray(td.players))  ? td.players  : [];
+              P.notices  = (td && Array.isArray(td.notices))  ? td.notices  : [];
+              P.notice   = (td && td.notice) ? td.notice : { enabled: false };
+              if (td && td.kefu) {
+                P.kefu.notice = td.kefu.notice || '';
+                P.kefu.qr = td.kefu.qr || '';
+                if (td.kefu.workTime) P.kefu.workTime = td.kefu.workTime;
+              } else {
+                P.kefu.notice = '';
+                P.kefu.qr = '';
+              }
+              if (td && typeof td.prefix === 'string') P.brand.prefix = td.prefix;
+              if (td && td.siteName) P.brand.siteName = td.siteName;
+              if (td && td.avatar) { P.brand.logo = td.avatar; window.__JM_LOGO = td.avatar; }
+              if (tn.name && !(td && td.siteName)) P.brand.siteName = tn.name;
+              if (tn.avatar) window.__JM_LOGO = tn.avatar;
               var e0 = String(tn.endDate || '').slice(0, 10);
               var today0 = new Date(); today0.setHours(0, 0, 0, 0);
               var expired = (String(tn.status || '生效') === '停用') ||
@@ -2145,8 +2162,10 @@ var PRESET = {
     const list = sortList(filteredProducts());
     const box = el('products');
     if (!box) return;
-    box.innerHTML = list.length ? list.map(productCard).join('')
+    var emptyHTML = window.__JM_TENANT
+      ? '<div class="empty" style="grid-column:1/-1">本店正在上架商品<br><span style="font-size:12px">稍后再来看看，或点右上角客服问问</span></div>'
       : '<div class="empty" style="grid-column:1/-1">没找到相关单子<br><span style="font-size:12px">换个词试试，或直接找客服帮你看</span></div>';
+    box.innerHTML = list.length ? list.map(productCard).join('') : emptyHTML;
     if (el('prodCount')) el('prodCount').textContent = '共 ' + list.length + ' 个';
     renderSortBar();
   }

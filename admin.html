@@ -1415,6 +1415,7 @@ function collect(){
   if ($('proxyName')) data.proxy.name = $('proxyName').value.trim();
   if ($('proxyPhone')) data.proxy.phone = $('proxyPhone').value.trim();
   if ($('proxyWx')) data.proxy.wx = $('proxyWx').value.trim();
+  if ($('tenantApi')) data.tenantApi = $('tenantApi').value.trim();
   Object.keys(MODULES).forEach(function(k){ if(document.getElementById(k)) collectList(k); });
 }
 
@@ -1727,8 +1728,17 @@ function tenantStatus(t){
   return {k:'active', label:'生效中 · 还剩 '+days+' 天', cls:'ok', days:days};
 }
 function tenantUrl(t){ return 'https://jmnb7666.github.io/?t=' + encodeURIComponent((t&&t.id)||''); }
+function tenantAdminUrl(t){ return 'https://jmnb7666.github.io/tenant.html?t=' + encodeURIComponent((t&&t.id)||''); }
+function sha256Hex(str){
+  var buf = new TextEncoder().encode(str);
+  return crypto.subtle.digest('SHA-256', buf).then(function(h){
+    return Array.prototype.map.call(new Uint8Array(h), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+  });
+}
+function pwdHashOf(pwd){ return sha256Hex('jm-tenant:' + pwd); }
 function ensureTenantIds(){
   data.tenants = Array.isArray(data.tenants) ? data.tenants : [];
+  data.tenantData = (data.tenantData && typeof data.tenantData === 'object') ? data.tenantData : {};
   var used={};
   data.tenants.forEach(function(t){ if(t&&t.id) used[t.id]=1; });
   var n=1001;
@@ -1769,8 +1779,24 @@ function tenantTopHTML(){
     +'<div class="f"><label>总代理名称</label><input id="proxyName" value="'+esc(proxy.name||'玖米电竞')+'"></div>'
     +'<div class="f"><label>手机号</label><input id="proxyPhone" value="'+esc(proxy.phone||'')+'" placeholder="13800000000"></div>'
     +'<div class="f"><label>微信号</label><input id="proxyWx" value="'+esc(proxy.wx||'')+'" placeholder="jiumi888"></div>'
-    +'</div></div>';
+    +'</div>'
+    +'<div class="f"><label>子站保存服务地址（可选）</label><input id="tenantApi" value="'+esc(data.tenantApi||'')+'" placeholder="https://xxx.workers.dev/save"></div>'
+    +'<div class="info">填了它：俱乐部在自己后台点保存就能直接上线。没填：他把「上架码」发你，你粘到下面那家俱乐部里导入即可（也能用）。<br>这个地址来自一个免费的中转服务，仓库里的 <b>tenant-worker.js</b> 就是它，部署后把网址填这里。</div>'
+    +'</div>';
   return h;
+}
+function tenantDataInfoHTML(t){
+  var td=(data.tenantData||{})[t.id];
+  if(!td) return '还是<b>空壳</b>：他登录后台后自己上架商品，跟你的总店完全隔开，你看不到也改不动。';
+  var np=(td.products||[]).length, nb=(td.banners||[]).length, npl=(td.players||[]).length;
+  return '已上架 <b>'+np+'</b> 个商品 · <b>'+nb+'</b> 张轮播 · <b>'+npl+'</b> 位打手'+(td.updatedAt?('　更新于 '+esc(td.updatedAt)):'');
+}
+function refreshTenantRow(i){
+  var t=(data.tenants||[])[i]; if(!t) return;
+  var row=document.querySelector('[data-kind="tenants"][data-i="'+i+'"]'); if(!row) return;
+  var info=row.querySelector('[data-tinfo]'); if(info) info.innerHTML=tenantDataInfoHTML(t);
+  var hint=row.querySelector('.hd .hint');
+  if(hint) hint.textContent=(t.phone||'未填手机号')+' · '+(t.plan||'月卡')+' · '+tenantStatus(t).label;
 }
 function tenantFields(i){
   var t=(data.tenants||[])[i]||{};
@@ -1786,6 +1812,27 @@ function tenantFields(i){
     +'<button type="button" class="btn sm" data-act="tenant-renew" data-i="'+i+'" data-mon="1">续 1 月</button>'
     +'<button type="button" class="btn sm" data-act="tenant-renew" data-i="'+i+'" data-mon="3">续 1 季</button>'
     +'<button type="button" class="btn sm" data-act="tenant-renew" data-i="'+i+'" data-mon="12">续 1 年</button>'
+    +'</div></div>'
+    +'<div class="tjump" style="border-color:#bbf7d0;background:#f6fffa">'
+    +'<div class="tl"><b>他的后台登录入口（密码由你设）</b><span>'+esc(tenantAdminUrl(t))+'</span></div>'
+    +'<div class="tb">'
+    +'<button type="button" class="btn sm ghost" data-act="tenant-tcopy" data-i="'+i+'">复制后台入口</button>'
+    +'<button type="button" class="btn sm ghost" data-act="tenant-topen" data-i="'+i+'">打开他的后台</button>'
+    +'<button type="button" class="btn sm ghost" data-act="tenant-tlogin" data-i="'+i+'">复制登录信息</button>'
+    +'</div></div>'
+    +'<div class="row"><div class="f"><label>后台密码 <small style="color:#94a3b8">（你设，他登录用）</small></label>'
+    +'<div class="row" style="gap:8px">'
+    +'<input type="hidden" data-f="pwdHash" value="'+esc(t.pwdHash||'')+'">'
+    +'<input id="tpwd_'+i+'" placeholder="'+(t.pwdHash?'已设置，填新的可重置':'设一个 6 位以上密码')+'">'
+    +'<button type="button" class="btn sm" data-act="tenant-setpwd" data-i="'+i+'">保存密码</button>'
+    +'</div></div></div>'
+    +'<div class="row"><div class="f"><label>他店里的数据</label>'
+    +'<div class="info" style="margin:0" data-tinfo>'+tenantDataInfoHTML(t)+'</div>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'
+    +'<button type="button" class="btn sm ghost" data-act="tenant-clear" data-i="'+i+'">清空他的数据（变回空壳）</button>'
+    +'</div>'
+    +'<textarea id="tcode_'+i+'" placeholder="没有保存服务时：把他发来的上架码（JM1: 开头）粘这里" style="margin-top:8px;min-height:52px"></textarea>'
+    +'<button type="button" class="btn sm" data-act="tenant-import" data-i="'+i+'" style="margin-top:6px">导入上架码</button>'
     +'</div></div>'
     +'<div class="row">'+field('tenants',i,'name','俱乐部名称')+field('tenants',i,'phone','手机号')+'</div>'
     +'<div class="row"><div class="f"><label>头像 / LOGO</label><div class="row" style="gap:8px">'
@@ -1831,6 +1878,57 @@ document.addEventListener('click', function(e){
       +'授权至：'+(t.endDate||'')+'\n'
       +'续费联系：'+(px.name||'总代理')+(px.phone?(' '+px.phone):'')+(px.wx?(' 微信 '+px.wx):'');
     copyPlain(txt, '开通文案已复制，可直接发给客户');
+    return;
+  }
+  if(act==='tenant-tcopy'){ copyPlain(tenantAdminUrl(t), '他的后台入口已复制'); return; }
+  if(act==='tenant-topen'){ window.open(tenantAdminUrl(t), '_blank'); return; }
+  if(act==='tenant-tlogin'){
+    var px2=data.proxy||{};
+    copyPlain('【'+((data.siteName)||'玖米电竞')+' · 俱乐部后台】\n'
+      +'登录地址：'+tenantAdminUrl(t)+'\n'
+      +'子站编号：'+t.id+'\n'
+      +'登录密码：'+(t.pwdHash?'（我另行告知）':'（还没设置，我先设置好再给你）'), '登录信息已复制（密码需你另行告知）');
+    return;
+  }
+  if(act==='tenant-setpwd'){
+    var box=document.getElementById('tpwd_'+i);
+    var pwd=box?String(box.value||'').trim():'';
+    if(pwd.length<6){ toast('密码至少 6 位'); return; }
+    pwdHashOf(pwd).then(function(h){
+      data.tenants[i].pwdHash=h;
+      var hi=document.querySelector('[data-kind="tenants"][data-i="'+i+'"] [data-f="pwdHash"]');
+      if(hi) hi.value=h;
+      if(box) box.value='';
+      if(typeof markDirty==='function') markDirty();
+      copyPlain(pwd, '密码已设好并复制：'+pwd+'（请发给他，忘了只能重置）');
+    }).catch(function(){ toast('设置失败，换个浏览器试试'); });
+    return;
+  }
+  if(act==='tenant-clear'){
+    if(!confirm('确定清空「'+(t.name||t.id)+'」店里的商品和轮播？他自己上架的东西会全没了。')) return;
+    data.tenantData=data.tenantData||{};
+    delete data.tenantData[t.id];
+    if(typeof markDirty==='function') markDirty();
+    toast('已清空，记得保存并发布');
+    refreshTenantRow(i);
+    return;
+  }
+  if(act==='tenant-import'){
+    var ta=document.getElementById('tcode_'+i);
+    var raw=ta?String(ta.value||'').trim():'';
+    if(!raw){ toast('先把上架码粘进来'); return; }
+    try{
+      var kb=raw.replace(/^JM1:/,'').replace(/\s+/g,'');
+      var obj=JSON.parse(decodeURIComponent(escape(atob(kb))));
+      var payload=obj.data||obj;
+      if(obj.t && String(obj.t)!==String(t.id)){ toast('这个码是 '+obj.t+' 的，不是这家的'); return; }
+      data.tenantData=data.tenantData||{};
+      data.tenantData[t.id]=payload;
+      if(ta) ta.value='';
+      if(typeof markDirty==='function') markDirty();
+      toast('已导入，记得保存并发布');
+      refreshTenantRow(i);
+    }catch(e2){ toast('上架码不完整或格式不对'); }
     return;
   }
   if(act==='tenant-renew'){

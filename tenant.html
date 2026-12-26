@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="format-detection" content="telephone=no">
+<title>俱乐部后台</title>
+<style>
+:root{--red:#E23A2A;--red-d:#C22A1C;--ink:#171310;--ink2:#4A423C;--bg:#FBF2DE;--card:#fff;
+  --line:#F0E4CB;--muted:#9A8F80;--gold:#F0A32A;--green:#1FA45B;--shadow:0 6px 18px rgba(120,60,20,.10)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:88px}
+a{color:var(--red);text-decoration:none}
+input,textarea,select,button{font:inherit}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);outline:none}
+input:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(226,58,42,.08)}
+textarea{min-height:64px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:11px;
+  border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:9px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.55}
+
+/* 登录 */
+#login{position:fixed;inset:0;z-index:60;background:linear-gradient(165deg,#171310,#2b1e17 55%,#3a2418);
+  color:var(--bg);display:flex;align-items:center;justify-content:center;padding:22px}
+#login .box{width:100%;max-width:360px;text-align:center}
+#login .lg{width:66px;height:66px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+  background:rgba(240,163,42,.16);border:2px solid rgba(240,163,42,.45);font-size:26px;color:var(--gold);overflow:hidden}
+#login .lg img{width:100%;height:100%;object-fit:cover}
+#login h1{font-size:19px;margin:0 0 4px}
+#login .sub{font-size:12.5px;color:#C9B79A;margin-bottom:20px}
+#login input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#fff;text-align:center;letter-spacing:2px}
+#login input::placeholder{color:#8e8272;letter-spacing:0}
+#login .tip{font-size:12px;color:#C9B79A;margin-top:12px;min-height:18px}
+#login .foot{font-size:11.5px;color:#7c6f60;margin-top:22px}
+
+/* 头部 */
+.top{position:sticky;top:0;z-index:40;background:rgba(251,242,222,.96);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
+.top .av{width:34px;height:34px;border-radius:50%;background:#f1e3c9;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;flex:0 0 auto;font-size:15px}
+.top .av img{width:100%;height:100%;object-fit:cover}
+.top .tt{flex:1;min-width:0}
+.top .tt b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .tt span{font-size:11px;color:var(--muted)}
+.top .lk{font-size:11.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;white-space:nowrap}
+
+.wrap{max-width:600px;margin:0 auto;padding:12px 12px 10px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:14.5px;display:flex;align-items:center;gap:7px}
+.card h2 small{font-weight:400;color:var(--muted);font-size:11.5px}
+.hint{font-size:12px;color:var(--muted);line-height:1.6;margin:6px 0 10px}
+.f{margin-bottom:10px}
+.f label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:5px}
+.row{display:flex;gap:9px}
+.row>*{flex:1;min-width:0}
+.row .fx{flex:0 0 auto}
+
+.item{border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-bottom:10px;background:#fffdf8}
+.item .hd{display:flex;align-items:center;gap:8px;cursor:pointer}
+.item .hd .nm{flex:1;min-width:0;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .hd .pr{color:var(--red);font-weight:800;font-size:13px}
+.item .hd .ar{color:var(--muted);font-size:12px}
+.item .bd{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.item.open .bd{display:block}
+.thumb{width:38px;height:38px;border-radius:9px;background:#f3e7d0 center/cover no-repeat;flex:0 0 auto}
+.empty{padding:16px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line);border-radius:12px}
+
+/* 底部保存条 */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(255,255,255,.97);
+  border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  display:flex;gap:9px;align-items:center;box-shadow:0 -6px 18px rgba(120,60,20,.06)}
+.bar .st{flex:1;font-size:11.5px;color:var(--muted);line-height:1.35;min-width:0;word-break:break-all}
+.bar .btn{flex:0 0 auto}
+
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);z-index:90;background:rgba(23,19,16,.92);
+  color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;max-width:86%;text-align:center;opacity:0;
+  pointer-events:none;transition:.2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+#codeBox{position:fixed;inset:0;z-index:70;background:rgba(23,19,16,.55);display:none;padding:16px;overflow:auto}
+#codeBox.on{display:flex;align-items:flex-start;justify-content:center}
+#codeBox .box{background:#fff;border-radius:16px;padding:16px;max-width:520px;width:100%;margin-top:8vh}
+#codeBox textarea{min-height:150px;font-size:11.5px;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.lockmsg{padding:26px 18px;text-align:center}
+.lockmsg b{display:block;font-size:17px;margin-bottom:8px}
+.lockmsg p{color:var(--ink2);font-size:13px;line-height:1.8;margin:0 0 6px}
+.lockmsg .ct{background:#fff8ec;border:1px solid #f6dfae;border-radius:12px;padding:12px;font-size:13px;line-height:1.9;text-align:left;margin-top:12px}
+</style>
+</head>
+<body>
+<input type="file" id="filePick" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
+
+<!-- 登录 -->
+<div id="login">
+  <div class="box">
+    <div class="lg" id="loginLogo">玖</div>
+    <h1 id="loginName">俱乐部后台</h1>
+    <div class="sub" id="loginSub">请输入总代理给你的登录密码</div>
+    <input id="pwd" type="password" placeholder="登录密码" autocomplete="current-password">
+    <button class="btn red block" id="loginBtn" style="margin-top:12px">登 录</button>
+    <div class="tip" id="loginTip"></div>
+    <div class="foot">忘记密码？联系总代理重置，密码只有总代理能改</div>
+  </div>
+</div>
+
+<!-- 主体 -->
+<div id="app" style="display:none">
+  <div class="top">
+    <div class="av" id="topAv">玖</div>
+    <div class="tt"><b id="topName">我的店</b><span id="topMeta">授权中</span></div>
+    <a class="lk" id="previewLink" target="_blank" rel="noopener">预览</a>
+  </div>
+
+  <div class="wrap">
+    <div class="card" id="cardShop">
+      <h2>店铺信息 <small>客人一进来先看到这些</small></h2>
+      <div class="hint">改完点底部「保存并上线」，约 1 分钟客人那边就能看到。</div>
+      <div class="row">
+        <div class="f"><label>店名</label><input id="siteName" data-f="siteName" placeholder="星河电竞俱乐部"></div>
+      </div>
+      <div class="f"><label>店铺头像 / LOGO</label>
+        <div class="row">
+          <input data-f="avatar" id="avatarInput" placeholder="图片网址，或点右边选图上传">
+          <button class="btn sm fx" type="button" id="pickAvatar">选图</button>
+        </div>
+        <div class="hint" id="avatarHint">建议正方形、小于 1MB。上传的图会压到很小，只做头像足够。</div>
+      </div>
+      <div class="row">
+        <div class="f"><label>客服微信</label><input data-f="kefuNotice" placeholder="客服微信：xxx，加好友备注订单"></div>
+      </div>
+      <div class="row">
+        <div class="f"><label>客服二维码图片（可选）</label>
+          <div class="row"><input data-f="kefuQr" placeholder="图片网址"><button class="btn sm fx" type="button" id="pickQr">选图</button></div>
+        </div>
+      </div>
+      <div class="f"><label>首页公告</label><textarea data-f="noticeText" placeholder="例如：新店开张，全场首单 8 折"></textarea></div>
+    </div>
+
+    <div class="card">
+      <h2>我的单子（商品） <small id="prodCount"></small></h2>
+      <div class="hint">这里就是客人下单看到的东西，价格、图片都自己填。总店的东西不会拿过来。</div>
+      <div id="products"></div>
+      <button class="btn dark block" type="button" id="addProduct">+ 新增一个单子</button>
+    </div>
+
+    <div class="card">
+      <h2>我的打手 <small id="playerCount"></small></h2>
+      <div class="hint">不填也行，客人下单后你自己安排人。</div>
+      <div id="players"></div>
+      <button class="btn block" type="button" id="addPlayer">+ 新增一位打手</button>
+    </div>
+
+    <div class="card">
+      <h2>账号</h2>
+      <div class="row" style="flex-wrap:wrap;gap:8px">
+        <button class="btn sm" type="button" id="logoutBtn">退出登录</button>
+        <button class="btn sm" type="button" id="codeBtn">生成上架码（发给总代理）</button>
+      </div>
+      <div class="hint" id="saveModeHint"></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="st" id="status">已读取店铺数据</div>
+    <button class="btn red" type="button" id="saveBtn">保存并上线</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div id="codeBox">
+  <div class="box">
+    <h2 style="margin:0 0 6px;font-size:15px">上架码</h2>
+    <div class="hint">你的后台暂时没有接「直接上线」的服务。把下面这串发给总代理，他粘到后台就能帮你上线（只有你和他能看到内容）。</div>
+    <textarea id="codeOut" readonly></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn red" type="button" id="copyCode">复制上架码</button>
+      <button class="btn" type="button" id="closeCode">关掉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s){ return document.querySelector(s); };
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function toast(m){ var t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('on'); },2400); }
+  function nowStr(){
+    var d=new Date();
+    var p=function(n){ return ('0'+n).slice(-2); };
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+  }
+  function sha256Hex(str){
+    var buf=new TextEncoder().encode(str);
+    return crypto.subtle.digest('SHA-256',buf).then(function(h){
+      return Array.prototype.map.call(new Uint8Array(h),function(b){ return ('0'+b.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function pwdHashOf(pwd){ return sha256Hex('jm-tenant:'+pwd); }
+
+  var TID = (function(){ var m=String(location.search||'').match(/[?&]t=([^&]+)/); return m?decodeURIComponent(m[1]):''; })();
+  var SHELL = { tenants:[], tenantData:{}, tenantApi:'', proxy:{}, siteName:'玖米电竞' };
+  var TENANT = null, TD = null, PWDHASH = '', MODE = 'code', PRODUCTS = [], PLAYERS = [];
+  var LS_KEY = 'jm_t_pwd_' + TID;
+
+  function boot(){
+    if(!TID){
+      $('#loginSub').textContent = '链接里没有俱乐部编号，请用总代理发你的那个后台链接打开';
+      $('#loginBtn').disabled = true;
+      return;
+    }
+    fetch('data.json?v=' + Date.now(), {cache:'no-store'})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(d){
+        if(!d){ throw new Error('读取失败'); }
+        SHELL = d;
+        TENANT = (d.tenants||[]).filter(function(x){ return x && String(x.id)===TID; })[0] || null;
+        if(!TENANT){
+          $('#loginSub').innerHTML = '没找到编号 <b>'+esc(TID)+'</b> 的俱乐部<br>请联系总代理确认链接';
+          $('#loginBtn').disabled = true;
+          return;
+        }
+        MODE = (d.tenantApi ? 'cloud' : 'code');
+        TD = (d.tenantData && d.tenantData[TID]) || null;
+        $('#loginName').textContent = TENANT.name || '俱乐部后台';
+        $('#loginSub').textContent = '请输入总代理给你的登录密码';
+        if(TENANT.avatar){
+          $('#loginLogo').innerHTML = '<img src="'+esc(TENANT.avatar)+'" alt="">';
+        }
+        var st = tenantState(TENANT);
+        if(st.bad){
+          $('#loginSub').innerHTML = '这家俱乐部当前<b>' + esc(st.text) + '</b><br>联系总代理续费或开通后再登录';
+          $('#loginBtn').disabled = true;
+        }
+        var saved = localStorage.getItem(LS_KEY);
+        if(saved && !st.bad){ tryAuto(saved); }
+      })
+      .catch(function(){ $('#loginSub').textContent='数据读取失败，检查网络后刷新'; });
+  }
+
+  function tenantState(t){
+    if((t.status||'生效')==='停用') return {bad:true,text:'已停用'};
+    var end=String(t.endDate||'').slice(0,10);
+    var d=new Date(); d.setHours(0,0,0,0);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(end) && new Date(end+'T00:00:00') < d) return {bad:true,text:'授权已到期'};
+    return {bad:false,text:'授权中 · 至 '+(end||'—')};
+  }
+
+  function tryAuto(hash){
+    PWDHASH = hash;
+    if(String(TENANT.pwdHash||'')!==hash){
+      localStorage.removeItem(LS_KEY);
+      return;
+    }
+    enter();
+  }
+
+  function login(){
+    var v=String($('#pwd').value||'').trim();
+    if(!v){ $('#loginTip').textContent='先输入密码'; return; }
+    var tip=$('#loginTip');
+    tip.textContent='正在验证…';
+    pwdHashOf(v).then(function(h){
+      if(String(TENANT.pwdHash||'')!==h){
+        tip.textContent='密码不对，再想想或找总代理重置';
+        return;
+      }
+      PWDHASH=h;
+      localStorage.setItem(LS_KEY, h);
+      tip.textContent='';
+      enter();
+    }).catch(function(){ tip.textContent='浏览器不支持加密校验，换个浏览器（微信里点右上角用浏览器打开）'; });
+  }
+
+  function enter(){
+    $('#login').style.display='none';
+    $('#app').style.display='';
+    if(TD){
+      PRODUCTS = Array.isArray(TD.products) ? JSON.parse(JSON.stringify(TD.products)) : [];
+      PLAYERS = Array.isArray(TD.players) ? JSON.parse(JSON.stringify(TD.players)) : [];
+    }else{
+      PRODUCTS = []; PLAYERS = [];
+    }
+    $('#siteName').value = (TD && TD.siteName) || TENANT.name || '';
+    setF('avatar', (TD && TD.avatar) || TENANT.avatar || '');
+    setF('kefuNotice', (TD && TD.kefu && TD.kefu.notice) || '');
+    setF('kefuQr', (TD && TD.kefu && TD.kefu.qr) || '');
+    setF('noticeText', (TD && TD.notice && TD.notice.content) || '');
+    $('#topName').textContent = (TD && TD.siteName) || TENANT.name || '我的店';
+    $('#topMeta').textContent = tenantState(TENANT).text + ' · ' + TID;
+    if(TENANT.avatar) $('#topAv').innerHTML='<img src="'+esc(TENANT.avatar)+'" alt="">';
+    $('#previewLink').href = 'https://jmnb7666.github.io/?t=' + encodeURIComponent(TID) + '&preview=1';
+    $('#saveModeHint').innerHTML = (MODE==='cloud')
+      ? '保存后会自动上线（约 1 分钟）。'
+      : '这家店还没接「直接上线」服务：保存会生成一串<b>上架码</b>，发给总代理帮你上线。';
+    $('#status').textContent = TD ? ('上次保存 ' + (TD.updatedAt || '—')) : '还没上架过任何东西（空壳）';
+    renderProducts(); renderPlayers();
+    bindOnce();
+  }
+
+  function setF(name, val){
+    document.querySelectorAll('[data-f="'+name+'"]').forEach(function(inp){ inp.value = val||''; });
+  }
+  function getF(name){
+    var inp=document.querySelector('[data-f="'+name+'"]');
+    return inp?inp.value.trim():'';
+  }
+
+  /* ---------- 商品 ---------- */
+  function pdef(){
+    return {id:'p'+Date.now().toString(36), name:'', price:0, oldPrice:0, img:'', desc:'', detail:'', status:'on', sales:0, stock:99,
+      categoryId:'c1', subCategoryId:'c1s1'};
+  }
+  function renderProducts(){
+    var box=$('#products');
+    $('#prodCount').textContent = PRODUCTS.length ? (PRODUCTS.length+' 个') : '';
+    if(!PRODUCTS.length){
+      box.innerHTML='<div class="empty">还没有单子。点下面「新增一个单子」，填个名字和价格就能卖。</div>';
+      return;
+    }
+    box.innerHTML = PRODUCTS.map(function(p,i){
+      return '<div class="item" data-p="'+i+'">'
+        +'<div class="hd" data-toggle><div class="thumb" style="background-image:url(\''+esc(p.img||'')+'\')"></div>'
+        +'<div class="nm">'+esc(p.name||'未命名单子')+'</div>'
+        +'<div class="pr">¥'+(Number(p.price)||0)+'</div><span class="ar">›</span></div>'
+        +'<div class="bd">'
+          +'<div class="f"><label>单子名称</label><input data-pf="name" value="'+esc(p.name||'')+'" placeholder="例如：三角洲 · 精密护航 3 局"></div>'
+          +'<div class="row">'
+            +'<div class="f"><label>价格 ¥</label><input data-pf="price" type="number" inputmode="decimal" value="'+(Number(p.price)||0)+'"></div>'
+            +'<div class="f"><label>原价 ¥（划线价，可不填）</label><input data-pf="oldPrice" type="number" inputmode="decimal" value="'+(Number(p.oldPrice)||0)+'"></div>'
+          +'</div>'
+          +'<div class="f"><label>图片</label><div class="row"><input data-pf="img" value="'+esc(p.img||'')+'" placeholder="图片网址，或点右边上传"><button class="btn sm fx" type="button" data-pickimg="'+i+'">选图</button></div></div>'
+          +'<div class="f"><label>卡片上那行小字</label><input data-pf="desc" value="'+esc(p.desc||'')+'" placeholder="专业打手 · 安全服务"></div>'
+          +'<div class="f"><label>详情（客人点开看到的）</label><textarea data-pf="detail">'+esc(p.detail||'')+'</textarea></div>'
+          +'<div class="row">'
+            +'<div class="f"><label>状态</label><select data-pf="status"><option value="on"'+(p.status!=='off'?' selected':'')+'>上架卖</option><option value="off"'+(p.status==='off'?' selected':'')+'>暂时下架</option></select></div>'
+            +'<div class="f"><label>已接单数（可不填）</label><input data-pf="sales" type="number" value="'+(Number(p.sales)||0)+'"></div>'
+          +'</div>'
+          +'<div style="display:flex;gap:8px;margin-top:4px"><button class="btn sm" type="button" data-pdel="'+i+'">删除这个单子</button></div>'
+        +'</div></div>';
+    }).join('');
+  }
+
+  /* ---------- 打手 ---------- */
+  function plDef(){ return {id:'pl'+Date.now().toString(36), nickname:'', gender:'男', avatar:'', intro:'', giftPrice:0, rating:5, orders:0, online:true}; }
+  function renderPlayers(){
+    var box=$('#players');
+    $('#playerCount').textContent = PLAYERS.length ? (PLAYERS.length+' 位') : '';
+    if(!PLAYERS.length){
+      box.innerHTML='<div class="empty">还没有打手。不填也能接单，填了客人可以指定。</div>';
+      return;
+    }
+    box.innerHTML = PLAYERS.map(function(p,i){
+      return '<div class="item" data-pl="'+i+'">'
+        +'<div class="hd" data-toggle><div class="thumb" style="background-image:url(\''+esc(p.avatar||'')+'\')"></div>'
+        +'<div class="nm">'+esc(p.nickname||'未命名打手')+(p.online?' <span style="color:#1FA45B;font-size:11px">在线</span>':'')+'</div><span class="ar">›</span></div>'
+        +'<div class="bd">'
+          +'<div class="row">'
+            +'<div class="f"><label>昵称</label><input data-plf="nickname" value="'+esc(p.nickname||'')+'" placeholder="夜枭"></div>'
+            +'<div class="f"><label>性别</label><select data-plf="gender"><option value="男"'+(p.gender!=='女'?' selected':'')+'>男</option><option value="女"'+(p.gender==='女'?' selected':'')+'>女</option></select></div>'
+          +'</div>'
+          +'<div class="f"><label>头像</label><div class="row"><input data-plf="avatar" value="'+esc(p.avatar||'')+'" placeholder="图片网址，或点右边上传"><button class="btn sm fx" type="button" data-pickav="'+i+'">选图</button></div></div>'
+          +'<div class="f"><label>自我介绍</label><input data-plf="intro" value="'+esc(p.intro||'')+'" placeholder="擅长什么、什么时候在"></div>'
+          +'<div class="row">'
+            +'<div class="f"><label>礼物起步价 ¥</label><input data-plf="giftPrice" type="number" value="'+(Number(p.giftPrice)||0)+'"></div>'
+            +'<div class="f"><label>状态</label><select data-plf="online"><option value="1"'+(p.online?' selected':'')+'>在线接单</option><option value="0"'+(p.online?'':' selected')+'>休息</option></select></div>'
+          +'</div>'
+          +'<div><button class="btn sm" type="button" data-pldel="'+i+'">删除这位打手</button></div>'
+        +'</div></div>';
+    }).join('');
+  }
+
+  /* ---------- 收集 ---------- */
+  function collectProducts(){
+    document.querySelectorAll('#products [data-p]').forEach(function(node,i){
+      var p=PRODUCTS[i]||{}; 
+      node.querySelectorAll('[data-pf]').forEach(function(inp){
+        var f=inp.getAttribute('data-pf');
+        p[f] = (f==='price'||f==='oldPrice'||f==='sales') ? (Number(inp.value)||0) : inp.value;
+      });
+      PRODUCTS[i]=p;
+    });
+  }
+  function collectPlayers(){
+    document.querySelectorAll('#players [data-pl]').forEach(function(node,i){
+      var p=PLAYERS[i]||{};
+      node.querySelectorAll('[data-plf]').forEach(function(inp){
+        var f=inp.getAttribute('data-plf');
+        if(f==='online') p.online = inp.value==='1';
+        else if(f==='giftPrice') p.giftPrice = Number(inp.value)||0;
+        else p[f]=inp.value;
+      });
+      PLAYERS[i]=p;
+    });
+  }
+
+  function payload(){
+    collectProducts(); collectPlayers();
+    var prods = PRODUCTS.map(function(p,i){
+      var o=Object.assign({}, p);
+      o.id = o.id || ('p'+(i+1));
+      o.price = Number(o.price)||0; o.oldPrice = Number(o.oldPrice)||0;
+      o.sales = Number(o.sales)||0; o.stock = Number(o.stock)||99;
+      o.status = (o.status==='off') ? 'off' : 'on';
+      o.categoryId = o.categoryId || 'c1'; o.subCategoryId = o.subCategoryId || 'c1s1';
+      return o;
+    });
+    var ps = PLAYERS.map(function(p,i){
+      var o=Object.assign({}, p);
+      o.id = o.id || ('pl'+(i+1));
+      o.nickname = o.nickname || ('打手'+(i+1));
+      o.giftPrice = Number(o.giftPrice)||0;
+      o.rating = Number(o.rating)||5;
+      o.orders = Number(o.orders)||0;
+      o.online = !!o.online;
+      return o;
+    });
+    var noticeText = getF('noticeText');
+    return {
+      schema:1,
+      siteName: getF('siteName') || TENANT.name || '我的店',
+      avatar: getF('avatar') || '',
+      prefix: '',
+      kefu: { notice: getF('kefuNotice'), qr: getF('kefuQr'), workTime:(TD&&TD.kefu&&TD.kefu.workTime)||'每日 10:00 - 24:00' },
+      notice: { enabled: !!noticeText, title:'本店公告', content: noticeText },
+      banners: [],
+      products: prods,
+      players: ps,
+      updatedAt: nowStr()
+    };
+  }
+
+  /* ---------- 保存 ---------- */
+  function save(){
+    var data = payload();
+    var btn=$('#saveBtn'); btn.disabled=true;
+    var st=$('#status');
+    if(MODE==='cloud'){
+      st.textContent='正在上传…';
+      fetch(SHELL.tenantApi, {
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({t:TID, pwdHash:PWDHASH, data:data})
+      }).then(function(r){ return r.json(); }).then(function(j){
+        if(j && j.ok){
+          st.textContent='已上线 · ' + nowStr() + ' · 约 1 分钟生效';
+          toast('已保存并上线，1 分钟后客人就能看到');
+          $('#topName').textContent = data.siteName;
+        }else{
+          st.textContent='没成功：' + ((j&&j.msg)||'未知错误');
+          toast('保存失败：' + ((j&&j.msg)||'未知错误'));
+        }
+      }).catch(function(){
+        st.textContent='网络失败，可改用「生成上架码」发给总代理';
+        toast('网络失败，试试「生成上架码」');
+      }).then(function(){ btn.disabled=false; });
+      return;
+    }
+    // 码模式
+    var code = 'JM1:' + btoa(unescape(encodeURIComponent(JSON.stringify({t:TID, data:data}))));
+    $('#codeOut').value = code;
+    $('#codeBox').classList.add('on');
+    $('#status').textContent = '上架码已生成 · ' + nowStr();
+    btn.disabled=false;
+  }
+
+  /* ---------- 图片选择（常驻 input）---------- */
+  var pickTarget = null;
+  function pickImage(target){
+    pickTarget = target;
+    $('#filePick').value = '';
+    $('#filePick').click();
+  }
+  function compressToDataUrl(file, maxW, quality){
+    return new Promise(function(resolve, reject){
+      var fr=new FileReader();
+      fr.onload=function(){
+        var img=new Image();
+        img.onload=function(){
+          var w=img.width, h=img.height;
+          if(w>maxW){ h=Math.round(h*maxW/w); w=maxW; }
+          var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+          cv.getContext('2d').drawImage(img,0,0,w,h);
+          resolve(cv.toDataURL('image/jpeg', quality||0.72));
+        };
+        img.onerror=reject;
+        img.src=fr.result;
+      };
+      fr.onerror=reject;
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function bindOnce(){
+    if(bindOnce.done) return; bindOnce.done=true;
+    $('#addProduct').addEventListener('click', function(){
+      collectProducts();
+      PRODUCTS.push(pdef()); renderProducts();
+      var last=document.querySelector('#products .item:last-child');
+      if(last){ last.classList.add('open'); last.scrollIntoView({behavior:'smooth',block:'center'}); }
+    });
+    $('#addPlayer').addEventListener('click', function(){
+      collectPlayers();
+      PLAYERS.push(plDef()); renderPlayers();
+      var last=document.querySelector('#players .item:last-child');
+      if(last){ last.classList.add('open'); last.scrollIntoView({behavior:'smooth',block:'center'}); }
+    });
+    document.addEventListener('click', function(e){
+      var tg=e.target.closest?e.target.closest('[data-toggle]'):null;
+      if(tg){ var it=tg.parentNode; it.classList.toggle('open'); return; }
+      var del=e.target.closest?e.target.closest('[data-pdel]'):null;
+      if(del){
+        var i=Number(del.getAttribute('data-pdel'));
+        collectProducts();
+        if(!confirm('删掉「'+(PRODUCTS[i]&&PRODUCTS[i].name||'这个单子')+'」？')) return;
+        PRODUCTS.splice(i,1); renderProducts(); return;
+      }
+      var pldel=e.target.closest?e.target.closest('[data-pldel]'):null;
+      if(pldel){
+        var j=Number(pldel.getAttribute('data-pldel'));
+        collectPlayers();
+        if(!confirm('删掉这位打手？')) return;
+        PLAYERS.splice(j,1); renderPlayers(); return;
+      }
+      var pi=e.target.closest?e.target.closest('[data-pickimg]'):null;
+      if(pi){ pickImage({kind:'product', i:Number(pi.getAttribute('data-pickimg'))}); return; }
+      var pa=e.target.closest?e.target.closest('[data-pickav]'):null;
+      if(pa){ pickImage({kind:'player', i:Number(pa.getAttribute('data-pickav'))}); return; }
+    });
+    // 输入时实时更新卡片标题与价格，不用等重绘
+    document.addEventListener('input', function(e){
+      var inp=e.target; if(!inp || !inp.getAttribute) return;
+      var f=inp.getAttribute('data-pf'); if(!f) return;
+      var node=inp.closest('[data-p]'); if(!node) return;
+      if(f==='name'){ var nm=node.querySelector('.hd .nm'); if(nm) nm.textContent=inp.value||'未命名单子'; }
+      if(f==='price'){ var pr=node.querySelector('.hd .pr'); if(pr) pr.textContent='¥'+(Number(inp.value)||0); }
+      if(f==='img'){ var th=node.querySelector('.hd .thumb'); if(th) th.style.backgroundImage='url(\''+inp.value+'\')'; }
+    }, true);
+    $('#filePick').addEventListener('change', function(){
+      var f=this.files && this.files[0];
+      if(!f || !pickTarget) return;
+      var target=pickTarget; pickTarget=null;
+      var big = target.kind==='avatar';
+      compressToDataUrl(f, big?420:760, big?0.8:0.72).then(function(durl){
+        if(target.kind==='avatar'){
+          setF('avatar', durl);
+          $('#topAv').innerHTML='<img src="'+durl+'" alt="">';
+          toast('头像已选好，记得保存');
+        }else if(target.kind==='qr'){
+          setF('kefuQr', durl); toast('二维码已选好，记得保存');
+        }else if(target.kind==='product'){
+          collectProducts();
+          PRODUCTS[target.i].img = durl;
+          renderProducts();
+          var node=document.querySelector('#products [data-p="'+target.i+'"]');
+          if(node) node.classList.add('open');
+          toast('图片已放好，记得保存');
+        }else if(target.kind==='player'){
+          collectPlayers();
+          PLAYERS[target.i].avatar = durl;
+          renderPlayers();
+          var n2=document.querySelector('#players [data-pl="'+target.i+'"]');
+          if(n2) n2.classList.add('open');
+          toast('头像已放好，记得保存');
+        }
+      }).catch(function(){ toast('这张图读不出来，换一张试试'); });
+    });
+    $('#pickAvatar').addEventListener('click', function(){ pickImage({kind:'avatar'}); });
+    $('#pickQr').addEventListener('click', function(){ pickImage({kind:'qr'}); });
+    $('#saveBtn').addEventListener('click', save);
+    $('#codeBtn').addEventListener('click', function(){
+      var data=payload();
+      $('#codeOut').value='JM1:'+btoa(unescape(encodeURIComponent(JSON.stringify({t:TID, data:data}))));
+      $('#codeBox').classList.add('on');
+    });
+    $('#closeCode').addEventListener('click', function(){ $('#codeBox').classList.remove('on'); });
+    $('#copyCode').addEventListener('click', function(){
+      var ta=$('#codeOut'); ta.select(); ta.setSelectionRange(0, ta.value.length);
+      var ok=false;
+      try{ ok=document.execCommand('copy'); }catch(e){}
+      if(!ok && navigator.clipboard){ navigator.clipboard.writeText(ta.value); ok=true; }
+      toast(ok?'已复制，发给总代理就行':'长按上面的字全选复制');
+    });
+    $('#logoutBtn').addEventListener('click', function(){
+      localStorage.removeItem(LS_KEY);
+      location.reload();
+    });
+  }
+
+  $('#loginBtn').addEventListener('click', login);
+  $('#pwd').addEventListener('keydown', function(e){ if(e.key==='Enter') login(); });
+  boot();
+})();
+</script>
+</body>
+</html>
