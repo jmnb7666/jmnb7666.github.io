@@ -260,10 +260,11 @@ input[type=range]{width:100%;accent-color:#2563eb}
     </div>
 
     <div class="dgroup open" data-group="biz">
-      <div class="dgt">订单与财务 <em>›</em><span class="cnt">5</span></div>
+      <div class="dgt">订单与财务 <em>›</em><span class="cnt">6</span></div>
       <div class="dgc">
         <a class="ditem sub" data-tab="orders">订单流水</a>
         <a class="ditem sub" data-tab="withdraw">提现打款</a>
+        <a class="ditem sub" data-tab="proofs">凭证审核<em class="hot" style="background:#fee2e2;color:#b91c1c">新</em></a>
         <a class="ditem sub" data-tab="pay">易支付通道</a>
         <a class="ditem sub" data-tab="refund">退款与结算</a>
         <a class="ditem sub" data-tab="serverfee">服务器缴费</a>
@@ -693,6 +694,17 @@ input[type=range]{width:100%;accent-color:#2563eb}
   </div>
 </section>
 <section class="panel" data-panel="franchise"><div class="phead"><b>✦ 做同款 / 卖程序</b><span>这里填的东西，会显示在前台「我的 → 做同款」里</span></div><div id="franchiseBody"></div></section>
+<section class="panel" data-panel="proofs"><div class="phead"><b>🧾 凭证审核</b><span>打手交单必须上传完成凭证；这里能看到最近 24 小时上交的凭证（跨手机查看）</span></div>
+  <div class="card">
+    <h2>打手上交的凭证 <small>点图片看大图；通过 / 驳回在客服工作台或订单里操作</small></h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn sm" id="pfReload">刷新列表</button>
+      <span class="hint" id="pfInfo" style="align-self:center">正在拉取…</span>
+    </div>
+    <div id="proofBox"></div>
+    <p class="hint" style="margin-top:10px">说明：凭证图走公共实时通道中转，跨手机能看；图片约 3 小时后自动失效、文字摘要约 12 小时。要长期留档，请在客服工作台把重要凭证另行保存。</p>
+  </div>
+</section>
 <section class="panel" data-panel="data"><div class="phead"><b>⚙ 数据与发布</b><span>数据地址、保存生效说明</span></div><div class="card">
     <h2>高级</h2>
     <div class="f"><label>data.json 直链（只读）</label><input id="dataUrl" readonly></div>
@@ -2743,7 +2755,7 @@ document.addEventListener('click', function(e){
 
 (function(){
   var drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
-  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理',tenants:'俱乐部代理',franchise:'做同款 / 卖程序',ranks:'打手等级',theme:'外观模板',channels:'聊天频道'};
+  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理',tenants:'俱乐部代理',franchise:'做同款 / 卖程序',ranks:'打手等级',theme:'外观模板',channels:'聊天频道',proofs:'凭证审核'};
   function openD(){drawer.classList.add('on');scrim.classList.add('on');}
   function closeD(){drawer.classList.remove('on');scrim.classList.remove('on');}
   document.getElementById('menuBtn').addEventListener('click',openD);
@@ -2764,6 +2776,7 @@ document.addEventListener('click', function(e){
     closeD();
     if(name==='dash') renderDash();
     if(name==='theme') renderTheme();
+    if(name==='proofs') renderProofs();
   }
   document.getElementById('dnav').addEventListener('click',function(e){
     var a=e.target.closest('.ditem'); if(a&&a.dataset.tab) go(a.dataset.tab);
@@ -2775,6 +2788,104 @@ document.addEventListener('click', function(e){
   go('dash');
 })();
 /* ---------- 快捷跳转面板（Ctrl/⌘ + K）与侧栏搜索 ---------- */
+/* ---------- 凭证审核（跨手机从公共实时通道拉取打手上交的凭证） ---------- */
+var PROOF_SRV = ['https://ntfy.envs.net','https://ntfy.mzte.de'];
+var PROOF_TOPIC = 'jm9m-proof';
+function renderProofs(){
+  var box = document.getElementById('proofBox'), info = document.getElementById('pfInfo');
+  if(!box) return;
+  box.innerHTML = '<div class="hint">正在拉取凭证…</div>';
+  var i = 0;
+  function tryNext(){
+    if(i >= PROOF_SRV.length){
+      box.innerHTML = '<div class="hint" style="color:#b91c1c">拉取失败，检查网络后点「刷新列表」重试。</div>';
+      if(info) info.textContent = '拉取失败';
+      return;
+    }
+    var srv = PROOF_SRV[i++];
+    fetch(srv + '/' + PROOF_TOPIC + '/json?poll=1&since=24h')
+      .then(function(r){ if(!r.ok) throw 0; return r.text(); })
+      .then(function(txt){
+        var rows = String(txt||'').split('\n').filter(function(l){ return l.trim(); }).map(function(l){
+          try{ return JSON.parse(l); }catch(e){ return null; }
+        }).filter(function(d){ return d && d.event === 'message'; });
+        var list = [];
+        rows.forEach(function(d){
+          try{
+            var p = JSON.parse(d.message || '{}');
+            if(p && p.k === 'proof'){ p._t = (d.time||0) * 1000; list.push(p); }
+          }catch(e){}
+        });
+        list.sort(function(a,b){ return b._t - a._t; });
+        if(info) info.textContent = '最近 24 小时 ' + list.length + ' 条凭证';
+        if(!list.length){
+          box.innerHTML = '<div class="hint">还没有打手上交凭证。打手在「我的接单」点完成、传了截图之后，这里就会出现。</div>';
+          return;
+        }
+        window.__pfRows = list;
+        box.innerHTML = list.map(function(p, idx){
+          var imgs = (p.imgs || []).filter(Boolean);
+          var when = new Date(p._t || p.at || Date.now()).toLocaleString('zh-CN', { hour12: false });
+          return '<div style="border:1px solid #eceae7;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff">' +
+            '<div><b>' + esc(p.no || '无单号') + '</b> <span style="color:#6b7280">' + esc(p.title || '') + '</span>' +
+              '<div class="hint">' + esc(p.staff || '打手') + ' · ' + esc(when) + (p.account ? (' · ' + esc(p.account)) : '') + '</div></div>' +
+            '<div style="margin:8px 0;color:#333;font-size:13px;white-space:pre-wrap;line-height:1.6">' + esc(p.note || '') + '</div>' +
+            (imgs.length
+              ? '<div style="display:flex;gap:8px;flex-wrap:wrap">' + imgs.map(function(u){
+                  return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" style="width:100px;height:100px;object-fit:cover;border-radius:9px;border:1px solid #eceae7" alt="凭证"></a>';
+                }).join('') + '</div>'
+              : '<div class="hint" style="color:#b45309">这条只有文字说明，没有截图</div>') +
+            '<div style="margin-top:9px;display:flex;gap:8px;flex-wrap:wrap">' +
+              '<button class="btn sm" data-pfpass="' + idx + '">通过</button>' +
+              '<button class="btn ghost sm" data-pfrej="' + idx + '">驳回</button>' +
+              '<button class="btn ghost sm" data-copyproof="' + esc((p.no||'') + ' ' + (p.staff||'') + ' ' + (p.note||'')) + '">复制凭证信息</button>' +
+            '</div>' +
+            '</div>';
+        }).join('');
+      })
+      .catch(function(){ tryNext(); });
+  }
+  tryNext();
+}
+function sendProofAudit(p, pass, note){
+  var body = JSON.stringify({ k:'audit', id:p.id || '', no:p.no || '', pass:!!pass, note:note || '', by:'店主', at:Date.now() });
+  var i = 0;
+  function go(){
+    if(i >= PROOF_SRV.length){ if(window.toast) toast('发送失败，检查网络'); return; }
+    var srv = PROOF_SRV[i++];
+    fetch(srv + '/' + PROOF_TOPIC, { method:'POST', body: body })
+      .then(function(r){ if(!r.ok) throw 0; if(window.toast) toast(pass ? '已发出「通过」，打手手机会收到' : '已发出「驳回」，打手手机会收到'); })
+      .catch(function(){ go(); });
+  }
+  go();
+}
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if(t && t.id === 'pfReload'){ renderProofs(); return; }
+  var pp = t && t.closest ? t.closest('[data-pfpass]') : null;
+  if(pp){
+    var p1 = (window.__pfRows || [])[+pp.getAttribute('data-pfpass')];
+    if(p1){ pp.disabled = true; sendProofAudit(p1, true, ''); }
+    return;
+  }
+  var pr = t && t.closest ? t.closest('[data-pfrej]') : null;
+  if(pr){
+    var p2 = (window.__pfRows || [])[+pr.getAttribute('data-pfrej')];
+    if(!p2) return;
+    var why = window.prompt('驳回原因（打手能看到，至少 2 个字）', '截图看不出完成，请补结算页');
+    if(why == null) return;
+    why = String(why).trim();
+    if(why.length < 2){ if(window.toast) toast('原因太短'); return; }
+    pr.disabled = true; sendProofAudit(p2, false, why);
+    return;
+  }
+  var cp = t && t.closest ? t.closest('[data-copyproof]') : null;
+  if(cp){
+    var txt = cp.getAttribute('data-copyproof') || '';
+    try{ navigator.clipboard.writeText(txt); if(window.toast) toast('已复制'); }catch(err){}
+  }
+});
+
 function menuItems(){
   var out=[];
   Array.prototype.forEach.call(document.querySelectorAll('#dnav .ditem'),function(a){

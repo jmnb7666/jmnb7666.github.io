@@ -1016,6 +1016,33 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
 .chanview .chbar .lk.wait i{background:#F0A93B;box-shadow:0 0 8px #F0A93B}
 .chanview .chbar .lk.off{color:#9A9088}
 .chanview .chbar .lk.off i{background:#B9AFA6;box-shadow:none;animation:none}
+/* 完成凭证（打手端） */
+.proofblk{margin-top:10px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);border-radius:12px;padding:10px 11px}
+.proofblk .ttl{font-size:12px;font-weight:800;color:#2b2320;margin-bottom:7px}
+.proofblk .thumbs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px}
+.proofthumb{width:78px;height:78px;border-radius:9px;object-fit:cover;border:1px solid rgba(0,0,0,.06);cursor:zoom-in}
+.proofblk .nt{font-size:12.5px;color:#4a4038;line-height:1.55;white-space:pre-wrap}
+.proofblk .tm{font-size:11px;color:#9a9088;margin-top:6px}
+.proofblk .rjc{margin-top:7px;font-size:12px;color:#be123c;background:rgba(225,29,72,.08);border-radius:8px;padding:6px 8px}
+.zoombox{position:fixed;inset:0;z-index:9999;background:rgba(12,10,9,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.zoombox img{max-width:100%;max-height:100%;border-radius:12px}
+.pfsheet{position:fixed;inset:0;z-index:9000;background:rgba(20,16,14,.42);display:flex;align-items:flex-end;justify-content:center}
+.pfsheet .box{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 18px;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.pfsheet .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.pfsheet .hd b{font-size:15.5px}
+.pfsheet .hd .x{width:28px;height:28px;border-radius:50%;background:#f1eeea;color:#6b615a;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
+.pfsheet .tip{font-size:12px;color:#9a6a3a;background:#fff7ea;border-radius:9px;padding:8px 10px;margin:8px 0 12px;line-height:1.5}
+.pfsheet .tip b{color:#b45309}
+.pfsheet .slots{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.pfsheet .slot{width:82px;height:82px;border-radius:11px;background:#f6f3ef;border:1.5px dashed #d9d2c9;display:flex;align-items:center;justify-content:center;font-size:22px;color:#b9b0a6;cursor:pointer;position:relative;overflow:hidden;background-size:cover;background-position:center}
+.pfsheet .slot.filled{border-style:solid;border-color:rgba(0,0,0,.06)}
+.pfsheet .slot .del{position:absolute;right:3px;top:3px;width:19px;height:19px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.pfsheet label.lb{font-size:12px;font-weight:800;color:#2b2320;display:block;margin-bottom:6px}
+.pfsheet textarea{width:100%;min-height:78px;border:1px solid #e6e1db;border-radius:11px;padding:10px;font-size:13px;font-family:inherit;resize:vertical;box-sizing:border-box}
+.pfsheet .cnt{font-size:11px;color:#9a9088;margin-top:5px;text-align:right}
+.pfsheet .go{width:100%;margin-top:12px;height:44px;border-radius:12px;border:0;background:linear-gradient(135deg,#ff6a4d,#e11d48);color:#fff;font-size:15px;font-weight:800;letter-spacing:.5px}
+.pfsheet .go[disabled]{background:#e8e3dd;color:#a89f96}
+
 .chanview .chanbody{flex:1;overflow-y:auto;padding:14px 12px 18px;display:flex;flex-direction:column;gap:14px}
 .chanview .cwho{font-size:10px;color:#9a9188;margin-top:4px;padding:0 2px}
 .chanview .cm.me .cwho{text-align:right}
@@ -1442,7 +1469,9 @@ var PRESET = {
       gameId: o.gameId || '', remark: o.remark || '',
       paidAt: o.paidAt || 0, grabbedAt: o.grabbedAt || 0,
       startedAt: o.startedAt || 0, doneAt: o.doneAt || 0,
-      payMethod: o.payMethod || '', refunded: o.refunded || 0
+      payMethod: o.payMethod || '', refunded: o.refunded || 0,
+      staffAccount: o.staffAccount || '', grabbedBy: o.grabbedBy || '',
+      proof: o.proof || null
     };
   }
 
@@ -1913,7 +1942,8 @@ var PRESET = {
       return Promise.resolve(DB.orders.filter(function (o) { return o.staffAccount === account; }).map(function (o) {
         return { id: o.id, orderNo: o.orderNo, title: o.title, payAmount: o.payAmount, status: o.status,
           gameId: o.gameId || '', createdAt: o.createdAt, grabbedAt: o.grabbedAt || 0,
-          startedAt: o.startedAt || 0, doneAt: o.doneAt || 0 };
+          startedAt: o.startedAt || 0, doneAt: o.doneAt || 0, proof: o.proof || null,
+          staffAccount: o.staffAccount || '' };
       }).sort(function (a, b) { return (b.grabbedAt || b.createdAt) - (a.grabbedAt || a.createdAt); }));
     },
     staffGrab: function (id, staff) {
@@ -1935,17 +1965,44 @@ var PRESET = {
       fire('jm:orders-changed');
       return Promise.resolve({ ok: true });
     },
-    staffDone: function (id, account) {
+    staffDone: function (id, account, proof) {
       var o = DB.orders.filter(function (x) { return x.id === id; })[0];
       if (!o || o.staffAccount !== account) return Promise.reject(new Error('订单不存在'));
-      o.status = 'done'; o.doneAt = now(); save();
-      DB.staffStats = DB.staffStats || {};
-      DB.staffStats[account] = (DB.staffStats[account] || 0) + 1;
-      pushNotice('订单完成', '「' + (o.title || '') + '」已完成，完成时间 ' + new Date().toLocaleString('zh-CN', { hour12: false }) + '。', 'done:' + o.id);
-      notifyWx('【已完成】' + (o.title || '') + ' ' + (o.orderNo || '') +
-        '\n完成时间 ' + new Date().toLocaleString('zh-CN', { hour12: false }));
+      if (o.status !== 'doing') return Promise.reject(new Error('这一单不在服务中，不能提交完成'));
+      proof = proof || {};
+      var note = String(proof.note || '').trim();
+      var imgs = (proof.imgs || []).filter(Boolean).slice(0, 3);
+      var urls = (proof.urls || []).filter(Boolean).slice(0, 3);
+      if (!imgs.length && !urls.length) return Promise.reject(new Error('必须上传至少 1 张完成凭证截图'));
+      if (note.length < 5) return Promise.reject(new Error('完成凭证要写清楚，至少 5 个字'));
+      o.proof = { note: note, imgs: imgs, urls: urls, at: now(), audit: 'pending', auditNote: '', auditAt: 0 };
+      o.status = 'reviewing'; o.doneAt = now(); save();
+      pushNotice('凭证已上交', '「' + (o.title || '') + '」的完成凭证已提交，等店主/客服审核通过后计入完成。', 'proof:' + o.id + ':' + now());
+      notifyWx('【凭证待审】' + (o.orderNo || '') + ' ' + (o.title || '') + '\n打手：' + (o.grabbedBy || '') + '\n说明：' + note);
       fire('jm:orders-changed');
-      return Promise.resolve({ ok: true, doneAt: o.doneAt });
+      fire('jm:proof-changed');
+      return Promise.resolve({ ok: true, doneAt: o.doneAt, status: o.status });
+    },
+    auditProof: function (id, pass, note, by) {
+      var o = DB.orders.filter(function (x) { return x.id === id; })[0];
+      if (!o) return Promise.reject(new Error('订单不存在'));
+      if (!o.proof) return Promise.reject(new Error('这一单还没有凭证'));
+      o.proof.audit = pass ? 'passed' : 'reject';
+      o.proof.auditNote = String(note || '').trim();
+      o.proof.auditAt = now();
+      o.proof.auditBy = by || '店主';
+      if (pass) {
+        o.status = 'done';
+        if (!o.doneAt) o.doneAt = now();
+        DB.staffStats = DB.staffStats || {};
+        if (!o.staffCounted) { o.staffCounted = 1; DB.staffStats[o.staffAccount] = (DB.staffStats[o.staffAccount] || 0) + 1; }
+        pushNotice('凭证通过', '「' + (o.title || '') + '」凭证已通过，这单算完成了。', 'pass:' + o.id + ':' + now());
+      } else {
+        o.status = 'doing';
+        pushNotice('凭证被驳回', '「' + (o.title || '') + '」凭证被驳回：' + (o.proof.auditNote || '请重新上传完成截图') + '。请重交后再提交。', 'rej:' + o.id + ':' + now());
+      }
+      save(); fire('jm:orders-changed'); fire('jm:proof-changed');
+      return Promise.resolve({ ok: true, status: o.status });
     },
     staffStats: function (account) {
       DB.staffStats = DB.staffStats || {};
@@ -1976,7 +2033,8 @@ var PRESET = {
         waiting: list.filter(function (o) { return o.status === 'waiting'; }).length,
         doing: list.filter(function (o) { return o.status === 'grabbed' || o.status === 'doing'; }).length,
         done: list.filter(function (o) { return o.status === 'done'; }).length,
-        refund: list.filter(function (o) { return Number(o.applyRefundStatus) === 1 && Number(o.applyRefundResult) === 0; }).length
+        refund: list.filter(function (o) { return Number(o.applyRefundStatus) === 1 && Number(o.applyRefundResult) === 0; }).length,
+        proof: list.filter(function (o) { return o.proof && o.proof.audit === 'pending'; }).length
       });
     },
     staffNoticeRead: function () {
@@ -2189,7 +2247,7 @@ var PRESET = {
 
   const ORDER_STATUS = {
     pending_pay: '待支付', pending_verify: '待核验', waiting: '待接单',
-    grabbed: '已接单', doing: '服务中', done: '已完成',
+    grabbed: '已接单', doing: '服务中', reviewing: '凭证待审', done: '已完成',
     cancelled: '已取消', rejected: '已驳回'
   };
   const REFUND_STATUS = { 0: '', 1: '退款处理中', 2: '已退款' };
@@ -3990,6 +4048,7 @@ var PRESET = {
     if (ST.timer) clearInterval(ST.timer);
     ST.timer = setInterval(() => { if (document.getElementById('staffDesk')) sdRefresh(); }, 20000);
     staffNoticeUnread();
+    proofWatch();
   }
 
   function closeStaffDesk() {
@@ -4113,14 +4172,31 @@ var PRESET = {
         '<div class="sdstats"><div class="sdstat"><b>' + (st.all || 0) + '</b><span>全部订单</span></div>' +
           '<div class="sdstat"><b>' + (st.doing || 0) + '</b><span>进行中</span></div>' +
           '<div class="sdstat"><b>' + (st.done || 0) + '</b><span>已完成</span></div>' +
-          '<div class="sdstat"><b>' + (st.refund || 0) + '</b><span>退款待审</span></div></div>' +
+          '<div class="sdstat"><b>' + (st.proof || 0) + '</b><span>凭证待审</span></div></div>' +
         (orders.length ? orders.map((o) => {
           const s = statusText(o);
+          const pf = o.proof;
+          let pfHtml = '';
+          if (pf) {
+            const imgs = (pf.imgs || []).length
+              ? '<div class="thumbs">' + pf.imgs.map((u, i) => '<img class="proofthumb" src="' + esc(u) + '" data-zoom="' + esc(u) + '" alt="凭证">').join('') + '</div>'
+              : ((pf.urls || []).length ? '<div class="thumbs">' + pf.urls.map((u) => '<a class="proofthumb" href="' + esc(u) + '" target="_blank" style="display:flex;align-items:center;justify-content:center;font-size:11px;color:#be123c;background:#fff1f2;text-decoration:none">看凭证图</a>').join('') + '</div>' : '<div class="m" style="color:#b45309">打手只交了文字，没有图</div>');
+            pfHtml = '<div class="proofblk">' +
+              '<div class="ttl">完成凭证 ' + (pf.audit === 'passed' ? '<span style="color:#15803d">已通过</span>' : (pf.audit === 'reject' ? '<span style="color:#be123c">已驳回</span>' : '<span style="color:#b45309">待审核</span>')) + '</div>' +
+              imgs +
+              '<div class="nt">' + esc(pf.note || '') + '</div>' +
+              '<div class="tm">' + esc(o.grabbedBy || '') + ' · 上交 ' + (fmtTime(pf.at) || '—') + '</div>' +
+              (pf.audit === 'pending' ? '<div class="act" style="margin-top:9px">' +
+                '<button class="btn red sm" data-kfpass="' + esc(o.id) + '" style="flex:1">通过</button>' +
+                '<button class="btn line sm" data-kfrej="' + esc(o.id) + '" style="flex:1">驳回</button></div>' : '') +
+              (pf.auditNote ? '<div class="rjc">驳回原因：' + esc(pf.auditNote) + '</div>' : '') +
+              '</div>';
+          }
           return '<div class="scard" data-kforder="' + esc(o.id) + '">' +
             '<div class="t">' + esc(o.title || '订单') + '<em class="' + (s.cls || '') + '">' + esc(s.text) + '</em></div>' +
             '<div class="m">' + esc(o.orderNo || '') + ' · ¥' + money(o.payAmount || 0) +
-              (o.gameId ? (' · 游戏ID ' + esc(o.gameId)) : '') + '</div>' +
-            '<div class="m" style="color:#9aa1ae">' + (fmtTime(o.createdAt) || '') + ' · 点开看详情</div></div>';
+              (o.gameId ? (' · 游戏ID ' + esc(o.gameId)) : '') + (o.grabbedBy ? (' · ' + esc(o.grabbedBy)) : '') + '</div>' +
+            '<div class="m" style="color:#9aa1ae">' + (fmtTime(o.createdAt) || '') + '</div>' + pfHtml + '</div>';
         }).join('') : '<div class="sd-empty">还没有订单</div>');
     }
 
@@ -4160,7 +4236,47 @@ var PRESET = {
     }
   }
 
+  function kefuReject(id) {
+    const box = document.createElement('div');
+    box.className = 'pfsheet';
+    box.innerHTML = '<div class="box"><div class="hd"><b>驳回凭证</b><span class="x" data-pfclose>✕</span></div>' +
+      '<div class="tip">驳回后这一单会退回「服务中」，打手必须重新交凭证。</div>' +
+      '<label class="lb">驳回原因（打手能看到）</label>' +
+      '<textarea id="rjNote" maxlength="120" placeholder="例如：截图看不出完成，请补结算页"></textarea>' +
+      '<button class="go" id="rjGo" disabled>确认驳回</button></div>';
+    document.body.appendChild(box);
+    const n = box.querySelector('#rjNote'), g = box.querySelector('#rjGo');
+    n.addEventListener('input', () => { const ok = n.value.trim().length >= 2; g.disabled = !ok; g.textContent = ok ? '确认驳回' : '原因至少写 2 个字'; });
+    box.querySelector('[data-pfclose]').addEventListener('click', () => box.remove());
+    box.addEventListener('click', (ev) => { if (ev.target === box) box.remove(); });
+    g.addEventListener('click', async () => {
+      g.disabled = true; g.textContent = '驳回中…';
+      try {
+        await Api.auditProof(id, false, n.value.trim(), (KT.agent && KT.agent.name) || '客服');
+        box.remove(); toast('已驳回，打手会收到原因'); await kefuRefresh();
+      } catch (err) { toast(err.message); g.disabled = false; }
+    });
+  }
   function onKefuClick(e) {
+    const zt = e.target.closest('[data-zoom]');
+    if (zt) {
+      const big = document.createElement('div');
+      big.className = 'zoombox';
+      big.innerHTML = '<img src="' + esc(zt.getAttribute('data-zoom')) + '">';
+      big.addEventListener('click', () => big.remove());
+      document.body.appendChild(big);
+      return;
+    }
+    const ps = e.target.closest('[data-kfpass]');
+    if (ps) {
+      ps.disabled = true; ps.textContent = '通过中…';
+      Api.auditProof(ps.getAttribute('data-kfpass'), true, '', (KT.agent && KT.agent.name) || '客服')
+        .then(() => { toast('已通过，这单算完成'); return kefuRefresh(); })
+        .catch((err) => { ps.disabled = false; toast(err.message); });
+      return;
+    }
+    const rj = e.target.closest('[data-kfrej]');
+    if (rj) { kefuReject(rj.getAttribute('data-kfrej')); return; }
     if (e.target.closest('[data-kfclose]')) { closeKefuDesk(); return; }
     if (e.target.closest('[data-kfout]')) {
       confirmBox('退出客服后台？下次要用账号密码重新登录。', () => {
@@ -4254,7 +4370,7 @@ var PRESET = {
       const tPool = d.querySelector('[data-sdt="pool"]'), tMine = d.querySelector('[data-sdt="mine"]'), tNt = d.querySelector('[data-sdt="notice"]');
       const badge = (el2, n) => { if (!el2) return; const old = el2.querySelector('i'); if (n > 0) { if (old) old.textContent = n; else el2.insertAdjacentHTML('beforeend', '<i>' + n + '</i>'); } else if (old) old.remove(); };
       badge(tPool, (ST.pool || []).length);
-      badge(tMine, (ST.mine || []).filter((o) => o.status === 'grabbed' || o.status === 'doing').length);
+      badge(tMine, (ST.mine || []).filter((o) => o.status === 'grabbed' || o.status === 'doing' || o.status === 'reviewing').length);
       badge(tNt, unread);
     }
     sdPool(); sdMine(); sdNotice(); sdProf();
@@ -4281,6 +4397,7 @@ var PRESET = {
   function sdStatusTag(st) {
     if (st === 'grabbed') return '<em class="on">已接单</em>';
     if (st === 'doing') return '<em class="on">服务中</em>';
+    if (st === 'reviewing') return '<em class="wait">凭证待审</em>';
     if (st === 'done') return '<em class="done">已完成</em>';
     if (st === 'cancelled') return '<em class="done">已取消</em>';
     return '<em>' + esc(ORDER_STATUS[st] || st) + '</em>';
@@ -4290,12 +4407,28 @@ var PRESET = {
     const box = document.getElementById('sdMine');
     if (!box) return;
     const rows = ST.mine || [];
-    const active = rows.filter((o) => o.status === 'grabbed' || o.status === 'doing');
+    const active = rows.filter((o) => o.status === 'grabbed' || o.status === 'doing' || o.status === 'reviewing');
     const done = rows.filter((o) => o.status === 'done' || o.status === 'cancelled');
+    const proofBox = (o) => {
+      const p = o.proof;
+      if (!p) return '';
+      const st = p.audit === 'passed' ? '<span style="color:#15803d">凭证已通过</span>'
+        : (p.audit === 'reject' ? '<span style="color:#be123c">凭证被驳回</span>' : '<span style="color:#b45309">凭证待审核</span>');
+      const imgs = (p.imgs || []).length ? (p.imgs || []).map((u, i) =>
+        '<img class="proofthumb" src="' + esc(u) + '" data-zoom="' + esc(u) + '" alt="凭证' + (i + 1) + '">').join('') : '';
+      return '<div class="proofblk">' +
+        '<div class="ttl">完成凭证 ' + st + '</div>' +
+        (imgs ? '<div class="thumbs">' + imgs + '</div>' : '') +
+        '<div class="nt">' + esc(p.note || '') + '</div>' +
+        '<div class="tm">上交 ' + (fmtTime(p.at) || '—') + (p.auditAt ? (' · 审核 ' + fmtTime(p.auditAt)) : '') + '</div>' +
+        (p.auditNote ? '<div class="rjc">驳回原因：' + esc(p.auditNote) + '</div>' : '') +
+        '</div>';
+    };
     const card = (o) => {
       let btns = '';
       if (o.status === 'grabbed') btns = '<div class="act"><button class="btn red sm" data-sstart="' + esc(o.id) + '" style="flex:1">开始服务</button></div>';
-      else if (o.status === 'doing') btns = '<div class="act"><button class="btn red sm" data-sdone="' + esc(o.id) + '" style="flex:1">完成这一单</button></div>';
+      else if (o.status === 'doing') btns = '<div class="act"><button class="btn red sm" data-sdone="' + esc(o.id) + '" style="flex:1">' + (o.proof && o.proof.audit === 'reject' ? '重交凭证并完成' : '完成这一单（需交凭证）') + '</button></div>';
+      else if (o.status === 'reviewing') btns = '<div class="act"><button class="btn line sm" disabled style="flex:1">凭证已交，等审核</button></div>';
       return '<div class="scard"><div class="t">' + esc(o.title || '订单') + sdStatusTag(o.status) + '</div>' +
         '<div class="m">' + esc(o.orderNo || '') + ' · 金额 <b>¥' + money(o.payAmount) + '</b>' +
         (o.gameId ? ' · 游戏ID ' + esc(o.gameId) : '') + '</div>' +
@@ -4304,7 +4437,7 @@ var PRESET = {
           '<div><span>接单时间</span><b>' + (fmtTime(o.grabbedAt) || '—') + '</b></div>' +
           '<div><span>开始时间</span><b>' + (fmtTime(o.startedAt) || '—') + '</b></div>' +
           '<div><span>完成时间</span><b>' + (fmtTime(o.doneAt) || (o.status === 'done' ? '—' : '待完成')) + '</b></div>' +
-        '</div>' + btns + '</div>';
+        '</div>' + proofBox(o) + btns + '</div>';
     };
     box.innerHTML =
       '<div class="sdstats">' +
@@ -4393,6 +4526,151 @@ var PRESET = {
     Api.staffNotices().then((ls) => { ST.notices = ls || []; sdPaint(); }).catch(() => {});
   }
 
+  /* ---------------- 完成凭证（必须上传） ---------------- */
+  const PROOF_SRV = ['https://ntfy.envs.net','https://ntfy.mzte.de'];
+  const PROOF_TOPIC = 'jm9m-proof';
+  function dataUrlBlob(d) {
+    const arr = String(d || '').split(',');
+    const mime = (arr[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+    const bin = atob(arr[1] || '');
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+  async function proofUploadImgs(list) {
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      let got = '';
+      for (let k = 0; k < PROOF_SRV.length && !got; k++) {
+        try {
+          const r = await fetch(PROOF_SRV[k] + '/' + PROOF_TOPIC, {
+            method: 'PUT', body: dataUrlBlob(list[i]),
+            headers: { 'Filename': 'proof-' + Date.now() + '-' + i + '.jpg' }
+          });
+          if (!r.ok) continue;
+          const j = await r.json();
+          if (j && j.attachment && j.attachment.url) got = j.attachment.url;
+        } catch (err) { /* 换下一个节点 */ }
+      }
+      if (got) out.push(got);
+    }
+    return out;
+  }
+  async function proofPublish(o, proof, staff) {
+    const body = JSON.stringify({
+      k: 'proof', id: o.id, no: o.orderNo || '', title: o.title || '',
+      staff: fullName((staff && staff.name) || '打手'), account: (staff && staff.account) || '',
+      note: proof.note, imgs: proof.urls || [], at: Date.now()
+    });
+    for (let k = 0; k < PROOF_SRV.length; k++) {
+      try {
+        const r = await fetch(PROOF_SRV[k] + '/' + PROOF_TOPIC, { method: 'POST', body: body });
+        if (r.ok) return true;
+      } catch (err) { /* 换节点 */ }
+    }
+    return false;
+  }
+  var proofES = null, proofSeen = {};
+  function proofWatch() {
+    if (proofES || !ST.staff) return;
+    try {
+      proofES = new EventSource(PROOF_SRV[0] + '/' + PROOF_TOPIC + '/sse');
+      proofES.onmessage = function (e) {
+        try {
+          const d = JSON.parse(e.data);
+          if (!d || d.event !== 'message' || !d.id || proofSeen[d.id]) return;
+          proofSeen[d.id] = 1;
+          const p = JSON.parse(d.message || '{}');
+          if (!p || p.k !== 'audit') return;
+          const mine = (ST.mine || []).filter((o) => (p.id && o.id === p.id) || (p.no && o.orderNo === p.no))[0];
+          if (!mine) return;
+          Api.auditProof(mine.id, !!p.pass, p.note || '', p.by || '店主').then(() => {
+            toast(p.pass ? '凭证已通过，这单算完成' : ('凭证被驳回：' + (p.note || '请重交')));
+            sdRefresh();
+          }).catch(() => {});
+        } catch (err) { /* ignore */ }
+      };
+      proofES.onerror = function () {
+        try { proofES.close(); } catch (e) {}
+        proofES = null;
+        setTimeout(() => { if (ST.staff) proofWatch(); }, 8000);
+      };
+    } catch (e) { proofES = null; }
+  }
+
+  function openProofSheet(id) {
+    const o = (ST.mine || []).filter((x) => x.id === id)[0];
+    if (!o) { toast('订单不见了，刷新看看'); return; }
+    const imgs = [];
+    const box = document.createElement('div');
+    box.className = 'pfsheet';
+    box.innerHTML =
+      '<div class="box">' +
+        '<div class="hd"><b>上交完成凭证</b><span class="x" data-pfclose>✕</span></div>' +
+        '<div class="m" style="font-size:12.5px;color:#8a7f76">' + esc((o.orderNo || '') + ' · ' + (o.title || '')) + '</div>' +
+        '<div class="tip"><b>没有凭证不能交单。</b>至少上传 1 张完成截图（战绩/结算/服务画面都行），并写清楚做了什么。审核通过后这一单才算完成、才计入业绩。</div>' +
+        '<label class="lb">完成截图 <b style="color:#e11d48">*</b>（最多 3 张）</label>' +
+        '<div class="slots" id="pfSlots"></div>' +
+        '<label class="lb">完成说明 <b style="color:#e11d48">*</b></label>' +
+        '<textarea id="pfNote" maxlength="200" placeholder="例如：已带老板撤离成功，本局战利品约 180 万，用时 12 分钟"></textarea>' +
+        '<div class="cnt"><span id="pfNoteN">0</span>/200</div>' +
+        '<button class="go" id="pfGo" disabled>先上传凭证截图</button>' +
+      '</div>';
+    document.body.appendChild(box);
+    document.body.style.overflow = 'hidden';
+    const slots = box.querySelector('#pfSlots');
+    const note = box.querySelector('#pfNote');
+    const go = box.querySelector('#pfGo');
+    function paintSlots() {
+      let h = '';
+      for (let i = 0; i < 3; i++) {
+        const v = imgs[i];
+        h += '<div class="slot' + (v ? ' filled' : '') + '" data-slot="' + i + '"' + (v ? ' style="background-image:url(\'' + v + '\')"' : '') + '>' +
+          (v ? '<span class="del" data-del="' + i + '">✕</span>' : '＋') + '</div>';
+      }
+      slots.innerHTML = h;
+    }
+    function sync() {
+      const n = (note.value || '').trim().length;
+      box.querySelector('#pfNoteN').textContent = n;
+      const okImg = imgs.filter(Boolean).length > 0;
+      const okNote = n >= 5;
+      go.disabled = !(okImg && okNote);
+      go.textContent = !okImg ? '先上传凭证截图' : (!okNote ? '说明至少写 5 个字' : '提交凭证，完成交单');
+    }
+    paintSlots(); sync();
+    note.addEventListener('input', sync);
+    slots.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-del]');
+      if (del) { imgs[+del.getAttribute('data-del')] = ''; paintSlots(); sync(); return; }
+      const sl = e.target.closest('[data-slot]');
+      if (!sl) return;
+      const i = +sl.getAttribute('data-slot');
+      if (imgs[i]) return;
+      UI.pickImage(900, (url) => { imgs[i] = url; paintSlots(); sync(); });
+    });
+    box.querySelector('[data-pfclose]').addEventListener('click', () => { box.remove(); document.body.style.overflow = ''; });
+    box.addEventListener('click', (e) => { if (e.target === box) { box.remove(); document.body.style.overflow = ''; } });
+    go.addEventListener('click', async () => {
+      const list = imgs.filter(Boolean);
+      if (!list.length) { toast('必须上传至少 1 张凭证截图'); return; }
+      const txt = (note.value || '').trim();
+      if (txt.length < 5) { toast('完成说明至少写 5 个字'); return; }
+      go.disabled = true; go.textContent = '正在上交凭证…';
+      const urls = await proofUploadImgs(list);
+      try {
+        await Api.staffDone(o.id, ST.staff.account, { note: txt, imgs: list, urls: urls });
+        proofPublish(o, { note: txt, urls: urls }, ST.staff);
+        box.remove(); document.body.style.overflow = '';
+        toast('凭证已上交，等审核通过就算完成');
+        await sdRefresh();
+      } catch (err) {
+        toast(err.message || '上交失败，重试');
+        go.disabled = false; sync();
+      }
+    });
+  }
+
   function onStaffClick(e) {
     const t = e.target.closest('[data-sdclose]');
     if (t) { closeStaffDesk(); return; }
@@ -4434,13 +4712,14 @@ var PRESET = {
       return;
     }
     const dn = e.target.closest('[data-sdone]');
-    if (dn) {
-      confirmBox('确认这一单已经服务完成？完成后会记录完成时间。', () => {
-        dn.disabled = true;
-        Api.staffDone(dn.getAttribute('data-sdone'), ST.staff.account)
-          .then(() => { toast('已完成，完成时间已记录'); return sdRefresh(); })
-          .catch((err) => { dn.disabled = false; toast(err.message); });
-      });
+    if (dn) { openProofSheet(dn.getAttribute('data-sdone')); return; }
+    const zt = e.target.closest('[data-zoom]');
+    if (zt) {
+      const big = document.createElement('div');
+      big.className = 'zoombox';
+      big.innerHTML = '<img src="' + esc(zt.getAttribute('data-zoom')) + '">';
+      big.addEventListener('click', () => big.remove());
+      document.body.appendChild(big);
       return;
     }
   }
