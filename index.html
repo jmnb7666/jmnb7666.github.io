@@ -1139,6 +1139,9 @@ var PRESET = {
         if (d.wechat && typeof d.wechat === 'object') { for (var kw in d.wechat) { if (d.wechat[kw] !== undefined) P.wechat[kw] = d.wechat[kw]; } }
         if (d.service && typeof d.service === 'object') { for (var ks in d.service) { if (d.service[ks] !== undefined) P.service[ks] = d.service[ks]; } }
 
+        /* 总代理联系方式（前台「我的 → 做同款」用） */
+        window.__JM_PROXY = d.proxy || {};
+
         /* ---- 俱乐部子站（?t=t1001）：换品牌、判到期 ---- */
         try {
           var tq = String(location.search || '').match(/[?&]t=([^&]+)/);
@@ -2649,6 +2652,15 @@ var PRESET = {
     const qr = px.qr || '';
     const nm = px.name || '总代理';
     const isT = !!window.__JM_TENANT;
+    const TITLE = px.title || '想要一个跟这里一模一样的接单站？';
+    const DESC = px.desc || '总代理给你开一个独立子站：你的店名、你的商品、你的打手，跟这家站完全隔开。';
+    const FOOT = px.foot || '跟他说「我要做同款」，他会给你开子站、设密码，把后台入口和密码发你。';
+    const DEFPTS = ['独立链接：自己的一张店铺地址，发朋友圈、群里都能点',
+         '独立后台：总代理给你一个入口 + 密码，你自己上架商品、加打手、写公告',
+         '不用会技术：后台点点点就能改，改完点保存就上线',
+         '到期可控：按月 / 季 / 年买，到期自动停，续费就恢复'];
+    const _pp = Array.isArray(px.points) ? px.points : [];
+    const PTS = DEFPTS.map(function (d, i) { return (_pp[i] && String(_pp[i]).trim()) ? String(_pp[i]).trim() : d; });
 
     const li = function (t) {
       return '<div style="display:flex;gap:8px;font-size:12.5px;line-height:1.6;color:#3d4351;margin-bottom:7px">' +
@@ -2656,19 +2668,17 @@ var PRESET = {
     };
     let html =
       '<div style="border-radius:14px;padding:13px 14px;background:linear-gradient(118deg,#1c1c21,#401523 60%,#74122a);color:#fff">' +
-        '<div style="font-size:15.5px;font-weight:800">' + (isT ? '再开一家 / 升级套餐' : '想要一个跟这里一模一样的接单站？') + '</div>' +
+        '<div style="font-size:15.5px;font-weight:800">' + esc(isT ? (px.title ? TITLE : '再开一家 / 升级套餐') : TITLE) + '</div>' +
         '<div style="font-size:12px;opacity:.78;margin-top:6px;line-height:1.6">' +
-          (isT ? '续费、升级套餐、再开一家，都直接找总代理谈。' : '总代理给你开一个独立子站：你的店名、你的商品、你的打手，跟这家站完全隔开。') +
+          esc(isT && !px.desc ? '续费、升级套餐、再开一家，都直接找总代理谈。' : DESC) +
         '</div>' +
       '</div>' +
       '<div style="margin:14px 2px 0">' +
-        li('<b>独立链接</b>：自己的一张店铺地址，发朋友圈、群里都能点');
-    if (!isT) {
-      html += li('<b>独立后台</b>：总代理给你一个入口 + 密码，你自己上架商品、加打手、写公告');
-      html += li('<b>不用会技术</b>：后台点点点就能改，改完点保存就上线');
-    }
-    html += li('<b>到期可控</b>：按月 / 季 / 年买，到期自动停，续费就恢复');
-    html += '</div>';
+        PTS.map(function (t) {
+          var m = t.match(/^([^：:]{2,10})[：:](.*)$/);
+          return m ? li('<b>' + esc(m[1]) + '</b>：' + esc(m[2])) : li(esc(t));
+        }).join('') +
+      '</div>';
 
     if (!isT) {
       html += '<div style="margin-top:14px;border:1px solid #eceff4;border-radius:14px;overflow:hidden">' +
@@ -2689,8 +2699,7 @@ var PRESET = {
       html += '<div style="display:flex;gap:10px;margin-top:16px">' +
         '<button class="btn line block" data-close>先看看</button>' +
         '<button class="btn red block" id="frGo">' + (wx ? '复制微信，去加他' : '去联系在线客服') + '</button></div>';
-      html += '<div style="font-size:11px;color:#aab0bd;text-align:center;margin-top:10px;line-height:1.6">' +
-        '跟他说「我要做同款」，他会给你开子站、设密码，把后台入口和密码发你。</div>';
+      html += '<div style="font-size:11px;color:#aab0bd;text-align:center;margin-top:10px;line-height:1.6">' + esc(FOOT) + '</div>';
     } else {
       html += '<div style="display:flex;gap:10px;margin-top:16px"><button class="btn line block" data-close>知道啦</button>' +
         (wx ? '<button class="btn red block" id="frCopy">复制总代理微信</button>' : '<button class="btn red block" data-close>关闭</button>') + '</div>';

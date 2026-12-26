@@ -255,8 +255,9 @@ body.ro #cmdBtn{display:none}
     </div>
 
     <div class="dgroup open" data-group="proxy">
-      <div class="dgt">代理与子站 <em>›</em><span class="cnt">2</span></div>
+      <div class="dgt">代理与子站 <em>›</em><span class="cnt">3</span></div>
       <div class="dgc">
+        <a class="ditem sub" data-tab="franchise">做同款 / 卖程序<em class="hot">新</em></a>
         <a class="ditem sub" data-tab="tenants">俱乐部代理<em class="hot" style="background:#dcfce7;color:#15803d">新</em></a>
         <a class="ditem sub" data-tab="agent">分销管理</a>
       </div>
@@ -671,6 +672,7 @@ body.ro #cmdBtn{display:none}
     </details>
   </div>
 </section>
+<section class="panel" data-panel="franchise"><div class="phead"><b>✦ 做同款 / 卖程序</b><span>这里填的东西，会显示在前台「我的 → 做同款」里</span></div><div id="franchiseBody"></div></section>
 <section class="panel" data-panel="data"><div class="phead"><b>⚙ 数据与发布</b><span>数据地址、保存生效说明</span></div><div class="card">
     <h2>高级</h2>
     <div class="f"><label>data.json 直链（只读）</label><input id="dataUrl" readonly></div>
@@ -1423,6 +1425,14 @@ function collect(){
   if ($('proxyPhone')) data.proxy.phone = $('proxyPhone').value.trim();
   if ($('proxyWx')) data.proxy.wx = $('proxyWx').value.trim();
   if ($('proxyQr')) data.proxy.qr = $('proxyQr').value.trim();
+  if ($('frQr')) data.proxy.qr = $('frQr').value.trim();
+  if ($('frWx')) data.proxy.wx = $('frWx').value.trim();
+  if ($('frPhone')) data.proxy.phone = $('frPhone').value.trim();
+  if ($('frName')) data.proxy.name = $('frName').value.trim();
+  if ($('frTitle')) data.proxy.title = $('frTitle').value.trim();
+  if ($('frDesc')) data.proxy.desc = $('frDesc').value.trim();
+  if ($('frFoot')) data.proxy.foot = $('frFoot').value.trim();
+  data.proxy.points = [1,2,3,4].map(function(n){ var e=$('frP'+n); return e?e.value.trim():''; }).filter(Boolean);
   if ($('tenantApi')) data.tenantApi = $('tenantApi').value.trim();
   Object.keys(MODULES).forEach(function(k){ if(document.getElementById(k)) collectList(k); });
 }
@@ -1783,19 +1793,12 @@ function tenantTopHTML(){
     +'<div class="info" style="margin-top:10px">给俱乐部开通：填名字＋手机＋头像 → 自动生成编号 t1001 起的专属链接 → 把链接和到期日发给对方。到期后子站自动锁屏，只显示续费提示。</div>'
     +'</div>';
   h+='<div class="card"><h2>总代理信息 <small>子站锁屏页、「做同款」弹层里给人看的联系方式</small></h2>'
-    +'<div class="row">'
-    +'<div class="f"><label>总代理名称</label><input id="proxyName" value="'+esc(proxy.name||'玖米电竞')+'"></div>'
-    +'<div class="f"><label>手机号</label><input id="proxyPhone" value="'+esc(proxy.phone||'')+'" placeholder="13800000000"></div>'
-    +'<div class="f"><label>微信号</label><input id="proxyWx" value="'+esc(proxy.wx||'')+'" placeholder="jiumi888"></div>'
-    +'</div>'
-    +'<div class="f"><label>微信二维码 <small>填了之后前台「我的 → 做同款」弹层里直接显示，客人长按就能加你</small></label>'
-      +'<div style="display:flex;gap:8px;align-items:center">'
-        +'<input id="proxyQr" value="'+esc((proxy.qr)||'')+'" placeholder="点右边按钮上传，或粘图片地址">'
-        +'<button class="btn" type="button" data-upload="proxyQr">上传二维码</button>'
-      +'</div>'
-      +((proxy.qr)?('<div style="margin-top:8px"><img src="'+esc(proxy.qr)+'" style="width:96px;height:96px;object-fit:contain;border:1px solid #e9edf2;border-radius:10px;background:#fff"></div>'):'')
-    +'</div>'
-    +'<div class="info">前台「我的」页顶部有一条 <b>做同款 · 开自己的接单站</b>，客人点开就看到这里的联系人和微信二维码，跟你谈开店。</div>'
+    +'<div class="info">'
+      +'名称：<b>'+esc(proxy.name||'未填')+'</b>　·　微信：<b>'+(proxy.wx?esc(proxy.wx):'<span style="color:#c62828">未填</span>')+'</b>'
+      +'　·　电话：'+(proxy.phone?esc(proxy.phone):'未填')+'　·　二维码：'+(proxy.qr?'<span style="color:#1b8a4b">已上传</span>':'<span style="color:#c62828">未上传</span>')+'</div>'
+    +(proxy.qr?('<div style="margin-top:8px"><img src="'+esc(proxy.qr)+'" style="width:86px;height:86px;object-fit:contain;border:1px solid #e9edf2;border-radius:10px;background:#fff"></div>'):'')
+    +'<div style="margin-top:10px"><a class="btn" data-jump="franchise" href="javascript:void 0">去「做同款 / 卖程序」里填 / 改</a></div>'
+    +'<div style="margin-top:6px;color:#8b94a5;font-size:12.5px">微信和二维码填好，前台「我的 → 做同款」客人才能加到你。</div>'
     +'</div>';
 
   // —— 俱乐部自助上线（Cloudflare 中转）向导 ——
@@ -1927,6 +1930,8 @@ document.addEventListener('click', function(e){
     copyPlain(txt, '开通文案已复制，可直接发给客户');
     return;
   }
+  if(act==='fr-qr-clear'){ franchiseQrClear(); return; }
+  if(act==='fr-copy-txt'){ franchiseCopyTxt(); return; }
   if(act==='worker-copy'){ copyPlain(window.__WORKER_SRC||'', '中转代码已复制，去 Cloudflare 粘贴'); return; }
   if(act==='tenant-api-test'){
     var u=document.getElementById('tenantApi'); var url=u?String(u.value||'').trim():'';
@@ -2033,6 +2038,98 @@ function renderModule(k){
   }).join('');
 }
 
+
+/* ================= 做同款 / 卖程序 ================= */
+function renderFranchise(){
+  var box=document.getElementById('franchiseBody'); if(!box) return;
+  var px=data.proxy||{};
+  var pts=Array.isArray(px.points)?px.points:[];
+  var dig=function(t){ return String(t||'').replace(/[^\d]/g,''); };
+  var nom = function(n){ return (pts[n-1]||''); };
+
+  var h='';
+  h+='<div class="card"><h2>我的联系方式 <small>客人点前台「做同款」就会看到这些</small></h2>'
+    +'<div class="row">'
+      +'<div class="f"><label>对外称呼</label><input id="frName" value="'+esc(px.name||'玖米电竞')+'" placeholder="玖米电竞 · 总代理"></div>'
+      +'<div class="f"><label>微信号 <b style="color:var(--red)">＊</b></label><input id="frWx" value="'+esc(px.wx||'')+'" placeholder="jiumi888（填了才会显示复制按钮）"></div>'
+      +'<div class="f"><label>手机号</label><input id="frPhone" value="'+esc(px.phone||'')+'" placeholder="13800000000"></div>'
+    +'</div>'
+    +'<div class="f"><label>微信二维码 <b style="color:var(--red)">＊</b> <small>建议截图裁成方形，客人长按就能加你</small></label>'
+      +'<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">'
+        +'<div style="width:104px;height:104px;border:1px dashed var(--line);border-radius:12px;background:#fff center/contain no-repeat;'+(px.qr?('background-image:url(\''+esc(px.qr)+'\')'):'')+'" id="frQrBox">'
+          +(px.qr?'':'<div style="display:grid;place-items:center;height:100%;color:#a8b0bd;font-size:12px">未上传</div>')
+        +'</div>'
+        +'<div style="flex:1;min-width:200px">'
+          +'<input id="frQr" value="'+esc(px.qr||'')+'" placeholder="点下面按钮上传，或粘图片地址">'
+          +'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'
+            +'<button class="btn" type="button" data-upload="frQr">上传二维码</button>'
+            +'<button class="btn ghost" type="button" data-act="fr-qr-clear">清空</button>'
+          +'</div>'
+          +'<div class="hint" style="margin-top:6px">上传后会自动传到仓库 img/uploads/，保存并发布就生效。</div>'
+        +'</div>'
+      +'</div>'
+    +'</div>'
+    +'<div class="info">这三样是卖程序的关键：<b>微信号＋二维码</b>填好，客人点「做同款」才能加到你；不填只会显示「去找在线客服」，等于丢单。</div>'
+  +'</div>';
+
+  h+='<div class="card"><h2>弹层文案 <small>不改就用默认，改了立刻变成你自己的推销话术</small></h2>'
+    +'<div class="f"><label>大标题</label><input id="frTitle" value="'+esc(px.title||'')+'" placeholder="默认：想要一个跟这里一模一样的接单站？"></div>'
+    +'<div class="f"><label>开头说明</label><input id="frDesc" value="'+esc(px.desc||'')+'" placeholder="默认：总代理给你开一个独立子站：你的店名、你的商品、你的打手，跟这家站完全隔开。"></div>'
+    +'<div class="f"><label>卖点 1</label><input id="frP1" value="'+esc(nom(1))+'" placeholder="独立链接：自己的一张店铺地址，发朋友圈、群里都能点"></div>'
+    +'<div class="f"><label>卖点 2</label><input id="frP2" value="'+esc(nom(2))+'" placeholder="独立后台：总代理给你一个入口 + 密码，你自己上架商品、加打手、写公告"></div>'
+    +'<div class="f"><label>卖点 3</label><input id="frP3" value="'+esc(nom(3))+'" placeholder="不用会技术：后台点点点就能改，改完点保存就上线"></div>'
+    +'<div class="f"><label>卖点 4</label><input id="frP4" value="'+esc(nom(4))+'" placeholder="到期可控：按月 / 季 / 年买，到期自动停，续费就恢复"></div>'
+    +'<div class="f"><label>底部小字</label><input id="frFoot" value="'+esc(px.foot||'')+'" placeholder="默认：跟他说「我要做同款」，他会给你开子站、设密码，把后台入口和密码发你。"></div>'
+  +'</div>';
+
+  // 预览
+  var DEFPTS=['独立链接：自己的一张店铺地址，发朋友圈、群里都能点','独立后台：总代理给你一个入口 + 密码，你自己上架商品、加打手、写公告','不用会技术：后台点点点就能改，改完点保存就上线','到期可控：按月 / 季 / 年买，到期自动停，续费就恢复'];
+  var plist = DEFPTS.map(function(d,n){ return (pts[n] && String(pts[n]).trim()) ? String(pts[n]).trim() : d; });
+  h+='<div class="card"><h2>效果预览 <small>客人点「做同款」看到的样子</small></h2>'
+    +'<div style="max-width:360px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff">'
+      +'<div style="padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700;font-size:13.5px">做同款 · 开自己的店</div>'
+      +'<div style="padding:12px">'
+        +'<div style="border-radius:14px;padding:12px 13px;background:linear-gradient(118deg,#1c1c21,#401523 60%,#74122a);color:#fff">'
+          +'<div style="font-size:14.5px;font-weight:800">'+esc(px.title||'想要一个跟这里一模一样的接单站？')+'</div>'
+          +'<div style="font-size:11.5px;opacity:.78;margin-top:6px;line-height:1.6">'+esc(px.desc||'总代理给你开一个独立子站：你的店名、你的商品、你的打手，跟这家站完全隔开。')+'</div>'
+        +'</div>'
+        +'<div style="margin-top:10px">'
+        +plist.map(function(t){ return '<div style="display:flex;gap:7px;font-size:12px;line-height:1.6;color:#3d4351;margin-bottom:6px"><span style="color:#e11d48">·</span><span>'+esc(t)+'</span></div>'; }).join('')
+        +'</div>'
+        +'<div style="margin-top:10px;border:1px solid #eceff4;border-radius:12px;overflow:hidden">'
+          +'<div style="padding:9px 12px;display:flex;gap:8px;border-bottom:1px solid #f1f3f7;font-size:12.5px"><span style="color:#8b94a5;flex:0 0 40px">联系人</span><span style="font-weight:600">'+esc(px.name||'玖米电竞')+'</span></div>'
+          +'<div style="padding:9px 12px;display:flex;gap:8px;border-bottom:1px solid #f1f3f7;font-size:12.5px"><span style="color:#8b94a5;flex:0 0 40px">微信</span><span>'+(px.wx?esc(px.wx):'<i style="color:#b6bcc8;font-style:normal">未填，先找在线客服</i>')+'</span></div>'
+          +(px.phone?('<div style="padding:9px 12px;display:flex;gap:8px;font-size:12.5px"><span style="color:#8b94a5;flex:0 0 40px">电话</span><span style="color:#e11d48">'+esc(px.phone)+'</span></div>'):'')
+        +'</div>'
+        +(px.qr?('<div style="margin-top:10px;text-align:center"><img src="'+esc(px.qr)+'" style="width:110px;height:110px;object-fit:contain"></div>'):'')
+      +'</div>'
+    +'</div>'
+    +'<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">'
+      +'<a class="btn" href="https://jmnb7666.github.io/" target="_blank" rel="noopener">打开前台看真实效果</a>'
+      +'<button class="btn ghost" type="button" data-act="fr-copy-txt">复制我的联系方式（发给别人）</button>'
+    +'</div>'
+  +'</div>';
+  box.innerHTML=h;
+}
+
+function franchiseQrClear(){
+  var a=document.getElementById('frQr'); if(a) a.value='';
+  var b=document.getElementById('frQrBox'); if(b){ b.style.backgroundImage=''; b.innerHTML='<div style="display:grid;place-items:center;height:100%;color:#a8b0bd;font-size:12px">未上传</div>'; }
+  data.proxy=data.proxy||{}; data.proxy.qr='';
+  toast('已清空，记得保存');
+}
+function franchiseCopyTxt(){
+  var px=data.proxy||{};
+  var t='【'+(px.name||'玖米电竞')+'】电竞接单站 · 开分店\n'
+    +'给你一个跟总店一样的陪玩/护航接单站：\n'
+    +'· 自己的店铺链接（发朋友圈就能下单）\n'
+    +'· 自己的后台（账号密码我发你），商品、打手、公告自己上架\n'
+    +'· 按月/季/年买，到期自动提醒，续费即恢复\n'
+    +(px.wx?('想了解加我微信：'+px.wx+'\n'):'')
+    +(px.phone?('或电话：'+px.phone+'\n'):'');
+  copyPlain(t,'推销文案已复制，直接发微信/群里');
+}
+
 function renderModules(){
   Object.keys(MODULES).forEach(function(k){
     if (!data[k]) data[k] = JSON.parse(JSON.stringify(MODULES[k].demo || []));
@@ -2044,6 +2141,7 @@ function renderModules(){
     }
     renderModule(k);
   });
+  try{ renderFranchise(); }catch(e){}
 }
 
 function frontPanelHTML(){
@@ -2370,7 +2468,7 @@ document.addEventListener('click', function(e){
 
 (function(){
   var drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
-  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理',tenants:'俱乐部代理'};
+  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理',tenants:'俱乐部代理',franchise:'做同款 / 卖程序'};
   function openD(){drawer.classList.add('on');scrim.classList.add('on');}
   function closeD(){drawer.classList.remove('on');scrim.classList.remove('on');}
   document.getElementById('menuBtn').addEventListener('click',openD);
