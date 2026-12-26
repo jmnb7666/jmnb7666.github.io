@@ -1,0 +1,17 @@
+{
+  "name": "玖米电竞 · 陪玩接单",
+  "short_name": "玖米电竞",
+  "description": "玖米电竞：下单、接单、打手工作台、客服在线，装到桌面当 App 用。",
+  "lang": "zh-CN",
+  "start_url": "./?pwa=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7ec",
+  "theme_color": "#e11d48",
+  "categories": ["games", "shopping"],
+  "icons": [
+    { "src": "./app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
