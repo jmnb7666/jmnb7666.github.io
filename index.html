@@ -5752,7 +5752,7 @@ var PRESET = {
       return '<div class="vcard" data-vi="'+i+'" data-vid="'+esc(v.id)+'">'+
         (/[.](png|jpe?g|webp|gif)([?#]|$)/i.test(v.url)
           ? '<img src="'+esc(v.url)+'" alt="" style="width:100%;height:100%;object-fit:cover">'
-          : '<video src="'+esc(v.url)+'"'+(v.poster?(' poster="'+esc(v.poster)+'"'):'')+' playsinline loop muted preload="none" webkit-playsinline x5-playsinline controlslist="nodownload"></video>')+
+          : '<video src="'+esc(v.url)+'"'+(v.poster?(' poster="'+esc(v.poster)+'"'):'')+' playsinline loop muted preload="auto" webkit-playsinline x5-playsinline controlslist="nodownload"></video>')+
         '<button type="button" class="vplay hide" data-vplay="'+esc(v.id)+'">▶</button>'+
         '<div class="vmute" data-vmute="'+esc(v.id)+'">'+(soundOn?'🔊':'🔇')+'</div>'+
         '<div class="vbar2"><i></i></div>'+
@@ -5830,10 +5830,13 @@ var PRESET = {
           }
           else {
             try{ v.pause(); }catch(e){}
+            if(v.preload!=='none'){ v.preload='none'; }
           }
         });
       },{ threshold:[0,0.6,1] });
       Array.prototype.forEach.call(host.querySelectorAll('.vcard'), function(c){ io.observe(c); });
+      var first=host.querySelector('.vcard video');
+      if(first && first.readyState===0){ try{ first.preload='auto'; first.load(); }catch(e){} }
     }
   }
   function load(){
