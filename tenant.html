@@ -25,19 +25,41 @@ textarea{min-height:64px;resize:vertical}
 .btn.block{width:100%}
 .btn:disabled{opacity:.55}
 
-/* 登录 */
-#login{position:fixed;inset:0;z-index:60;background:linear-gradient(165deg,#171310,#2b1e17 55%,#3a2418);
-  color:var(--bg);display:flex;align-items:center;justify-content:center;padding:22px}
-#login .box{width:100%;max-width:360px;text-align:center}
-#login .lg{width:66px;height:66px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
-  background:rgba(240,163,42,.16);border:2px solid rgba(240,163,42,.45);font-size:26px;color:var(--gold);overflow:hidden}
+/* 登录：浅色背景 + 悬浮小方框 */
+#login{position:fixed;inset:0;z-index:60;padding:16px;
+  background:radial-gradient(60% 50% at 50% 0%,#fff8ee 0%,#fbf3e6 45%,#f4ecdf 100%);
+  display:flex;align-items:center;justify-content:center}
+#login .box{width:100%;max-width:326px;background:rgba(255,255,255,.86);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:18px 16px 14px;
+  box-shadow:0 18px 46px rgba(120,70,30,.16),0 2px 8px rgba(120,70,30,.06)}
+#login .hd{display:flex;align-items:center;gap:10px;margin-bottom:15px}
+#login .lg{width:38px;height:38px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#FFE9D6,#FFD8BC);color:#B4471F;font-size:16px;font-weight:800;overflow:hidden}
 #login .lg img{width:100%;height:100%;object-fit:cover}
-#login h1{font-size:19px;margin:0 0 4px}
-#login .sub{font-size:12.5px;color:#C9B79A;margin-bottom:20px}
-#login input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#fff;text-align:center;letter-spacing:2px}
-#login input::placeholder{color:#8e8272;letter-spacing:0}
-#login .tip{font-size:12px;color:#C9B79A;margin-top:12px;min-height:18px}
-#login .foot{font-size:11.5px;color:#7c6f60;margin-top:22px}
+#login h1{font-size:15px;margin:0;line-height:1.25;color:var(--ink)}
+#login .sub{font-size:10.5px;color:#9a8f84;margin-top:3px;line-height:1.4}
+#login .fld{margin-bottom:9px}
+#login .fld>label{display:block;font-size:11px;font-weight:800;color:#8a7f76;margin-bottom:4px}
+#login input{display:block;width:100%;height:39px;border-radius:11px;border:1px solid #e9e2d9;background:#fff;
+  padding:0 11px;font-size:13.5px;font-family:inherit;box-sizing:border-box;letter-spacing:.5px}
+#login input:focus{outline:0;border-color:#9db6f8;box-shadow:0 0 0 3px rgba(59,109,246,.10)}
+#login .pw{position:relative}
+#login .pw input{padding-right:38px}
+#login .pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:13px;color:#a89f96;
+  padding:6px;cursor:pointer;line-height:1}
+#login .vcode{display:flex;align-items:center;gap:8px;height:39px;border-radius:11px;border:1px solid #e9e2d9;
+  background:#faf7f2;padding:0 11px;font-size:12px;color:#8a7f76;cursor:pointer;user-select:none;transition:.16s}
+#login .vcode .sh{width:16px;height:16px;border-radius:50%;border:1.5px solid #d3cabe;display:flex;
+  align-items:center;justify-content:center;font-size:10px;color:transparent;flex:0 0 auto;transition:.16s}
+#login .vcode.ok{border-color:#bbe3c8;background:#f2fbf5;color:#15803d}
+#login .vcode.ok .sh{background:#22c55e;border-color:#22c55e;color:#fff}
+#login .go{width:100%;height:41px;margin-top:12px;border-radius:12px;border:0;
+  background:linear-gradient(135deg,#4b7bf7,#2a54d8);color:#fff;font-size:14px;font-weight:800;letter-spacing:1px;
+  font-family:inherit;box-shadow:0 8px 18px rgba(42,84,216,.22)}
+#login .go:disabled{background:#dfe4ee;color:#9aa4b8;box-shadow:none}
+#login .tip{font-size:11px;color:#be123c;margin-top:8px;min-height:14px;text-align:center;line-height:1.45}
+#login .foot{font-size:10px;color:#a89f96;margin-top:8px;text-align:center;line-height:1.5}
 
 /* 头部 */
 .top{position:sticky;top:0;z-index:40;background:rgba(251,242,222,.96);backdrop-filter:blur(8px);
@@ -99,13 +121,22 @@ textarea{min-height:64px;resize:vertical}
 <!-- 登录 -->
 <div id="login">
   <div class="box">
-    <div class="lg" id="loginLogo">玖</div>
-    <h1 id="loginName">俱乐部后台</h1>
-    <div class="sub" id="loginSub">请输入总代理给你的登录密码</div>
-    <input id="pwd" type="password" placeholder="登录密码" autocomplete="current-password">
-    <button class="btn red block" id="loginBtn" style="margin-top:12px">登 录</button>
+    <div class="hd">
+      <div class="lg" id="loginLogo">玖</div>
+      <div style="min-width:0">
+        <h1 id="loginName">俱乐部管理后台</h1>
+        <div class="sub" id="loginSub">填商户编码和密码，点「进入商户」</div>
+      </div>
+    </div>
+    <div class="fld"><label>商户编码</label>
+      <input id="code" placeholder="例如 t1001" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="fld"><label>密码</label>
+      <div class="pw"><input id="pwd" type="password" placeholder="登录密码" autocomplete="current-password"><span class="eye" id="eye">👁</span></div></div>
+    <div class="fld"><label>安全验证</label>
+      <div class="vcode" id="vcode"><span class="sh">✓</span><span id="vcodeTxt">点击进行安全验证</span></div></div>
+    <button class="go" id="loginBtn">进入商户</button>
     <div class="tip" id="loginTip"></div>
-    <div class="foot">忘记密码？联系总代理重置，密码只有总代理能改</div>
+    <div class="foot">商户编码和密码由总代理发放 · 忘了找总代理重置</div>
   </div>
 </div>
 
@@ -206,81 +237,121 @@ textarea{min-height:64px;resize:vertical}
   }
   function pwdHashOf(pwd){ return sha256Hex('jm-tenant:'+pwd); }
 
-  var TID = (function(){ var m=String(location.search||'').match(/[?&]t=([^&]+)/); return m?decodeURIComponent(m[1]):''; })();
+  var TID = '';
   var SHELL = { tenants:[], tenantData:{}, tenantApi:'', proxy:{}, siteName:'玖米电竞' };
   var TENANT = null, TD = null, PWDHASH = '', MODE = 'code', PRODUCTS = [], PLAYERS = [];
   var LS_KEY = 'jm_t_pwd_' + TID;
 
-  function boot(){
-    if(!TID){
-      $('#loginSub').textContent = '链接里没有俱乐部编号，请用总代理发你的那个后台链接打开';
-      $('#loginBtn').disabled = true;
-      return;
-    }
-    fetch('data.json?v=' + Date.now(), {cache:'no-store'})
-      .then(function(r){ return r.ok?r.json():null; })
+  var VERIFIED = false;
+
+  function loadShell(){
+    return fetch('data.json?v=' + Date.now(), {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(d){
-        if(!d){ throw new Error('读取失败'); }
-        SHELL = d; d.ranks = d.ranks || [];
-        TENANT = (d.tenants||[]).filter(function(x){ return x && String(x.id)===TID; })[0] || null;
-        if(!TENANT){
-          $('#loginSub').innerHTML = '没找到编号 <b>'+esc(TID)+'</b> 的俱乐部<br>请联系总代理确认链接';
-          $('#loginBtn').disabled = true;
-          return;
-        }
+        if(!d) throw new Error('读取失败');
+        SHELL = d; SHELL.ranks = SHELL.ranks || [];
         MODE = (d.tenantApi ? 'cloud' : 'code');
-        TD = (d.tenantData && d.tenantData[TID]) || null;
-        $('#loginName').textContent = TENANT.name || '俱乐部后台';
-        $('#loginSub').textContent = '请输入总代理给你的登录密码';
-        if(TENANT.avatar){
-          $('#loginLogo').innerHTML = '<img src="'+esc(TENANT.avatar)+'" alt="">';
-        }
-        var st = tenantState(TENANT);
-        if(st.bad){
-          $('#loginSub').innerHTML = '这家俱乐部当前<b>' + esc(st.text) + '</b><br>联系总代理续费或开通后再登录';
-          $('#loginBtn').disabled = true;
-        }
-        var saved = localStorage.getItem(LS_KEY);
-        if(saved && !st.bad){ tryAuto(saved); }
-      })
-      .catch(function(){ $('#loginSub').textContent='数据读取失败，检查网络后刷新'; });
+        return d;
+      });
+  }
+  function findTenant(code){
+    var c = String(code || '').trim();
+    if(!c) return null;
+    return (SHELL.tenants || []).filter(function(x){
+      return x && String(x.id).toLowerCase() === c.toLowerCase();
+    })[0] || null;
+  }
+  function applyTenant(t){
+    TENANT = t;
+    TID = String(t.id);
+    TD = (SHELL.tenantData && SHELL.tenantData[TID]) || null;
+    LS_KEY = 'jm_t_pwd_' + TID;
+    $('#loginName').textContent = t.name || '俱乐部管理后台';
+    if(t.avatar){
+      $('#loginLogo').innerHTML = '<img src="' + esc(t.avatar) + '" alt="" onerror="this.parentNode.textContent=\'' + esc(String(t.name||'玖').slice(0,1)) + '\'">';
+    }
+    var st = tenantState(t);
+    $('#loginSub').textContent = st.bad
+      ? ('这家俱乐部当前' + st.text + '，联系总代理续费')
+      : ('编号 ' + TID + ' · 填密码就能进');
+  }
+
+  function boot(){
+    TID = String((location.search.match(/[?&]t=([^&]+)/) || [])[1] || '');
+    try{ TID = decodeURIComponent(TID); }catch(e){}
+    if(TID) $('#code').value = TID;
+    var vc = $('#vcode');
+    vc.addEventListener('click', function(){
+      VERIFIED = !VERIFIED;
+      vc.classList.toggle('ok', VERIFIED);
+      $('#vcodeTxt').textContent = VERIFIED ? '安全验证通过' : '点击进行安全验证';
+      if(VERIFIED) $('#loginTip').textContent = '';
+    });
+    $('#eye').addEventListener('click', function(){
+      var i = $('#pwd'), show = (i.type === 'password');
+      i.type = show ? 'text' : 'password';
+      this.textContent = show ? '🙈' : '👁';
+    });
+    $('#code').addEventListener('keydown', function(e){ if(e.key === 'Enter') $('#pwd').focus(); });
+    $('#pwd').addEventListener('keydown', function(e){ if(e.key === 'Enter') login(); });
+    $('#loginBtn').addEventListener('click', login);
+
+    loadShell().then(function(){
+      var t = findTenant(TID);
+      if(t) applyTenant(t);
+      else if(TID) $('#loginTip').textContent = '没有「' + TID + '」这个编码，检查一下或问总代理';
+      // 已经登录过（本机记着密码哈希）就直接进
+      var cur = findTenant($('#code').value);
+      if(!cur) return;
+      var saved = localStorage.getItem('jm_t_pwd_' + String(cur.id));
+      if(saved && String(cur.pwdHash || '') === saved && !tenantState(cur).bad){
+        applyTenant(cur); PWDHASH = saved; enter();
+      }
+    }).catch(function(){ $('#loginSub').textContent = '数据读取失败，检查网络后刷新'; });
   }
 
   function tenantState(t){
-    if((t.status||'生效')==='停用') return {bad:true,text:'已停用'};
-    var end=String(t.endDate||'').slice(0,10);
-    var d=new Date(); d.setHours(0,0,0,0);
-    if(/^\d{4}-\d{2}-\d{2}$/.test(end) && new Date(end+'T00:00:00') < d) return {bad:true,text:'授权已到期'};
-    return {bad:false,text:'授权中 · 至 '+(end||'—')};
-  }
-
-  function tryAuto(hash){
-    PWDHASH = hash;
-    if(String(TENANT.pwdHash||'')!==hash){
-      localStorage.removeItem(LS_KEY);
-      return;
-    }
-    enter();
+    if((t.status || '生效') === '停用') return {bad:true, text:'已停用'};
+    var end = String(t.endDate || '').slice(0,10);
+    var d = new Date(); d.setHours(0,0,0,0);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(end) && new Date(end+'T00:00:00') < d) return {bad:true, text:'授权已到期'};
+    return {bad:false, text:'授权中 · 至 ' + (end || '—')};
   }
 
   function login(){
-    var v=String($('#pwd').value||'').trim();
-    if(!v){ $('#loginTip').textContent='先输入密码'; return; }
-    var tip=$('#loginTip');
-    tip.textContent='正在验证…';
-    pwdHashOf(v).then(function(h){
-      if(String(TENANT.pwdHash||'')!==h){
-        tip.textContent='密码不对，再想想或找总代理重置';
-        return;
-      }
-      PWDHASH=h;
-      localStorage.setItem(LS_KEY, h);
-      tip.textContent='';
-      enter();
-    }).catch(function(){ tip.textContent='浏览器不支持加密校验，换个浏览器（微信里点右上角用浏览器打开）'; });
+    var tip = $('#loginTip');
+    var code = String($('#code').value || '').trim();
+    var pwd = String($('#pwd').value || '').trim();
+    if(!code){ tip.textContent = '先填商户编码'; $('#code').focus(); return; }
+    if(!pwd){ tip.textContent = '再填密码'; $('#pwd').focus(); return; }
+    if(!VERIFIED){ tip.textContent = '先点一下「安全验证」'; return; }
+    tip.textContent = '正在验证…';
+    loadShell().then(function(){
+      var t = findTenant(code);
+      if(!t){ tip.textContent = '没有「' + code + '」这个商户编码，问总代理确认'; return; }
+      var st = tenantState(t);
+      if(st.bad){ tip.textContent = '这家俱乐部' + st.text + '，联系总代理续费'; return; }
+      applyTenant(t);
+      return pwdHashOf(pwd).then(function(h){
+        if(String(t.pwdHash || '') !== h){
+          tip.textContent = '密码不对，再想想或找总代理重置';
+          $('#pwd').value = ''; $('#pwd').focus();
+          return;
+        }
+        PWDHASH = h;
+        localStorage.setItem(LS_KEY, h);
+        tip.textContent = '';
+        enter();
+      });
+    }).catch(function(){ tip.textContent = '数据读取失败，检查网络后重试'; });
   }
 
   function enter(){
+    try{
+      if(TID && location.search.indexOf('t=' + TID) < 0){
+        history.replaceState(null, '', 'tenant.html?t=' + encodeURIComponent(TID));
+      }
+    }catch(e){}
     $('#login').style.display='none';
     $('#app').style.display='';
     if(TD){
@@ -633,8 +704,6 @@ textarea{min-height:64px;resize:vertical}
     });
   }
 
-  $('#loginBtn').addEventListener('click', login);
-  $('#pwd').addEventListener('keydown', function(e){ if(e.key==='Enter') login(); });
   boot();
 })();
 </script>
