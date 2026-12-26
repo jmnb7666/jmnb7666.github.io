@@ -169,8 +169,7 @@ textarea{min-height:64px;resize:vertical}
   <div class="top">
     <div class="av" id="topAv">玖</div>
     <div class="tt"><b id="topName">我的店</b><span id="topMeta">授权中</span></div>
-    <button class="lk" id="frBtn" type="button" style="cursor:pointer;font-family:inherit;color:#b4471f;border-color:#f0dcc2;background:#fffaf2">做同款</button>
-    <a class="lk" id="previewLink" target="_blank" rel="noopener">预览</a>
+    <a class="lk" id="goSite" target="_blank" rel="noopener" style="background:#fffaf2;border-color:#f0dcc2;color:#b4471f;text-decoration:none">进入前台</a>
   </div>
 
   <div class="wrap">
@@ -218,6 +217,7 @@ textarea{min-height:64px;resize:vertical}
         <button class="btn sm" type="button" id="logoutBtn">退出登录</button>
         <button class="btn sm" type="button" id="reqBtn">申请开通「点保存就上线」</button>
         <button class="btn sm" type="button" id="codeBtn">生成上架码（发给总代理）</button>
+        <button class="btn sm" type="button" id="frBtn" style="color:#b4471f;border-color:#f0dcc2;background:#fffaf2">做同款 · 开一个自己的站</button>
       </div>
       <div class="hint" id="saveModeHint"></div>
     </div>
@@ -407,7 +407,7 @@ textarea{min-height:64px;resize:vertical}
     $('#topName').textContent = (TD && TD.siteName) || TENANT.name || '我的店';
     $('#topMeta').textContent = tenantState(TENANT).text + ' · ' + TID;
     if(TENANT.avatar) $('#topAv').innerHTML='<img src="'+esc(TENANT.avatar)+'" alt="">';
-    $('#previewLink').href = 'https://jmnb7666.github.io/?t=' + encodeURIComponent(TID) + '&preview=1';
+    $('#goSite').href = 'https://jmnb7666.github.io/?t=' + encodeURIComponent(TID);
     var apiReady = (MODE==='cloud');
     $('#saveModeHint').innerHTML = apiReady
       ? '保存后 <b>自动上线</b>，约 1 分钟客人就能看到。'
