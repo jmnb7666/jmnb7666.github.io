@@ -612,21 +612,7 @@
     }
   ],
   "applies": [],
-  "tenants": [
-    {
-      "id": "t1001",
-      "name": "玖门",
-      "phone": "16464646",
-      "avatar": "img/uploads/my3t1psj.jpg",
-      "owner": "sksksk",
-      "plan": "月卡",
-      "price": 99,
-      "startDate": "2026-12-26",
-      "endDate": "2027-01-26",
-      "status": "生效",
-      "note": ""
-    }
-  ],
+  "tenants": [],
   "notices": [
     {
       "title": "双十二护航活动",
