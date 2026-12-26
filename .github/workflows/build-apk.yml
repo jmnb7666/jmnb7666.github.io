@@ -11,6 +11,9 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      ANDROID_HOME: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,11 +23,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: accept licenses
+      - name: env check
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          java -version
+          echo "SDK=$ANDROID_SDK_ROOT"
+          ls $ANDROID_SDK_ROOT || true
+          ls $ANDROID_SDK_ROOT/platforms || true
+      - name: licenses + sdk
+        run: |
+          SM=$(ls $ANDROID_SDK_ROOT/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          echo "SM=$SM"
+          yes | "$SM" --licenses > /dev/null 2>&1 || true
+          "$SM" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
       - name: scaffold capacitor shell
         run: |
           mkdir -p www
@@ -32,7 +42,7 @@ jobs:
           npm init -y > /dev/null
           npm i --silent @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "玖米电竞" "cn.jiumi.esports" --web-dir www
-          node -e "const fs=require('fs');const f='capacitor.config.json';let c=JSON.parse(fs.readFileSync(f,'utf8'));c.appName='玖米电竞';c.server={url:'https://jmnb7666.github.io/',cleartext:false,allowNavigation:['jmnb7666.github.io']};c.android={allowMixedContent:false};fs.writeFileSync(f,JSON.stringify(c,null,2));console.log(JSON.stringify(c))"
+          node -e "const fs=require('fs');const f='capacitor.config.json';let c=JSON.parse(fs.readFileSync(f,'utf8'));c.appName='玖米电竞';c.server={url:'https://jmnb7666.github.io/',cleartext:false,allowNavigation:['jmnb7666.github.io']};c.android={allowMixedContent:false};fs.writeFileSync(f,JSON.stringify(c,null,2));"
           npx cap add android
       - name: gradle build
         run: |
@@ -46,5 +56,5 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk jiumi.apk
           TAG=app-v1
-          gh release view $TAG --repo $GITHUB_REPOSITORY > /dev/null 2>&1 || gh release create $TAG --repo $GITHUB_REPOSITORY --title "玖米电竞 App" --notes "安卓安装包，点开装到手机，桌面出现玖米图标。"
+          gh release view $TAG --repo $GITHUB_REPOSITORY > /dev/null 2>&1 || gh release create $TAG --repo $GITHUB_REPOSITORY --title "玖米电竞 App" --notes "安卓安装包，下载后点开就装，桌面出现玖米图标。"
           gh release upload $TAG jiumi.apk --repo $GITHUB_REPOSITORY --clobber
