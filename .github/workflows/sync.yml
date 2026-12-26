@@ -19,19 +19,19 @@ jobs:
           ref: main
       - name: fetch site
         run: |
-          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o index.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AMFgbwlreoTIQlx4fTtc9O41n5d"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o index.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ASgXbL0CsovRItxVDlBcyl2Snkb"
           test -s index.html.tmp
           head -c 200 index.html.tmp | grep -qi '<!doctype'
           mv index.html.tmp index.html
       - name: fetch admin
         run: |
-          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o admin.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B9ombKta4odzQOxNjpGcGKDcnFb"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o admin.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZQ6tbnMtYozHU5xN3a6cbNWbnyd"
           test -s admin.html.tmp
           head -c 200 admin.html.tmp | grep -qi '<!doctype'
           mv admin.html.tmp admin.html
       - name: fetch tenant
         run: |
-          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o tenant.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Cx0dbHcahopO3nxrVe0cE7kbnOg"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o tenant.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A1V8buCJHoPpKUxBK82cIQ2bn5g"
           test -s tenant.html.tmp
           head -c 200 tenant.html.tmp | grep -qi '<!doctype'
           mv tenant.html.tmp tenant.html
