@@ -611,5 +611,41 @@
       "img": ""
     }
   ],
-  "applies": []
+  "applies": [],
+  "tenants": [
+    {
+      "id": "t1001",
+      "name": "玖门",
+      "phone": "16464646",
+      "avatar": "img/uploads/my3t1psj.jpg",
+      "owner": "sksksk",
+      "plan": "月卡",
+      "price": 99,
+      "startDate": "2026-12-26",
+      "endDate": "2027-01-26",
+      "status": "生效",
+      "note": ""
+    }
+  ],
+  "notices": [
+    {
+      "title": "双十二护航活动",
+      "content": "活动期间下单满两单送一局补位，客服 10:00-24:00 在线。",
+      "status": "显示",
+      "top": "是",
+      "date": "2026-12-12"
+    },
+    {
+      "title": "平台公告",
+      "content": "下单前请先看清服务说明；护航中途掉线可联系客服补局。",
+      "status": "显示",
+      "top": "否",
+      "date": "2026-12-26"
+    }
+  ],
+  "proxy": {
+    "name": "玖米电竞",
+    "phone": "",
+    "wx": ""
+  }
 }
