@@ -188,6 +188,19 @@ body.ro [data-del],body.ro [data-add],body.ro .quick{display:none}
 body.ro #cmdBtn{display:none}
 #cmdBtn{border:1px solid #dbeafe;background:#eff6ff;color:#2563eb;font:inherit;font-size:14px;line-height:1;padding:7px 10px;border-radius:999px;cursor:pointer}
 @media(max-width:420px){.todo{grid-template-columns:1fr 1fr}.todoc b{font-size:20px}}
+
+/* ===== 外观模板 ===== */
+.th-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.th-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.th-tpl{position:relative;border:1px solid #e6eaf0;border-radius:12px;padding:8px;background:#fff;cursor:pointer;
+  transition:box-shadow .16s,border-color .16s}
+.th-tpl:hover{border-color:#c7d2fe;box-shadow:0 6px 16px rgba(37,99,235,.10)}
+.th-tpl.on{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18)}
+.th-mini{border-radius:8px;padding:7px;border:1px solid rgba(255,255,255,.85)}
+.th-ck{position:absolute;right:6px;top:6px;width:18px;height:18px;border-radius:50%;background:#2563eb;color:#fff;
+  font-style:normal;font-size:11px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(37,99,235,.4)}
+input[type=range]{width:100%;accent-color:#2563eb}
+
 </style>
 </head>
 <body>
@@ -221,8 +234,9 @@ body.ro #cmdBtn{display:none}
     <a class="ditem" data-tab="front"><i>↗</i>前端入口</a>
 
     <div class="dgroup open" data-group="content">
-      <div class="dgt">内容管理 <em>›</em><span class="cnt">6</span></div>
+      <div class="dgt">内容管理 <em>›</em><span class="cnt">7</span></div>
       <div class="dgc">
+        <a class="ditem sub" data-tab="theme">外观模板<em class="hot" style="background:#dcfce7;color:#15803d">新</em></a>
         <a class="ditem sub" data-tab="base">店铺与公告</a>
         <a class="ditem sub" data-tab="notices">公告管理<em class="hot" style="background:#fef3c7;color:#b45309">新</em></a>
         <a class="ditem sub" data-tab="banner">首页轮播</a>
@@ -289,6 +303,10 @@ body.ro #cmdBtn{display:none}
   <div class="dfoot">改完点底部「保存并发布」</div>
 </aside>
 
+<section class="panel" data-panel="theme">
+<div class="phead"><b>外观模板</b><span>先挑一套模板，再用下面的滑杆微调；保存并发布后前台手机上立刻生效</span></div>
+<div id="themeBody"></div>
+</section>
 <section class="panel" data-panel="dash">
 <div class="phead"><b>控制台</b><span>今天要处理的事、最近卖得怎么样，一眼看完</span></div>
 <div class="todo" id="dashTodo"></div>
@@ -1438,6 +1456,18 @@ function collect(){
   data.proxy.points = [1,2,3,4].map(function(n){ var e=$('frP'+n); return e?e.value.trim():''; }).filter(Boolean);
   if ($('tenantApi')) data.tenantApi = $('tenantApi').value.trim();
   Object.keys(MODULES).forEach(function(k){ if(document.getElementById(k)) collectList(k); });
+  if ($('thTpl')) {
+    data.theme = {
+      tpl: $('thTpl').value || 'cream',
+      brand: ($('thBrand').value || '').trim(),
+      card: +($('thCard').value || 62) / 100,
+      blur: +($('thBlur').value || 16),
+      rad: +($('thRad').value || 14),
+      spot: $('thSpot').value,
+      bar: $('thBar').value,
+      deep: $('thDeep').value
+    };
+  }
 }
 
 
@@ -2109,7 +2139,151 @@ function renderModule(k){
 }
 
 
+/* ================= 外观模板 / 皮肤 ================= */
+var THEME_TPL = [
+  {id:'cream', n:'奶油玻璃', brand:'#E23A2A', bg:['#FDF4E2','#F8EAD3','#F2E2C7'], spot:['255,84,44','26,212,190','255,172,60']},
+  {id:'pure',  n:'纯白极简', brand:'#1F2937', bg:['#F8FAFC','#F1F5F9','#E9EFF6'], spot:['120,150,255','255,170,120','150,200,255']},
+  {id:'sakura',n:'樱花粉',   brand:'#D9366F', bg:['#FFF6F8','#FDEDF1','#FBE2E8'], spot:['255,150,180','255,205,155','235,120,160']},
+  {id:'mint',  n:'薄荷青',   brand:'#0E9F94', bg:['#F3FBF9','#EAF7F4','#E0F2ED'], spot:['80,220,200','165,230,185','95,200,220']},
+  {id:'ocean', n:'星河蓝',   brand:'#2B5CE6', bg:['#F4F8FF','#EAF1FF','#E0E9FB'], spot:['110,150,255','120,200,255','175,160,255']},
+  {id:'sand',  n:'暖沙金',   brand:'#B4703A', bg:['#FCF5E9','#F7EBD7','#F1E1C6'], spot:['255,180,120','210,160,110','255,212,150']},
+  {id:'forest',n:'墨绿奢',   brand:'#1F6F4A', bg:['#F2F8F2','#E9F3E9','#DEEDDE'], spot:['110,200,150','180,210,140','90,170,130']},
+  {id:'rose',  n:'玫瑰红',   brand:'#C2185B', bg:['#FFF4F6','#FDE7EB','#F9DAE1'], spot:['240,90,130','255,175,150','210,60,110']}
+];
+function tplOf(id){ for(var i=0;i<THEME_TPL.length;i++){ if(THEME_TPL[i].id===id) return THEME_TPL[i]; } return THEME_TPL[0]; }
+function themeNow(){
+  var t=data.theme||{};
+  return {tpl:t.tpl||'cream', brand:t.brand||'', card:(t.card!=null?+t.card:(t.cardPct!=null?t.cardPct/100:.62)),
+          blur:(t.blur!=null?+t.blur:16), rad:(t.rad!=null?+t.rad:14),
+          spot:t.spot||'mid', bar:t.bar||'light', deep:t.deep||'light'};
+}
+function renderTheme(){
+  var box=document.getElementById('themeBody'); if(!box) return;
+  var t=themeNow(), tp=tplOf(t.tpl);
+  var pickColor = t.brand || tp.brand;
+  var cards = THEME_TPL.map(function(x){
+    var on = x.id===t.tpl;
+    var bg='linear-gradient(165deg,'+x.bg[0]+','+x.bg[1]+' 50%,'+x.bg[2]+')';
+    return '<div class="th-tpl'+(on?' on':'')+'" data-th-tpl="'+x.id+'">'
+      +'<div class="th-mini" style="background:'+bg+'">'
+        +'<div style="height:6px;border-radius:3px;background:rgba(255,255,255,.9);margin-bottom:6px"></div>'
+        +'<div style="display:flex;gap:5px">'
+          +'<div style="flex:1;height:26px;border-radius:7px;background:rgba(255,255,255,.86);box-shadow:0 2px 6px rgba(20,24,32,.08)"></div>'
+          +'<div style="flex:1;height:26px;border-radius:7px;background:rgba(255,255,255,.6)"></div>'
+        +'</div>'
+        +'<div style="margin-top:6px;display:flex;align-items:center;gap:4px">'
+          +'<span style="width:9px;height:9px;border-radius:50%;background:'+x.brand+'"></span>'
+          +'<span style="font-size:9.5px;color:#5b6472">'+x.n+'</span>'
+        +'</div>'
+      +'</div>'
+      +(on?'<i class="th-ck">✓</i>':'')
+    +'</div>';
+  }).join('');
+
+  var h='';
+  h+='<div class="card"><h2>选一套模板 <small>点一下换装，下面滑杆在这套模板上微调</small></h2>'
+   +'<div class="th-grid">'+cards+'</div>'
+   +'<div class="info">模板决定「页面底色 + 背景光斑颜色 + 主色」。挑好后点底部 <b>保存并发布</b>，前台手机刷新即变。</div></div>';
+
+  h+='<div class="card"><h2>微调 <small>滑杆拖动时下方预览实时变化</small></h2>'
+   +'<div class="row">'
+     +'<div class="f"><label>主色（按钮 / 选中 / 强调）</label>'
+       +'<div style="display:flex;gap:8px;align-items:center">'
+         +'<input type="color" id="thBrandPick" value="'+pickColor+'" style="width:54px;height:38px;padding:2px;border-radius:9px;border:1px solid var(--line);background:#fff">'
+         +'<input id="thBrand" value="'+esc(pickColor)+'" placeholder="留空 = 用模板主色">'
+       +'</div></div>'
+     +'<div class="f"><label>顶栏风格</label><select id="thBar">'
+       +'<option value="light"'+(t.bar==='light'?' selected':'')+'>浅色玻璃（默认）</option>'
+       +'<option value="dark"'+(t.bar==='dark'?' selected':'')+'>深色玻璃</option></select></div>'
+     +'<div class="f"><label>我的页余额块</label><select id="thDeep">'
+       +'<option value="light"'+(t.deep==='light'?' selected':'')+'>浅色玻璃</option>'
+       +'<option value="dark"'+(t.deep==='dark'?' selected':'')+'>深色玻璃</option></select></div>'
+   +'</div>'
+   +'<div class="row">'
+     +'<div class="f"><label>卡片玻璃白度 <b id="thCardV">'+Math.round(t.card*100)+'</b></label>'
+       +'<input type="range" id="thCard" min="30" max="92" step="1" value="'+Math.round(t.card*100)+'"></div>'
+     +'<div class="f"><label>磨砂强度 <b id="thBlurV">'+t.blur+'</b></label>'
+       +'<input type="range" id="thBlur" min="0" max="36" step="1" value="'+t.blur+'"></div>'
+     +'<div class="f"><label>卡片圆角 <b id="thRadV">'+t.rad+'</b></label>'
+       +'<input type="range" id="thRad" min="6" max="24" step="1" value="'+t.rad+'"></div>'
+   +'</div>'
+   +'<div class="row"><div class="f"><label>背景光斑（浓 = 科技感强，无 = 纯色干净）</label><select id="thSpot">'
+     +'<option value="strong"'+(t.spot==='strong'?' selected':'')+'>浓</option>'
+     +'<option value="mid"'+(t.spot==='mid'?' selected':'')+'>中（推荐）</option>'
+     +'<option value="soft"'+(t.spot==='soft'?' selected':'')+'>淡</option>'
+     +'<option value="none"'+(t.spot==='none'?' selected':'')+'>无（纯色底）</option></select></div></div>'
+   +'<input type="hidden" id="thTpl" value="'+t.tpl+'">'
+   +'</div>';
+
+  h+='<div class="card"><h2>效果预览 <small>前台首页的简化示意</small></h2><div id="thPrev"></div></div>';
+  box.innerHTML=h;
+
+  box.querySelectorAll('[data-th-tpl]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var id=el.getAttribute('data-th-tpl');
+      box.querySelectorAll('[data-th-tpl]').forEach(function(e){ e.classList.toggle('on', e.getAttribute('data-th-tpl')===id); });
+      document.getElementById('thTpl').value=id;
+      var tp2=tplOf(id);
+      document.getElementById('thBrand').value='';
+      document.getElementById('thBrandPick').value=tp2.brand;
+      paintThemePreview();
+    });
+  });
+  document.getElementById('thBrandPick').addEventListener('input',function(){ document.getElementById('thBrand').value=this.value; paintThemePreview(); });
+  document.getElementById('thBrand').addEventListener('input',function(){ if(/^#[0-9a-fA-F]{6}$/.test(this.value)) document.getElementById('thBrandPick').value=this.value; paintThemePreview(); });
+  ['thCard','thBlur','thRad'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',function(){
+      document.getElementById(id+'V').textContent=this.value; paintThemePreview();
+    });
+  });
+  ['thSpot','thBar','thDeep'].forEach(function(id){ document.getElementById(id).addEventListener('change',paintThemePreview); });
+  paintThemePreview();
+}
+
+function paintThemePreview(){
+  var box=document.getElementById('thPrev'); if(!box) return;
+  var t={tpl:document.getElementById('thTpl').value,
+         brand:(document.getElementById('thBrand').value||'').trim(),
+         card:+document.getElementById('thCard').value/100,
+         blur:+document.getElementById('thBlur').value,
+         rad:+document.getElementById('thRad').value,
+         spot:document.getElementById('thSpot').value,
+         bar:document.getElementById('thBar').value,
+         deep:document.getElementById('thDeep').value};
+  var tp=tplOf(t.tpl), brand=t.brand||tp.brand;
+  var sp=t.spot==='strong'?0.46:t.spot==='soft'?0.18:t.spot==='none'?0:0.32;
+  var bg='linear-gradient(165deg,'+tp.bg[0]+','+tp.bg[1]+' 46%,'+tp.bg[2]+')';
+  var full=sp>0
+    ?'radial-gradient(260px 200px at 20% 26%,rgba('+tp.spot[0]+','+sp+'),transparent 70%),radial-gradient(240px 200px at 88% 46%,rgba('+tp.spot[1]+','+sp+'),transparent 72%),radial-gradient(240px 200px at 14% 92%,rgba('+tp.spot[2]+','+(sp*0.92).toFixed(2)+'),transparent 72%),'+bg
+    :bg;
+  var cardBg='linear-gradient(158deg,rgba(255,255,255,'+t.card.toFixed(2)+'),rgba(255,255,255,'+(t.card*0.6).toFixed(2)+') 46%,rgba(255,255,255,'+(t.card*0.77).toFixed(2)+'))';
+  var top=t.bar==='dark'?'rgba(18,21,27,.86)':'rgba(255,255,255,.84)';
+  var topfg=t.bar==='dark'?'#fff':'#261D16';
+  var medk=t.deep==='dark'?'linear-gradient(135deg,rgba(34,38,48,.88),rgba(60,34,42,.84))':cardBg;
+  var medfg=t.deep==='dark'?'#fff':'#1D1712';
+  box.innerHTML=''
+    +'<div style="max-width:320px;border-radius:18px;overflow:hidden;border:1px solid #e6eaf0;box-shadow:0 10px 26px rgba(20,24,32,.10);background:'+full+'">'
+      +'<div style="display:flex;align-items:center;gap:8px;padding:9px 10px;background:'+top+';color:'+topfg+'">'
+        +'<div style="flex:1;height:26px;border-radius:13px;background:'+(t.bar==='dark'?'rgba(255,255,255,.12)':'rgba(24,24,32,.06)')+'"></div>'
+        +'<div style="width:26px;height:26px;border-radius:50%;background:'+(t.bar==='dark'?'rgba(255,255,255,.12)':'rgba(24,24,32,.06)')+'"></div>'
+      +'</div>'
+      +'<div style="padding:10px">'
+        +'<div style="height:56px;border-radius:'+t.rad+'px;background:linear-gradient(120deg,#2b1f1c,#6b1a22);margin-bottom:8px"></div>'
+        +'<div style="display:flex;gap:8px">'
+          +'<div style="flex:1;padding:8px;border-radius:'+t.rad+'px;background:'+cardBg+';backdrop-filter:blur('+t.blur+'px);box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(20,24,32,.07)">'
+            +'<div style="font-size:10px;color:#6b625a">待接单</div><div style="font-weight:800;color:#1D1712;margin-top:2px">12</div></div>'
+          +'<div style="flex:1;padding:8px;border-radius:'+t.rad+'px;background:'+medk+';backdrop-filter:blur('+t.blur+'px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px rgba(20,24,32,.07)">'
+            +'<div style="font-size:10px;color:'+(t.deep==='dark'?'rgba(255,255,255,.72)':'#6b625a')+'">余额</div>'
+            +'<div style="font-weight:800;color:'+medfg+';margin-top:2px">¥88</div></div>'
+        +'</div>'
+        +'<div style="margin-top:8px;height:30px;border-radius:'+t.rad+'px;background:'+brand+';color:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:800;box-shadow:0 6px 14px rgba(20,24,32,.14)">立即下单</div>'
+      +'</div>'
+    +'</div>'
+    +'<div class="hint" style="margin-top:8px">主色 '+brand+' · 玻璃白度 '+Math.round(t.card*100)+'% · 磨砂 '+t.blur+'px · 圆角 '+t.rad+'px</div>';
+}
+
 /* ================= 做同款 / 卖程序 ================= */
+
 function renderFranchise(){
   var box=document.getElementById('franchiseBody'); if(!box) return;
   var px=data.proxy||{};
@@ -2550,7 +2724,7 @@ document.addEventListener('click', function(e){
 
 (function(){
   var drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
-  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理',tenants:'俱乐部代理',franchise:'做同款 / 卖程序',ranks:'打手等级'};
+  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理',tenants:'俱乐部代理',franchise:'做同款 / 卖程序',ranks:'打手等级',theme:'外观模板'};
   function openD(){drawer.classList.add('on');scrim.classList.add('on');}
   function closeD(){drawer.classList.remove('on');scrim.classList.remove('on');}
   document.getElementById('menuBtn').addEventListener('click',openD);
@@ -2570,6 +2744,7 @@ document.addEventListener('click', function(e){
     window.scrollTo({top:0});
     closeD();
     if(name==='dash') renderDash();
+    if(name==='theme') renderTheme();
   }
   document.getElementById('dnav').addEventListener('click',function(e){
     var a=e.target.closest('.ditem'); if(a&&a.dataset.tab) go(a.dataset.tab);
