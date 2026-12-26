@@ -1099,7 +1099,22 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
 .meapk .apk-tx b{font-size:13.5px;color:var(--ink);font-weight:800}
 .meapk .apk-tx i{font-size:11.5px;color:var(--ink2);font-style:normal;line-height:1.35}
 .meapk .apk-go{font-size:12px;font-weight:800;color:#E23A2A;white-space:nowrap}
-</style>
+.vpick{display:flex;align-items:center;gap:10px;margin:6px 0 4px;padding:12px;border-radius:14px;background:linear-gradient(100deg,rgba(226,58,42,.09),rgba(255,255,255,.7));border:1px dashed rgba(226,58,42,.45);cursor:pointer}
+.vpick .vp-ic{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:#E23A2A;color:#fff;display:flex;align-items:center;justify-content:center}
+.vpick .vp-ic svg{width:19px;height:19px}
+.vpick .vp-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vpick .vp-tx b{font-size:13.5px;color:var(--ink);font-weight:800}
+.vpick .vp-tx i{font-size:11.5px;color:var(--ink2);font-style:normal;line-height:1.35;word-break:break-all}
+.vpick .vp-go{font-size:12px;font-weight:800;color:#E23A2A}
+.vprog{height:6px;border-radius:6px;background:rgba(0,0,0,.07);overflow:hidden;margin:8px 0 0;display:none}
+.vprog.on,.vprog.done,.vprog.fail{display:block}
+.vprog i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#E23A2A,#ff7a5c);transition:width .25s}
+.vprog.done i{background:#2BA35A}
+.vprog.fail i{background:#8a8a8a}
+.vlog{font-size:11.5px;color:var(--ink2);line-height:1.5;margin-top:6px;min-height:14px;word-break:break-all}
+.vmore{margin-top:10px;font-size:12px;color:var(--ink2)}
+.vmore summary{cursor:pointer;padding:4px 0}
+.vmore input{margin-top:6px}</style>
 <script>
 /* 带 ?t= 打开时先盖一层，避免先闪总站首页 */
 (function(){
@@ -1623,6 +1638,7 @@ var PRESET = {
         if (Array.isArray(d.levels) && d.levels.length) P.levels = d.levels;
         if (d.pay && typeof d.pay === 'object') { for (var kp in d.pay) { if (d.pay[kp] !== undefined) P.pay[kp] = d.pay[kp]; } }
         if (d.refund && typeof d.refund === 'object') { P.refund = d.refund; }
+        if (d.videoUp && typeof d.videoUp === 'object') { P.videoUp = d.videoUp; }
         if (Array.isArray(d.notices)) P.notices = d.notices;
         if (d.prefix) P.brand.prefix = String(d.prefix);
         if (d.wechat && typeof d.wechat === 'object') { for (var kw in d.wechat) { if (d.wechat[kw] !== undefined) P.wechat[kw] = d.wechat[kw]; } }
@@ -4878,35 +4894,40 @@ var PRESET = {
   /* ---------------- 装到桌面（PWA） ---------------- */
   let installEvt = null;
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+  const APK_URL = 'https://github.com/jmnb7666/jmnb7666.github.io/releases/latest/download/jiumi.apk';
   function openInstall() {
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone;
     if (standalone) { toast('已经在当软件用了，桌面图标就是它'); return; }
     let html = '';
-    if (installEvt) {
-      html = '<p class="hint">点下面按钮，会装到手机桌面，以后点图标直接打开，全屏没有浏览器地址栏，跟 App 一样。</p>' +
-        '<button class="btn red block" id="insGo" style="margin-top:12px">装到桌面</button>';
-    } else if (isIOS) {
-      html = '<p class="hint">iPhone / iPad 上这样做（Safari 里操作）：</p>' +
-        '<ol style="font-size:13px;line-height:2;padding-left:20px;color:#3c4150">' +
-        '<li>点浏览器底部中间的「分享」按钮 <b>⬆️</b></li>' +
-        '<li>在菜单里往下找「添加到主屏幕」</li>' +
-        '<li>右上角点「添加」，桌面就有玖米的图标了</li></ol>' +
-        '<p class="hint" style="margin-top:10px">加好后点桌面图标打开，就是全屏的，不用再输网址。</p>';
+    if (isIOS) {
+      html = '<a class="dlbig" href="' + APK_URL + '" style="display:none"></a>' +
+        '<p class="hint">苹果手机点下面这个按钮，会直接进 App 桌面安装。</p>' +
+        '<button class="btn red block dlapk" id="insIos" style="margin-top:12px">装到 iPhone 桌面</button>' +
+        '<p class="hint" style="margin-top:10px">苹果不允许网页直接装 App，这一步是苹果唯一的方式：点「分享」→「添加到主屏幕」→「添加」，一共三步，加完桌面就有玖米图标。</p>';
     } else {
-      html = '<p class="hint">安卓手机这样做：</p>' +
-        '<ol style="font-size:13px;line-height:2;padding-left:20px;color:#3c4150">' +
-        '<li>点浏览器右上角「⋮」菜单</li>' +
-        '<li>选「添加到主屏幕」或「安装应用」</li>' +
-        '<li>确认后桌面出现玖米图标，点开就是全屏 App</li></ol>' +
-        '<p class="hint" style="margin-top:10px">用 Chrome / Edge / 手机自带浏览器都可以。</p>';
+      html = '<p class="hint">点下面按钮直接下载安装包（约 6MB），下载完点开就装到手机上，桌面出现玖米图标。</p>' +
+        '<a class="btn red block dlapk" id="insApk" href="' + APK_URL + '" download="玖米电竞.apk" style="margin-top:12px;display:block;text-align:center;text-decoration:none">下载安装包 · 安卓</a>' +
+        '<p class="hint" style="margin-top:10px">装的时候手机会问一次「允许安装」，点允许就行。已经装过就不用再下。</p>' +
+        '<button class="btn ghost block" id="insGo2" style="margin-top:10px">不用安装包，直接加到桌面</button>';
     }
-    openSheet('装到手机桌面', html, (m) => {
-      const b = m.querySelector('#insGo');
-      if (b) b.addEventListener('click', async () => {
-        const ev = installEvt; installEvt = null;
-        try { ev.prompt(); await ev.userChoice; } catch (e) {}
-        closeSheet(); toast('装好了就去桌面找「玖米电竞」');
+    openSheet('下载 App', html, (m) => {
+      const b = m.querySelector('#insApk');
+      if (b) b.addEventListener('click', () => { toast('开始下载，下完点开安装'); });
+      const b2 = m.querySelector('#insGo2');
+      if (b2) b2.addEventListener('click', () => {
+        if (installEvt) {
+          const ev = installEvt; installEvt = null;
+          try { ev.prompt(); } catch (e) {}
+          closeSheet(); toast('点「安装」就装好了');
+        } else {
+          toast('这个浏览器不支持一键装，用上面的安装包');
+        }
+      });
+      const b3 = m.querySelector('#insIos');
+      if (b3) b3.addEventListener('click', () => {
+        closeSheet();
+        toast('点浏览器底部「分享」→「添加到主屏幕」');
       });
     });
   }
@@ -5787,6 +5808,69 @@ var PRESET = {
     });
   }
 
+  /* ---------- 上传：从相册选视频，自动传到能播的地方 ---------- */
+  function pickUpCfg(){
+    var c=null;
+    try{ c=(window.__JM_P && window.__JM_P.videoUp)||null; }catch(e){}
+    if(!c || !c.url) return null;
+    return c;
+  }
+  function xhrUpload(url, file, field, extra, onProg){
+    return new Promise(function(resolve,reject){
+      var fd=new FormData();
+      if(extra){ Object.keys(extra).forEach(function(k){ fd.append(k, extra[k]); }); }
+      fd.append(field||'file', file, file.name||('video_'+Date.now()+'.mp4'));
+      var x=new XMLHttpRequest();
+      x.open('POST', url, true);
+      if(onProg && x.upload){ x.upload.onprogress=function(e){ if(e.lengthComputable) onProg(e.loaded/e.total); }; }
+      x.timeout=0;
+      x.onload=function(){
+        var t=String(x.responseText||'').trim();
+        if(x.status<200||x.status>=300){ reject(new Error('通道返回 '+x.status)); return; }
+        if(/^https?:\/\//i.test(t)){ resolve(t); return; }
+        try{ var j=JSON.parse(t); var u=j.url||j.link||(j.data&&(j.data.url||j.data.link))||''; if(u){ resolve(u); return; } }catch(e){}
+        reject(new Error('没拿到播放地址'));
+      };
+      x.onerror=function(){ reject(new Error('连不上通道')); };
+      x.ontimeout=function(){ reject(new Error('上传超时')); };
+      x.send(fd);
+    });
+  }
+  /* 通道按顺序试；前一个失败自动换下一个 */
+  function uploadVideo(file, onProg, onLog){
+    var mb=file.size/1048576;
+    var chans=[];
+    var cu=pickUpCfg();
+    if(cu) chans.push({ n:(cu.name||'自建上传'), url:cu.url, field:cu.field||'file', extra:cu.extra||null, max:0 });
+    chans.push({ n:'公共通道A', url:'https://catbox.moe/user/api.php', field:'fileToUpload', extra:{ reqtype:'fileupload' }, max:200 });
+    chans.push({ n:'公共通道B', url:'https://litterbox.catbox.moe/resources/internals/api.php', field:'fileToUpload', extra:{ reqtype:'fileupload', time:'72h' }, max:1000 });
+    chans.push({ n:'公共通道C', url:'https://filebin.net/jm'+Math.random().toString(36).slice(2,8)+'/'+(file.name||'video.mp4'), field:null, raw:true, max:0 });
+    var i=0;
+    return new Promise(function(resolve,reject){
+      (function go(){
+        if(i>=chans.length){ reject(new Error('所有通道都不通，去后台「视频广场」配一个上传地址')); return; }
+        var c=chans[i++]; if(c.max && mb>c.max){ onLog && onLog(c.n+' 不支持这么大的文件，换下一个'); go(); return; }
+        onLog && onLog('正在用 '+c.n+' 上传…');
+        var pr = c.raw ? rawUpload(c.url, file, onProg) : xhrUpload(c.url, file, c.field, c.extra, onProg);
+        pr.then(resolve).catch(function(e){ onLog && onLog(c.n+' 失败：'+e.message); go(); });
+      })();
+    });
+  }
+  function rawUpload(url, file, onProg){
+    return new Promise(function(resolve,reject){
+      var x=new XMLHttpRequest();
+      x.open('POST', url, true);
+      x.setRequestHeader('Content-Type', file.type||'video/mp4');
+      if(onProg && x.upload){ x.upload.onprogress=function(e){ if(e.lengthComputable) onProg(e.loaded/e.total); }; }
+      x.onload=function(){
+        if(x.status<200||x.status>=300){ reject(new Error('通道返回 '+x.status)); return; }
+        resolve(url);
+      };
+      x.onerror=function(){ reject(new Error('连不上通道')); };
+      x.send(file);
+    });
+  }
+
   /* ---------- 发布 ---------- */
   function openPub(){
     var u=me();
@@ -5794,24 +5878,52 @@ var PRESET = {
     mask.className='vmask on';
     mask.innerHTML='<div class="vbox">'+
       '<h3>发视频</h3>'+
-      '<div class="vh2">填一条能直接播放的视频地址（mp4 直链）。没有直链的话，先用电脑把视频传到图床/对象存储，复制播放地址过来。所有人打开「视频」都能刷到。</div>'+
+      '<div class="vh2">点下面「从相册选视频」，选好就开始传，传完自动发出去。所有人打开「视频」都能刷到。</div>'+
       '<label>标题</label><input id="vT" maxlength="40" placeholder="例如：三角洲 · 一穿三撤离">'+
-      '<label>视频地址（mp4 直链）</label><input id="vU" placeholder="https://…/xxx.mp4">'+
-      '<label>封面图（可选）</label><input id="vP" placeholder="https://…/cover.jpg">'+
+      '<div class="vpick" id="vPick"><span class="vp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="5.4" width="18.4" height="13.2" rx="3"/><path d="M10.2 9.4l4.6 2.6-4.6 2.6z"/></svg></span><span class="vp-tx"><b>从相册选视频</b><i id="vPickHint">选好自动上传，不用填地址</i></span><span class="vp-go">选择 ›</span></div>'+
+      '<input type="file" id="vFile" accept="video/*" style="display:none">'+
+      '<div class="vprog" id="vProg"><i id="vBar"></i></div>'+
+      '<div class="vlog" id="vLog"></div>'+
+      '<details class="vmore"><summary>我已经有视频直链</summary><input id="vU" placeholder="https://…/xxx.mp4"></details>'+
       '<div class="vrow"><button type="button" data-vx>取消</button><button type="button" class="main" data-vok>发布</button></div>'+
       '</div>';
     document.body.appendChild(mask);
     function close(){ mask.remove(); }
+    var fileEl=mask.querySelector('#vFile'), barEl=mask.querySelector('#vBar'), progEl=mask.querySelector('#vProg');
+    var logEl=mask.querySelector('#vLog'), hintEl=mask.querySelector('#vPickHint');
+    var uploaded='';
     mask.addEventListener('click', function(e){ if(e.target===mask) close(); });
     mask.querySelector('[data-vx]').addEventListener('click', close);
+    mask.querySelector('#vPick').addEventListener('click', function(){ fileEl.click(); });
+    fileEl.addEventListener('change', function(){
+      var f=fileEl.files && fileEl.files[0];
+      if(!f) return;
+      var mb=(f.size/1048576).toFixed(1);
+      hintEl.textContent = f.name+' · '+mb+'MB';
+      progEl.className='vprog on'; barEl.style.width='2%';
+      logEl.textContent='开始上传…';
+      var t0=Date.now();
+      uploadVideo(f, function(p){
+        barEl.style.width=Math.max(2, Math.min(100, p*100))+'%';
+        hintEl.textContent='已传 '+Math.round(p*100)+'%';
+      }, function(msg){ logEl.textContent=msg; }).then(function(url){
+        uploaded=url; barEl.style.width='100%'; progEl.className='vprog done';
+        hintEl.textContent='上传完成，可以发布了';
+        logEl.textContent='用时 '+Math.round((Date.now()-t0)/1000)+' 秒 · 地址已就绪';
+        var uEl=mask.querySelector('#vU'); if(uEl) uEl.value=url;
+      }).catch(function(e){
+        barEl.style.width='100%'; progEl.className='vprog fail';
+        hintEl.textContent='上传失败';
+        logEl.textContent='失败原因：'+e.message+'。可以换个网络重试，或改用下面的直链。';
+      });
+    });
     mask.querySelector('[data-vok]').addEventListener('click', function(){
       var t=mask.querySelector('#vT').value.trim();
-      var url=mask.querySelector('#vU').value.trim();
-      var poster=mask.querySelector('#vP').value.trim();
+      var url=(mask.querySelector('#vU').value||'').trim() || uploaded;
       if(!t){ toast3('先写个标题'); return; }
-      if(!/^https?:\/\//i.test(url)){ toast3('视频地址要以 http(s):// 开头'); return; }
+      if(!/^https?:\/\//i.test(url)){ toast3('还没选视频，或视频还没传完'); return; }
       this.textContent='发布中…'; this.disabled=true;
-      post({ k:'video', t:t, url:url, poster:poster, by:u.name, av:u.avatar, at:Date.now() }).then(function(){
+      post({ k:'video', t:t, url:url, poster:'', by:u.name, av:u.avatar, at:Date.now() }).then(function(){
         close(); toast3('发出去了，大家打开视频就能看到');
         setTimeout(load, 800);
       }).catch(function(e){ toast3(e.message); });

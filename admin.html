@@ -727,10 +727,19 @@ input[type=range]{width:100%;accent-color:#2563eb}
 <section class="panel" data-panel="videos">
 <div class="phead"><b>🎬 视频广场</b><span>前台「视频」页所有人都能刷到；这里能看列表、能下架</span></div>
 <div class="card">
-  <h2>说明 <small>视频走公共通道，不需要服务器</small></h2>
-  <p class="hint">顾客/打手在前台「视频」页点「＋ 发视频」，填标题 + 视频直链（mp4）就能发，所有人打开都能刷到。
-  视频文件本身不经过我们，只存标题、播放地址和封面，所以不占空间、也不卡钱。</p>
-  <p class="hint">下架后前台立刻看不到（本地会记一条下架标记）。建议：让发视频的人用自己图床/对象存储的直链。</p>
+  <h2>说明 <small>视频走上传通道，不需要自己买服务器</small></h2>
+  <p class="hint">顾客/打手在前台「视频」页点「＋ 发视频」，直接<b>从相册选视频</b>就能上传并发布，所有人打开都能刷到。
+  文件不占这份网站的空间，只存标题和播放地址。</p>
+  <p class="hint">默认走公共通道（单个约 200MB～1GB）。想要<b>不限大小、长期不失效</b>，在下面填一个自己的上传地址（Cloudflare Worker / R2 / Cloudinary 的 unsigned 上传接口都行）。</p>
+  <div class="row" style="margin-top:8px">
+    <label style="flex:1">上传接口地址 <input id="vuUrl" placeholder="https://你的域名/upload（POST multipart，返回直链或 JSON{url}）"></label>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <label style="flex:1">接口名称（随便写） <input id="vuName" placeholder="例如：自建上传"></label>
+    <label style="width:150px">文件字段名 <input id="vuField" placeholder="file"></label>
+  </div>
+  <p class="hint">接口要求：收到 <code>multipart/form-data</code>，文件字段用上面的字段名，返回纯文本直链或 <code>{"url":"https://…"}</code>。填了以后前台优先走它，失败会自动退回公共通道。</p>
+  <div class="row" style="margin-top:6px"><button class="btn sm" type="button" id="vuSave">保存上传接口</button><span class="hint" id="vuStat"></span></div>
   <div class="row" style="align-items:center;gap:10px;margin-top:6px">
     <button class="btn sm ghost" type="button" id="vdRefresh">刷新列表</button>
     <span class="hint" id="vdStat">点刷新拉最新</span>
@@ -1517,6 +1526,7 @@ function collect(){
   if ($('frFoot')) data.proxy.foot = $('frFoot').value.trim();
   data.proxy.points = [1,2,3,4].map(function(n){ var e=$('frP'+n); return e?e.value.trim():''; }).filter(Boolean);
   if ($('tenantApi')) data.tenantApi = $('tenantApi').value.trim();
+  if (window.__vuFilled && $('vuUrl')) data.videoUp = { url: ($('vuUrl').value||'').trim(), name: ($('vuName').value||'').trim(), field: (($('vuField').value||'file').trim()||'file') };
   Object.keys(MODULES).forEach(function(k){ if(document.getElementById(k)) collectList(k); });
   if ($('thTpl')) {
     data.theme = {
@@ -2817,6 +2827,25 @@ document.addEventListener('click', function(e){
   /* ---------- 视频广场管理 ---------- */
   var VD_SRVS = ['https://ntfy.envs.net','https://ntfy.mzte.de'];
   var VD_TOPIC = 'jm9m-video';
+  function fillVideoUp(){
+    window.__vuFilled=true;
+    var d=(data&&data.videoUp)||{};
+    if(el('vuUrl')) el('vuUrl').value=d.url||'';
+    if(el('vuName')) el('vuName').value=d.name||'';
+    if(el('vuField')) el('vuField').value=d.field||'file';
+    if(el('vuStat')) el('vuStat').textContent = d.url ? '当前已启用：'+(d.name||d.url) : '当前走公共通道';
+  }
+  var vuBound=false;
+  function bindVideoUp(){
+    if(vuBound) return; vuBound=true;
+    var b=el('vuSave'); if(!b) return;
+    b.addEventListener('click', function(){
+      var url=(el('vuUrl').value||'').trim();
+      if(url && !/^https?:\/\//i.test(url)){ el('vuStat').textContent='地址要以 http(s):// 开头'; return; }
+      data.videoUp={ url:url, name:(el('vuName').value||'').trim(), field:(el('vuField').value||'file').trim()||'file' };
+      el('vuStat').textContent='已保存，点右下角「保存并发布」同步到前台';
+    });
+  }
   function renderVideos(){
     var box = document.getElementById('vdList');
     var stat = document.getElementById('vdStat');
@@ -2879,6 +2908,7 @@ document.addEventListener('click', function(e){
   }
   var vdBtn = document.getElementById('vdRefresh');
   if(vdBtn) vdBtn.addEventListener('click', renderVideos);
+  bindVideoUp();
 
   /* ---------- 访问标签（浏览器式标签栏，逛过的页面都留着） ---------- */
   var TABS_KEY = 'jm_admin_tabs_v1', TABS_MAX = 12, OPEN_TABS = null;
@@ -2958,7 +2988,7 @@ document.addEventListener('click', function(e){
     if(name==='dash') renderDash();
     if(name==='theme') renderTheme();
     if(name==='proofs') renderProofs();
-    if(name==='videos') renderVideos();
+    if(name==='videos'){ fillVideoUp(); renderVideos(); }
     pushTab(name);
   }
   document.getElementById('dnav').addEventListener('click',function(e){
