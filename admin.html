@@ -20,6 +20,9 @@ a{color:var(--red);text-decoration:none}
 .card h2 small{font-weight:400;color:var(--muted);font-size:12px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .f{flex:1 1 200px;display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.f .row{align-items:center}
+.f .row input{flex:1 1 auto;min-width:0}
+.f .row .btn{flex:0 0 auto;white-space:nowrap}
 .f label{font-size:12.5px;color:#4b5563}
 input,textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:#111;outline:none}
 input:focus,textarea:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(225,29,72,.08)}
@@ -32,6 +35,8 @@ textarea{min-height:64px;resize:vertical}
 .btn.sm{padding:5px 10px;font-size:12.5px;border-radius:8px}
 .btn.ghost{background:#fafbfc}
 .btn:disabled{opacity:.5;cursor:default}
+@keyframes jmPulse{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.35)}50%{box-shadow:0 0 0 6px rgba(37,99,235,0)}}
+.btn.dirty{animation:jmPulse 1.6s ease-in-out infinite}
 .item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fcfcfd}
 .item .hd{display:flex;align-items:center;gap:8px;cursor:pointer}
 .item .hd .nm{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -72,8 +77,8 @@ textarea{min-height:64px;resize:vertical}
 .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;height:52px;padding:0 14px;
   background:#fff;border-bottom:1px solid var(--line)}
 .topbar #menuBtn{width:34px;height:34px;border:0;background:transparent;font-size:22px;line-height:1;color:#2563eb;cursor:pointer}
-.topbar .ttl{flex:1;text-align:center;font-size:15.5px;font-weight:700;color:#111827}
-.topbar .lnk{font-size:12.5px;color:#2563eb;border:1px solid #dbeafe;background:#eff6ff;padding:5px 10px;border-radius:999px}
+.topbar .ttl{flex:1;text-align:center;font-size:15.5px;font-weight:700;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .lnk{font-size:12.5px;color:#2563eb;border:1px solid #dbeafe;background:#eff6ff;padding:4px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
 /* ===== 抽屉 ===== */
 .scrim{position:fixed;inset:0;background:rgba(15,23,42,.35);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.2s;z-index:40}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -119,15 +124,69 @@ textarea{min-height:64px;resize:vertical}
 .ditem .hot{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.4px;background:#2563eb;color:#fff;border-radius:5px;padding:2px 6px;text-transform:lowercase}
 .mod-empty{padding:18px;text-align:center;color:#94a3b8;font-size:13px;border:1px dashed var(--line);border-radius:12px}
 body.ro [data-del],body.ro [data-add],body.ro .quick{display:none}
+
+/* ===== 有序化：侧栏搜索、命令面板、待办卡、迷你柱图、自检 ===== */
+.dsearch{display:flex;align-items:center;gap:6px;margin:10px 12px 8px;background:#f4f6fa;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.dsearch input{border:0;background:transparent;padding:0;font-size:13px}
+.dsearch i{font-style:normal;color:#9aa3b2;font-size:13px}
+.dgt{display:flex;align-items:center;gap:6px}
+.dgt .cnt{margin-left:auto;font-size:10.5px;color:#94a3b8;font-style:normal}
+.cmds{position:fixed;inset:0;z-index:60;background:rgba(17,24,39,.5);display:none;padding:12vh 16px 0;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.cmds.on{display:block}
+.cmdbox{max-width:520px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.cmdbox .ch{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.cmdbox .ch input{border:0;border-radius:0;padding:0;font-size:15px}
+.cmdbox .ch kbd{font:inherit;font-size:11px;color:#94a3b8;border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.cmdlist{max-height:54vh;overflow:auto;padding:6px}
+.cmdit{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:13.5px;color:#1f2937}
+.cmdit .ci{width:20px;text-align:center;color:#9aa3b2}
+.cmdit small{margin-left:auto;color:var(--muted);font-size:11.5px}
+.cmdit.on{background:#eff6ff;color:#1d4ed8;font-weight:700}
+.cmdit.on .ci{color:#1d4ed8}
+.todo{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.todoc{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;cursor:pointer;transition:.15s}
+.todoc:active{transform:scale(.985)}
+.todoc b{display:block;font-size:22px;font-weight:800;line-height:1.2;color:#111827}
+.todoc span{font-size:12px;color:#6b7280}
+.todoc .arw{position:absolute;right:11px;top:11px;color:#cbd5e1;font-size:12px}
+.todoc.warn{border-color:#fed7aa;background:linear-gradient(180deg,#fffaf4,#fff7ed)}
+.todoc.warn b{color:#c2410c}
+.spark{display:flex;align-items:flex-end;gap:7px;padding:8px 2px 0}
+.spark .scol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+.spark .sbar{flex:none;width:100%;max-width:30px;background:linear-gradient(180deg,#93c5fd,#2563eb);border-radius:6px 6px 0 0;min-height:3px}
+.spark .vv,.spark .lb{flex:none}
+.sbar0{background:#e6e9ef!important}
+.spark .scol.max .sbar{background:linear-gradient(180deg,#fca5a5,#ef4444)}
+.spark .lb{font-size:10.5px;color:#94a3b8;white-space:nowrap}
+.spark .vv{font-size:10px;color:#64748b}
+.hcheck{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.hcheck:last-child{border:0}
+.hcheck i{font-style:normal;width:18px;text-align:center;font-size:14px}
+.hcheck.ok i{color:#16a34a}
+.hcheck.bad i{color:#f59e0b}
+.hcheck b{font-weight:600}
+.hcheck .tag{margin-left:auto;font-size:11.5px;color:#94a3b8}
+.phead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+body.ro #cmdBtn{display:none}
+#cmdBtn{border:1px solid #dbeafe;background:#eff6ff;color:#2563eb;font:inherit;font-size:14px;line-height:1;padding:7px 10px;border-radius:999px;cursor:pointer}
+@media(max-width:420px){.todo{grid-template-columns:1fr 1fr}.todoc b{font-size:20px}}
 </style>
 </head>
 <body>
 <input type="file" id="filePick" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
 
+<div class="cmds" id="cmds">
+  <div class="cmdbox">
+    <div class="ch"><span style="color:#9aa3b2">⌕</span><input id="cmdInput" placeholder="输入菜单名快速跳转，例如：订单 / 提现 / 公告"><kbd>Esc</kbd></div>
+    <div class="cmdlist" id="cmdList"></div>
+  </div>
+</div>
+
 <div class="wrap" id="app" style="display:none">
 <div class="topbar">
   <button type="button" id="menuBtn" aria-label="菜单">≡</button>
   <div class="ttl" id="pageTitle">仪表盘</div>
+  <button type="button" id="cmdBtn" aria-label="快捷跳转" title="快捷跳转 (Ctrl+K)">⌕</button>
   <a class="lnk" id="viewSite" target="_blank" rel="noopener">看前台</a>
   <a class="lnk" id="logout" style="display:none;margin-left:6px;background:#fff1f2;border-color:#fecdd3;color:#be123c">退出</a>
 </div>
@@ -138,67 +197,86 @@ body.ro [data-del],body.ro [data-add],body.ro .quick{display:none}
     <span class="logo">玖</span>
     <span class="dn">玖米电竞<small>商家后台</small></span>
   </div>
+  <div class="dsearch"><i>⌕</i><input id="dnavSearch" placeholder="搜菜单…" autocomplete="off"></div>
   <nav class="dnav" id="dnav">
-    <a class="ditem active" data-tab="dash"><i>▦</i>控制台<em class="hot">hot</em></a>
+    <a class="ditem active" data-tab="dash"><i>▦</i>控制台</a>
     <a class="ditem" data-tab="front"><i>↗</i>前端入口</a>
-    <div class="dgroup open" data-group="common">
-      <div class="dgt">常规管理 <em>›</em></div>
+
+    <div class="dgroup open" data-group="content">
+      <div class="dgt">内容管理 <em>›</em><span class="cnt">6</span></div>
       <div class="dgc">
         <a class="ditem sub" data-tab="base">店铺与公告</a>
         <a class="ditem sub" data-tab="notices">公告管理<em class="hot" style="background:#fef3c7;color:#b45309">新</em></a>
         <a class="ditem sub" data-tab="banner">首页轮播</a>
+        <a class="ditem sub" data-tab="entries">首页四宫格</a>
+        <a class="ditem sub" data-tab="meicons">我的页图标</a>
         <a class="ditem sub" data-tab="goods">商品与服务</a>
-        <a class="ditem sub" data-tab="entries">首页四宫格<em class="hot" style="background:#dcfce7;color:#15803d">图</em></a>
-        <a class="ditem sub" data-tab="meicons">我的页图标<em class="hot" style="background:#dcfce7;color:#15803d">图</em></a>
-        <a class="ditem sub" data-tab="player">打手管理</a>
-        <a class="ditem sub" data-tab="agents">员工账号<em class="hot" style="background:#dbeafe;color:#1d4ed8">新</em></a>
+      </div>
+    </div>
+
+    <div class="dgroup open" data-group="people">
+      <div class="dgt">人员管理 <em>›</em><span class="cnt">5</span></div>
+      <div class="dgc">
         <a class="ditem sub" data-tab="applies">打手申请<em class="hot" id="apDot" style="display:none">待审</em></a>
+        <a class="ditem sub" data-tab="player">打手管理</a>
+        <a class="ditem sub" data-tab="agents">员工账号</a>
         <a class="ditem sub" data-tab="level">会员等级</a>
         <a class="ditem sub" data-tab="wxlogin">微信登录</a>
       </div>
     </div>
-    <a class="ditem" data-tab="article"><i>▤</i>文章管理</a>
-    <div class="dgroup open" data-group="giftset">
-      <div class="dgt">礼物管理 <em>›</em></div>
+
+    <div class="dgroup open" data-group="biz">
+      <div class="dgt">订单与财务 <em>›</em><span class="cnt">5</span></div>
       <div class="dgc">
-        <a class="ditem sub" data-tab="gift">礼物档位</a>
-        <a class="ditem sub" data-tab="giftlog">送礼记录</a>
+        <a class="ditem sub" data-tab="orders">订单流水</a>
+        <a class="ditem sub" data-tab="withdraw">提现打款</a>
+        <a class="ditem sub" data-tab="pay">易支付通道</a>
+        <a class="ditem sub" data-tab="refund">退款与结算</a>
+        <a class="ditem sub" data-tab="serverfee">服务器缴费</a>
       </div>
     </div>
-    <div class="dgroup open" data-group="auth">
-      <div class="dgt">权限管理 <em>›</em></div>
+
+    <div class="dgroup" data-group="ops">
+      <div class="dgt">运营工具 <em>›</em><span class="cnt">9</span></div>
+      <div class="dgc">
+        <a class="ditem sub" data-tab="article">文章管理</a>
+        <a class="ditem sub" data-tab="gift">礼物档位</a>
+        <a class="ditem sub" data-tab="giftlog">送礼记录</a>
+        <a class="ditem sub" data-tab="lottery">抽奖订单</a>
+        <a class="ditem sub" data-tab="comment">评论管理</a>
+        <a class="ditem sub" data-tab="rank">排行榜管理</a>
+        <a class="ditem sub" data-tab="agent">分销管理</a>
+        <a class="ditem sub" data-tab="service">服务通知</a>
+        <a class="ditem sub" data-tab="data">数据与发布</a>
+      </div>
+    </div>
+
+    <div class="dgroup" data-group="sys">
+      <div class="dgt">系统设置 <em>›</em><span class="cnt">2</span></div>
       <div class="dgc">
         <a class="ditem sub" data-tab="admins">管理员账号</a>
         <a class="ditem sub" data-tab="roles">角色与权限</a>
       </div>
     </div>
-    <div class="dgroup open" data-group="finance">
-      <div class="dgt">财务管理 <em>›</em></div>
-      <div class="dgc">
-        <a class="ditem sub" data-tab="pay">易支付通道</a>
-        <a class="ditem sub" data-tab="refund">退款与结算</a>
-        <a class="ditem sub" data-tab="orders">订单流水</a>
-        <a class="ditem sub" data-tab="withdraw">提现打款</a>
-        <a class="ditem sub" data-tab="serverfee">服务器缴费</a>
-      </div>
-    </div>
-    <a class="ditem" data-tab="lottery"><i>◈</i>抽奖订单</a>
-    <a class="ditem" data-tab="comment"><i>◍</i>评论管理</a>
-    <a class="ditem" data-tab="rank"><i>▲</i>排行榜管理</a>
-    <a class="ditem" data-tab="agent"><i>⤳</i>分销管理</a>
-    <a class="ditem" data-tab="service"><i>✉</i>服务通知</a>
-    <a class="ditem" data-tab="data"><i>⚙</i>数据与发布</a>
   </nav>
   <div class="dfoot">改完点底部「保存并发布」</div>
 </aside>
 
 <section class="panel" data-panel="dash">
-<div class="phead"><b>仪表盘</b><span>一眼看清店里当前状态</span></div>
+<div class="phead"><b>控制台</b><span>今天要处理的事、最近卖得怎么样，一眼看完</span></div>
+<div class="todo" id="dashTodo"></div>
 <div class="stats" id="dashStats"></div>
+<div class="card"><h2>近 7 天成交 <small>按订单日期汇总金额</small></h2>
+  <div class="spark" id="dashSpark"></div>
+  <div class="info" id="dashSparkTip" style="margin-top:8px;display:none"></div>
+</div>
+<div class="card"><h2>上架自检 <small>⚠ 的项建议补一下，不影响保存</small></h2>
+  <div id="dashCheck"></div>
+</div>
 <div class="card"><h2>数据概览 <small>来自你正在编辑的这份数据</small></h2>
   <div class="kvs" id="dashKvs"></div>
 </div>
-<div class="card"><h2>快捷入口</h2>
+<div class="card"><h2>快捷入口 <small>也可按 Ctrl/⌘ + K 直接搜菜单</small></h2>
   <div class="quick">
     <button type="button" class="qbtn" data-jump="goods">改商品价格</button>
     <button type="button" class="qbtn" data-jump="player">改打手状态</button>
@@ -653,6 +731,7 @@ function load(){
       sha = j.sha;
       data = JSON.parse(unb64(j.content));
       fill();
+      if (typeof clearDirty === 'function') clearDirty();
       setStatus('已读取线上数据 · ' + new Date().toLocaleTimeString());
     })
     .catch(function(e){
@@ -948,6 +1027,7 @@ function save(){
     method: 'PUT', body: JSON.stringify(body)
   }).then(function(j){
     sha = j.content.sha;
+    if (typeof clearDirty === 'function') clearDirty();
     setStatus('已发布 · ' + new Date().toLocaleTimeString() + ' · 约 1 分钟生效');
     toast('已发布，等 1 分钟刷新前台');
   }).catch(function(e){
@@ -957,6 +1037,33 @@ function save(){
 }
 
 function setStatus(t){ $('statusText').textContent = t; }
+
+/* ---------- 未保存提醒：改过东西就把底部状态条点亮 ---------- */
+var DIRTY=false;
+function markDirty(){
+  if(DIRTY) return; DIRTY=true;
+  setStatus('● 有未保存的改动 · 记得点「保存并发布」');
+  var sb=document.getElementById('saveBtn'); if(sb) sb.classList.add('dirty');
+}
+function clearDirty(){
+  DIRTY=false;
+  var sb=document.getElementById('saveBtn'); if(sb) sb.classList.remove('dirty');
+}
+(function(){
+  var skip={dnavSearch:1,cmdInput:1,filePick:1,filePickH5:1};
+  function maybe(e){
+    var t=e.target; if(!t||!t.tagName) return;
+    if(t.id&&skip[t.id]) return;
+    var tg=t.tagName;
+    if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT') markDirty();
+  }
+  document.addEventListener('input',maybe,true);
+  document.addEventListener('change',maybe,true);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-del],[data-add]'):null;
+    if(b&&!document.body.classList.contains('ro')) markDirty();
+  },true);
+})();
 
 /* ---------- 表单填充 ---------- */
 function fill(){
@@ -1933,6 +2040,96 @@ document.addEventListener('click', function(e){
   window.__go=go;
   go('dash');
 })();
+/* ---------- 快捷跳转面板（Ctrl/⌘ + K）与侧栏搜索 ---------- */
+function menuItems(){
+  var out=[];
+  Array.prototype.forEach.call(document.querySelectorAll('#dnav .ditem'),function(a){
+    var g=a.closest? a.closest('.dgroup') : null;
+    var grp='';
+    if(g){ var gt=g.querySelector('.dgt'); if(gt&&gt.childNodes[0]) grp=(gt.childNodes[0].textContent||'').trim(); }
+    var iconEl=a.querySelector('i'); var icon=iconEl?(iconEl.textContent||''):'';
+    var label='';
+    Array.prototype.forEach.call(a.childNodes,function(n){ if(n.nodeType===3) label+=n.textContent; });
+    label=(label||a.textContent||'').replace(/\s+/g,' ').trim();
+    if(!label) return;
+    out.push({tab:a.getAttribute('data-tab'),label:label,group:grp,icon:icon});
+  });
+  return out;
+}
+var cmdState={open:false,idx:0,list:[]};
+function paintCmd(q){
+  var all=menuItems(); q=(q||'').trim().toLowerCase();
+  var list=q?all.filter(function(x){ return (x.label+' '+x.group).toLowerCase().indexOf(q)>=0; }):all;
+  if(q){
+    list=list.slice().sort(function(a,b){
+      var sa=a.label.toLowerCase().indexOf(q), sb=b.label.toLowerCase().indexOf(q);
+      return sa-sb || a.label.length-b.label.length;
+    });
+  }
+  cmdState.list=list; cmdState.idx=0;
+  var box=document.getElementById('cmdList'); if(!box) return;
+  if(!list.length){ box.innerHTML='<div style="padding:20px;text-align:center;color:#94a3b8;font-size:13px">没有匹配的菜单，换个词试试</div>'; return; }
+  box.innerHTML=list.map(function(x,i){
+    return '<div class="cmdit'+(i===0?' on':'')+'" data-cmd-tab="'+x.tab+'"><span class="ci">'+(x.icon||'·')+'</span>'+x.label+'<small>'+x.group+'</small></div>';
+  }).join('');
+}
+function openCmd(){
+  var w=document.getElementById('cmds'); if(!w) return;
+  w.classList.add('on'); cmdState.open=true;
+  var i=document.getElementById('cmdInput'); if(i){ i.value=''; }
+  paintCmd('');
+  if(i) setTimeout(function(){ i.focus(); },30);
+}
+function closeCmd(){
+  var w=document.getElementById('cmds'); if(w) w.classList.remove('on');
+  cmdState.open=false;
+}
+function moveCmd(d){
+  if(!cmdState.list.length) return;
+  cmdState.idx=(cmdState.idx+d+cmdState.list.length)%cmdState.list.length;
+  var nodes=document.querySelectorAll('#cmdList .cmdit');
+  Array.prototype.forEach.call(nodes,function(n,i){ n.classList.toggle('on',i===cmdState.idx); });
+  var cur=nodes[cmdState.idx]; if(cur&&cur.scrollIntoView) cur.scrollIntoView({block:'nearest'});
+}
+function runCmd(){ var it=cmdState.list[cmdState.idx]; if(!it) return; closeCmd(); window.__go(it.tab); }
+(function(){
+  var btn=document.getElementById('cmdBtn'); if(btn) btn.addEventListener('click',openCmd);
+  var wrap=document.getElementById('cmds');
+  if(wrap) wrap.addEventListener('click',function(e){ if(e.target===wrap) closeCmd(); });
+  var inp=document.getElementById('cmdInput');
+  if(inp){
+    inp.addEventListener('input',function(){ paintCmd(inp.value); });
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='ArrowDown'){ e.preventDefault(); moveCmd(1); }
+      else if(e.key==='ArrowUp'){ e.preventDefault(); moveCmd(-1); }
+      else if(e.key==='Enter'){ e.preventDefault(); runCmd(); }
+      else if(e.key==='Escape'){ closeCmd(); }
+    });
+  }
+  var lst=document.getElementById('cmdList');
+  if(lst) lst.addEventListener('click',function(e){
+    var it=e.target.closest? e.target.closest('[data-cmd-tab]') : null; if(!it) return;
+    closeCmd(); window.__go(it.getAttribute('data-cmd-tab'));
+  });
+  document.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k'){ e.preventDefault(); cmdState.open?closeCmd():openCmd(); }
+    else if(e.key==='Escape'&&cmdState.open){ closeCmd(); }
+  });
+  var ds=document.getElementById('dnavSearch');
+  if(ds) ds.addEventListener('input',function(){
+    var q=(ds.value||'').trim().toLowerCase();
+    Array.prototype.forEach.call(document.querySelectorAll('#dnav .ditem'),function(a){
+      var t=(a.textContent||'').toLowerCase();
+      a.style.display=(!q||t.indexOf(q)>=0)?'':'none';
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#dnav .dgroup'),function(g){
+      var any=Array.prototype.some.call(g.querySelectorAll('.ditem'),function(a){ return a.style.display!=='none'; });
+      g.style.display=(!q||any)?'':'none';
+      if(q&&any) g.classList.add('open');
+    });
+  });
+})();
+
 function renderDash(){
   if(typeof data==='undefined'||!data) return;
   var ps=data.products||[],pls=data.players||[],gfs=data.gifts||[],lvs=data.levels||[];
@@ -1966,6 +2163,80 @@ function renderDash(){
   document.getElementById('dashKvs').innerHTML=rows.map(function(r){
     return '<div class="kv"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';
   }).join('');
+
+  /* ---- 待办卡 ---- */
+  var todoEl=document.getElementById('dashTodo');
+  if(todoEl){
+    var noAcc=pls.filter(function(x){return !x.account;}).length;
+    var pendApply=(data.applies||[]).filter(function(x){return (x.status||'pending')==='pending';}).length;
+    var pendOrder=(data.orders||[]).filter(function(x){return String(x.status||'').indexOf('待')>=0;}).length;
+    var pendWd=(data.withdraw||[]).filter(function(x){return String(x.status||'').indexOf('待')>=0;}).length;
+    var todo=[
+      {n:pendApply,s:'待审打手申请',j:'applies'},
+      {n:noAcc,s:'打手未开账号',j:'player'},
+      {n:pendOrder,s:'待处理订单',j:'orders'},
+      {n:pendWd,s:'待打款提现',j:'withdraw'}
+    ];
+    todoEl.innerHTML=todo.map(function(t){
+      return '<div class="todoc'+(t.n>0?' warn':'')+'" data-jump="'+t.j+'">'
+        +'<span class="arw">›</span><b>'+t.n+'</b><span>'+t.s+'</span></div>';
+    }).join('');
+  }
+
+  /* ---- 近 7 天成交柱图 ---- */
+  var sp=document.getElementById('dashSpark');
+  if(sp){
+    var days=[],sum={};
+    for(var i=6;i>=0;i--){
+      var d=new Date(); d.setDate(d.getDate()-i);
+      var k=(d.getMonth()+1)+'/'+d.getDate();
+      days.push({k:k,v:0});
+    }
+    var idx={}; days.forEach(function(o){ idx[o.k]=o; });
+    (data.orders||[]).forEach(function(o){
+      var m=String(o.time||'').match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if(!m) return;
+      var k=Number(m[2])+'/'+Number(m[3]);
+      if(idx[k]) idx[k].v+=Number(o.amount)||0;
+    });
+    days.forEach(function(o){ o.v=Math.round(o.v*100)/100; });
+    var max=0; days.forEach(function(o){ if(o.v>max) max=o.v; });
+    if(!max){
+      sp.innerHTML='';
+      var tip=document.getElementById('dashSparkTip');
+      if(tip){ tip.style.display=''; tip.innerHTML='最近 7 天还没有订单进账，有单之后这里会自动画出每天的成交柱。'; }
+    }else{
+      var tip2=document.getElementById('dashSparkTip');
+      if(tip2) tip2.style.display='none';
+      sp.innerHTML=days.map(function(o){
+        var h=Math.max(3,Math.round(o.v/max*72));
+        return '<div class="scol'+(o.v===max?' max':'')+'">'
+          +(o.v?('<span class="vv">'+(o.v>=1000?(o.v/1000).toFixed(1)+'k':o.v)+'</span>'):'')
+          +'<div class="sbar'+(o.v?'':' sbar0')+'" style="height:'+h+'px"></div>'
+          +'<span class="lb">'+o.k+'</span></div>';
+      }).join('');
+    }
+  }
+
+  /* ---- 上架自检 ---- */
+  var ck=document.getElementById('dashCheck');
+  if(ck){
+    var noImg=ps.filter(function(x){return !x.img;}).length;
+    var noticeOk=!!((data.notice&&data.notice.content)||(data.notices||[]).length);
+    var payOk=!!(data.pay&&data.pay.enabled&&data.pay.pid&&data.pay.key);
+    var list=[
+      {ok:!!(data.prefix||'').trim(),t:'名字前缀',d:'已设「'+(data.prefix||'玖米')+'」',b:'未设置，会回落到玖米'},
+      {ok:payOk,t:'支付通道',d:(data.pay&&data.pay.channels||[]).length+' 个渠道 · '+((data.pay&&data.pay.testMode===false)?'正式收款':'测试模式'),b:'pid / key / 开启状态没配全'},
+      {ok:pls.length>0&&!noAcc,t:'打手账号',d:noAcc?noAcc+' 位还没有账号':'全部已开号',b:'有打手没账号，前台登录不了'},
+      {ok:ps.length>0&&!noImg,t:'商品图片',d:noImg?noImg+' 个缺图':'全部有图',b:'缺图的商品前台显示空白'},
+      {ok:noticeOk,t:'公告内容',d:noticeOk?'已配置':'还没写公告',b:'首页公告条会是空的'},
+      {ok:!!(data.kefu&&data.kefu.notice),t:'客服说明',d:(data.kefu&&data.kefu.notice)?'已填写':'还没写客服说明',b:'用户点客服看不到联系方式'}
+    ];
+    ck.innerHTML=list.map(function(x){
+      return '<div class="hcheck '+(x.ok?'ok':'bad')+'"><i>'+(x.ok?'✓':'⚠')+'</i><b>'+x.t+'</b>'
+        +'<span class="tag">'+(x.ok?x.d:('建议补：'+x.b))+'</span></div>';
+    }).join('');
+  }
 }
 
 
