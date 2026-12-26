@@ -353,7 +353,7 @@ textarea{min-height:64px;resize:vertical}
   }
 
   /* ---------- 打手 ---------- */
-  function plDef(){ return {id:'pl'+Date.now().toString(36), nickname:'', gender:'男', avatar:'', intro:'', giftPrice:0, rating:5, orders:0, online:true}; }
+  function plDef(){ return {id:'pl'+Date.now().toString(36), nickname:'', gender:'男', avatar:'', intro:'', giftPrice:0, rating:5, orders:0, online:true, rank:'银牌', rankName:''}; }
   function renderPlayers(){
     var box=$('#players');
     $('#playerCount').textContent = PLAYERS.length ? (PLAYERS.length+' 位') : '';
@@ -364,13 +364,17 @@ textarea{min-height:64px;resize:vertical}
     box.innerHTML = PLAYERS.map(function(p,i){
       return '<div class="item" data-pl="'+i+'">'
         +'<div class="hd" data-toggle><div class="thumb" style="background-image:url(\''+esc(p.avatar||'')+'\')"></div>'
-        +'<div class="nm">'+esc(p.nickname||'未命名打手')+(p.online?' <span style="color:#1FA45B;font-size:11px">在线</span>':'')+'</div><span class="ar">›</span></div>'
+        +'<div class="nm">'+esc(p.nickname||'未命名打手')+((p.rankName||(p.rank&&p.rank!=='不设等级'?p.rank:''))?(' <span style="font-size:11px;color:#B8862E">' + esc(p.rankName||p.rank) + '</span>'):'')+(p.online?' <span style="color:#1FA45B;font-size:11px">在线</span>':'')+'</div><span class="ar">›</span></div>'
         +'<div class="bd">'
           +'<div class="row">'
             +'<div class="f"><label>昵称</label><input data-plf="nickname" value="'+esc(p.nickname||'')+'" placeholder="夜枭"></div>'
             +'<div class="f"><label>性别</label><select data-plf="gender"><option value="男"'+(p.gender!=='女'?' selected':'')+'>男</option><option value="女"'+(p.gender==='女'?' selected':'')+'>女</option></select></div>'
           +'</div>'
           +'<div class="f"><label>头像</label><div class="row"><input data-plf="avatar" value="'+esc(p.avatar||'')+'" placeholder="图片网址，或点右边上传"><button class="btn sm fx" type="button" data-pickav="'+i+'">选图</button></div></div>'
+          +'<div class="row">'
+            +'<div class="f"><label>打手等级</label><select data-plf="rank">'+['不设等级','新星','铜牌','银牌','金牌','王者'].map(function(o){ return '<option value="'+o+'"'+(((p.rank||'银牌')===o)?' selected':'')+'>'+o+'</option>'; }).join('')+'</select></div>'
+            +'<div class="f"><label>自定义等级名（可留空）</label><input data-plf="rankName" value="'+esc(p.rankName||'')+'" placeholder="星耀五 / 王牌陪练"></div>'
+          +'</div>'
           +'<div class="f"><label>自我介绍</label><input data-plf="intro" value="'+esc(p.intro||'')+'" placeholder="擅长什么、什么时候在"></div>'
           +'<div class="row">'
             +'<div class="f"><label>礼物起步价 ¥</label><input data-plf="giftPrice" type="number" value="'+(Number(p.giftPrice)||0)+'"></div>'

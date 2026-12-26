@@ -1262,6 +1262,7 @@ function approveApply(i){
   var acc = genStaffAccount(), pwd = genStaffPwd();
   data.players = data.players || [];
   data.players.push({
+    rank: '银牌',
     id: 'pl' + Date.now().toString(36), nickname: a.name || ('打手' + acc.slice(-4)),
     gender: a.gender || '男', avatar: a.avatar || '', giftPrice: 1,
     intro: a.intro || '', rating: 5, orders: 0, online: false, status: 'approved',
@@ -2251,7 +2252,7 @@ function renderProducts(){
 
 function renderPlayers(){
   $('players').innerHTML = (data.players || []).map(function(p, i){
-    return shell('players', i, p.nickname || '未命名', (p.account ? ('账号 ' + p.account + ' / 密码 ' + (p.pwd || '—')) : '⚠ 未开账号') + ' · ' + (p.gender || '') + ' · ' + (p.online ? '在线' : '休息') + ' · ' + ({approved:'已入驻',pending:'待审核',rejected:'已拒绝'}[p.status] || '状态未标'),
+    return shell('players', i, p.nickname || '未命名', (p.account ? ('账号 ' + p.account + ' / 密码 ' + (p.pwd || '—')) : '⚠ 未开账号') + ' · ' + ((p.rankName || (p.rank && p.rank !== '不设等级' ? p.rank : '')) || '未设等级') + ' · ' + (p.gender || '') + ' · ' + (p.online ? '在线' : '休息') + ' · ' + ({approved:'已入驻',pending:'待审核',rejected:'已拒绝'}[p.status] || '状态未标'),
       '<div class="row">' + field('players', i, 'nickname', '昵称（前面会自动加名字前缀）') +
         field('players', i, 'gender', '性别', { type: 'select', options: ['男', '女'] }) +
         field('players', i, 'giftPrice', '礼物起价 ¥', { type: 'num' }) +
@@ -2259,6 +2260,8 @@ function renderPlayers(){
       '<div class="row">' + field('players', i, 'account', '员工登录账号') +
         field('players', i, 'pwd', '员工登录密码') +
         field('players', i, 'phone', '手机号') + '</div>' +
+      '<div class="row">' + field('players', i, 'rank', '打手等级', { type: 'select', options: ['不设等级', '新星', '铜牌', '银牌', '金牌', '王者'] }) +
+        field('players', i, 'rankName', '自定义等级名（留空用上面那档）', { ph: '比如：星耀五 / 王牌陪练' }) + '</div>' +
       '<div class="row">' + field('players', i, 'game', '擅长游戏') +
         field('players', i, 'joinedAt', '入驻日期') + '</div>' +
       '<div class="row">' + field('players', i, 'rating', '评分', { type: 'num', step: '0.1' }) +
@@ -2303,7 +2306,7 @@ document.addEventListener('click', function(e){
   if (add) {
     var k = add.getAttribute('data-add');
     if (k === 'product') data.products.push({ id: 'p' + Date.now().toString(36), name: '新商品', desc: '', price: 0, oldPrice: 0, stock: 10, sales: 0, img: '', detail: '', categoryId: 'c1', subCategoryId: 'c1s1', status: 'on', hot: false });
-    if (k === 'player') data.players.push({ id: 'pl' + Date.now().toString(36), nickname: '新打手', gender: '男', avatar: '', giftPrice: 1, intro: '', rating: 5, orders: 0, online: true, status: 'approved' });
+    if (k === 'player') data.players.push({ rank: '银牌', id: 'pl' + Date.now().toString(36), nickname: '新打手', gender: '男', avatar: '', giftPrice: 1, intro: '', rating: 5, orders: 0, online: true, status: 'approved' });
     if (k === 'gift') data.gifts.push({ id: 'g' + Date.now().toString(36), name: '新礼物', price: 1 });
     if (k === 'level') data.levels.push({ name: '新等级', need: 0 });
     if (k === 'banner') data.banners.push({ id: 'b' + Date.now().toString(36), img: '', title: '新轮播', sub: '' });
