@@ -1095,6 +1095,7 @@ var PRESET = {
         if (Array.isArray(d.levels) && d.levels.length) P.levels = d.levels;
         if (d.pay && typeof d.pay === 'object') { for (var kp in d.pay) { if (d.pay[kp] !== undefined) P.pay[kp] = d.pay[kp]; } }
         if (d.refund && typeof d.refund === 'object') { P.refund = d.refund; }
+        if (Array.isArray(d.notices)) P.notices = d.notices;
         if (d.prefix) P.brand.prefix = String(d.prefix);
         if (d.wechat && typeof d.wechat === 'object') { for (var kw in d.wechat) { if (d.wechat[kw] !== undefined) P.wechat[kw] = d.wechat[kw]; } }
         if (d.service && typeof d.service === 'object') { for (var ks in d.service) { if (d.service[ks] !== undefined) P.service[ks] = d.service[ks]; } }
@@ -1127,7 +1128,7 @@ var PRESET = {
       await loadRemote();
       return Promise.resolve({
         data: {
-          meta: meta(), notice: P.notice, banners: P.banners, entries: P.entries,
+          meta: meta(), notice: P.notice, notices: P.notices || [], banners: P.banners, entries: P.entries,
           categories: P.categories, products: P.products, players: P.players,
           gifts: P.gifts, gate: { enabled: false }, serverTime: now()
         }
@@ -1615,6 +1616,7 @@ var PRESET = {
     if (m) m.remove();
   }
 
+
   function confirmBox(message, onOk, okText) {
     openSheet('请确认',
       '<p style="font-size:13.5px;line-height:1.7">' + esc(message) + '</p>' +
@@ -1711,7 +1713,7 @@ var PRESET = {
   const REFUND_STATUS = { 0: '', 1: '退款处理中', 2: '已退款' };
 
   const S = {
-    boot: null, user: null, tab: 'home',
+    boot: null, user: null, tab: 'home', notices: [],
     products: [], keyword: '', catId: '', subId: '',
     players: [], gifts: [], orderTab: 'active', orders: [], sort: 'default', pGender: '', pOnline: ''
   };
@@ -1899,9 +1901,25 @@ var PRESET = {
   function renderHome() {
     const meta = S.boot.meta || {};
     renderBanner();
-    // 公告
+    // 公告：优先用后台「公告管理」的多条公告（置顶在前，自动轮播），没有就用单条公告
     const nt = S.boot.notice || meta.notice;
-    if (nt && nt.enabled && nt.content) {
+    const NLS = (S.boot.notices || []).filter(function (n) {
+      return n && n.status !== '隐藏' && String(n.content || '').trim();
+    }).sort(function (a, b) {
+      return ((b.top === '1' || b.top === true) ? 1 : 0) - ((a.top === '1' || a.top === true) ? 1 : 0);
+    });
+    S.notices = NLS;
+    if (NLS.length) {
+      el('notice').style.display = 'flex';
+      var ni = 0;
+      var paintN = function () {
+        var n = NLS[ni % NLS.length];
+        el('noticeTxt').textContent = (n.title ? n.title + '：' : '') + n.content.replace(/\s+/g, ' ').slice(0, 60);
+      };
+      paintN();
+      if (window.__jmNoticeTimer) clearInterval(window.__jmNoticeTimer);
+      if (NLS.length > 1) window.__jmNoticeTimer = setInterval(function () { ni++; paintN(); }, 4200);
+    } else if (nt && nt.enabled !== false && nt.content) {
       el('notice').style.display = 'flex';
       el('noticeTxt').textContent = nt.content;
     } else {
@@ -3979,8 +3997,20 @@ var PRESET = {
     });
 
     el('notice').addEventListener('click', () => {
-      const nt = S.boot.notice || (S.boot.meta && S.boot.meta.notice) || {};
-      openSheet(nt.title || '平台公告', '<p style="white-space:pre-wrap;font-size:13.5px;line-height:1.8">' + esc(nt.content || '') + '</p>');
+      let list = (S.notices || []).slice();
+      if (!list.length) {
+        const nt0 = S.boot.notice || (S.boot.meta && S.boot.meta.notice) || {};
+        if (!String(nt0.content || '').trim()) return;
+        list = [{ title: nt0.title || '平台公告', content: nt0.content }];
+      }
+      const html = list.map(function (x) {
+        return '<div style="padding:12px 0;border-bottom:1px solid #f1f2f5">' +
+          '<div style="font-weight:700;font-size:14.5px;margin-bottom:7px">' + esc(x.title || '公告') + '</div>' +
+          '<div style="font-size:13px;line-height:1.8;color:#4b5563;white-space:pre-wrap">' + esc(x.content || '') + '</div>' +
+          (x.date ? '<div style="font-size:11.5px;color:#9aa3b2;margin-top:7px">' + esc(x.date) + '</div>' : '') +
+          '</div>';
+      }).join('');
+      openSheet(list.length > 1 ? ('公告（' + list.length + ' 条）') : (list[0].title || '公告'), html + '<div style="height:6px"></div>');
     });
 
     el('q').addEventListener('input', UI.debounce((e) => {

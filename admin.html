@@ -144,6 +144,7 @@ body.ro [data-del],body.ro [data-add],body.ro .quick{display:none}
       <div class="dgt">常规管理 <em>›</em></div>
       <div class="dgc">
         <a class="ditem sub" data-tab="base">店铺与公告</a>
+        <a class="ditem sub" data-tab="notices">公告管理<em class="hot" style="background:#fef3c7;color:#b45309">新</em></a>
         <a class="ditem sub" data-tab="banner">首页轮播</a>
         <a class="ditem sub" data-tab="goods">商品与服务</a>
         <a class="ditem sub" data-tab="entries">首页四宫格<em class="hot" style="background:#dcfce7;color:#15803d">图</em></a>
@@ -1305,6 +1306,22 @@ var MODULES = {
     demo:[{title:'双十二护航活动说明',cat:'活动',date:'2026-12-12',views:1280,status:'已发布',cover:'',body:'活动期间下单满两单送一局补位。'},
           {title:'萤火突击撤离点位速查',cat:'攻略',date:'2026-12-08',views:864,status:'已发布',cover:'',body:'工厂东侧二楼优先，撤离点切换要看信号。'}]
   },
+  notices: {
+    name:'公告管理', sub:'首页那条「公告」可以放多条，自动轮播，点开看全文；显示状态可随时上下架',
+    add:'+ 新增一条公告',
+    title:function(r){return r.title || '未命名公告';},
+    sub2:function(r){return (r.status || '显示') + ((r.top === '1' || r.top === true) ? ' · 置顶' : '') + (r.date ? (' · ' + r.date) : '');},
+    fields:function(i){
+      return '<div class="row">' + field('notices',i,'title','公告标题',{ph:'例如：双十二护航活动'}) +
+        field('notices',i,'status','状态',{type:'select',options:['显示','隐藏']}) +
+        field('notices',i,'top','是否置顶',{type:'select',options:['否','是']}) +
+        field('notices',i,'date','日期',{ph:'2026-12-26'}) + '</div>' +
+        field('notices',i,'content','公告正文',{type:'area'});
+    },
+    def:function(){var d=new Date();return {title:'新公告', content:'', status:'显示', top:'否', date:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};},
+    demo:[{title:'双十二护航活动', content:'活动期间下单满两单送一局补位，客服 10:00-24:00 在线。', status:'显示', top:'是', date:'2026-12-12'},
+          {title:'平台公告', content:'下单前请先看清服务说明；护航中途掉线可联系客服补局。', status:'显示', top:'否', date:'2026-12-26'}]
+  },
   entries: {
     name:'首页四宫格', sub:'首页那 4 个方框：改名字、换图片、设跳转，保存并发布后前台立即生效',
     add:'+ 新增一个入口',
@@ -1877,7 +1894,7 @@ document.addEventListener('click', function(e){
 
 (function(){
   var drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
-  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标'};
+  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理'};
   function openD(){drawer.classList.add('on');scrim.classList.add('on');}
   function closeD(){drawer.classList.remove('on');scrim.classList.remove('on');}
   document.getElementById('menuBtn').addEventListener('click',openD);
