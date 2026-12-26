@@ -19,13 +19,13 @@ jobs:
           ref: main
       - name: fetch site
         run: |
-          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o index.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TC0qbGqnOo6VztxZz5pcbOgWndd"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o index.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AMFgbwlreoTIQlx4fTtc9O41n5d"
           test -s index.html.tmp
           head -c 200 index.html.tmp | grep -qi '<!doctype'
           mv index.html.tmp index.html
       - name: fetch admin
         run: |
-          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o admin.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZzI4bGKEposJjixGVY7clJVJnEe"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o admin.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LgwpbzHvgoXsEYxkzTxc3D0JnRe"
           test -s admin.html.tmp
           head -c 200 admin.html.tmp | grep -qi '<!doctype'
           mv admin.html.tmp admin.html
