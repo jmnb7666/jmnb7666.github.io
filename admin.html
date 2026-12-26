@@ -156,6 +156,19 @@ body.ro [data-del],body.ro [data-add],body.ro .quick{display:none}
 .spark .sbar{flex:none;width:100%;max-width:30px;background:linear-gradient(180deg,#93c5fd,#2563eb);border-radius:6px 6px 0 0;min-height:3px}
 .spark .vv,.spark .lb{flex:none}
 .sbar0{background:#e6e9ef!important}
+
+/* ===== 俱乐部代理（子站授权） ===== */
+.tjump{border:1px dashed #bfdbfe;background:#f5f9ff;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.tjump .tl{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.tjump .tl b{font-size:12.5px;color:#1d4ed8}
+.tjump .tl span{font-size:11.5px;color:#475569;word-break:break-all;line-height:1.5}
+.tjump .tb{display:flex;flex-wrap:wrap;gap:6px}
+.tst{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.tst.ok{background:#dcfce7;color:#15803d}
+.tst.warn{background:#fef3c7;color:#b45309}
+.tst.bad{background:#fee2e2;color:#b91c1c}
+.tmoney{font-size:12.5px;color:#475569;margin-top:8px}
+.tmoney b{color:#1d4ed8;font-size:15px}
 .spark .scol.max .sbar{background:linear-gradient(180deg,#fca5a5,#ef4444)}
 .spark .lb{font-size:10.5px;color:#94a3b8;white-space:nowrap}
 .spark .vv{font-size:10px;color:#64748b}
@@ -236,8 +249,16 @@ body.ro #cmdBtn{display:none}
       </div>
     </div>
 
+    <div class="dgroup open" data-group="proxy">
+      <div class="dgt">代理与子站 <em>›</em><span class="cnt">2</span></div>
+      <div class="dgc">
+        <a class="ditem sub" data-tab="tenants">俱乐部代理<em class="hot" style="background:#dcfce7;color:#15803d">新</em></a>
+        <a class="ditem sub" data-tab="agent">分销管理</a>
+      </div>
+    </div>
+
     <div class="dgroup" data-group="ops">
-      <div class="dgt">运营工具 <em>›</em><span class="cnt">9</span></div>
+      <div class="dgt">运营工具 <em>›</em><span class="cnt">8</span></div>
       <div class="dgc">
         <a class="ditem sub" data-tab="article">文章管理</a>
         <a class="ditem sub" data-tab="gift">礼物档位</a>
@@ -245,7 +266,6 @@ body.ro #cmdBtn{display:none}
         <a class="ditem sub" data-tab="lottery">抽奖订单</a>
         <a class="ditem sub" data-tab="comment">评论管理</a>
         <a class="ditem sub" data-tab="rank">排行榜管理</a>
-        <a class="ditem sub" data-tab="agent">分销管理</a>
         <a class="ditem sub" data-tab="service">服务通知</a>
         <a class="ditem sub" data-tab="data">数据与发布</a>
       </div>
@@ -1081,6 +1101,7 @@ function fill(){
   $('dataUrl').value = 'https://raw.githubusercontent.com/' + OWNER + '/' + REPO + '/' + BRANCH + '/' + FILE;
   renderBanners(); renderProducts(); renderPlayers(); renderGifts(); renderLevels();
   fillPay();
+  if (typeof ensureTenantIds === 'function') ensureTenantIds();
   renderModules();
   if(!document.querySelector('[data-panel="front"]')){
     var h=document.createElement('div'); h.innerHTML=frontPanelHTML();
@@ -1390,6 +1411,10 @@ function collect(){
   collectList('banners'); collectList('products'); collectList('players');
   collectList('gifts'); collectList('levels');
   collectPay();
+  data.proxy = data.proxy || {};
+  if ($('proxyName')) data.proxy.name = $('proxyName').value.trim();
+  if ($('proxyPhone')) data.proxy.phone = $('proxyPhone').value.trim();
+  if ($('proxyWx')) data.proxy.wx = $('proxyWx').value.trim();
   Object.keys(MODULES).forEach(function(k){ if(document.getElementById(k)) collectList(k); });
 }
 
@@ -1652,13 +1677,188 @@ var MODULES = {
     },
     def:function(){return {name:'',code:'',rate:10,users:0,income:0,status:'启用'};},
     demo:[{name:'老王',code:'JM888',rate:12,users:37,income:1268.4,status:'启用'}]
+  },
+  tenants: {
+    name:'俱乐部代理', sub:'给旗下俱乐部开子站：名字＋手机＋头像 → 生成专属链接，按到期日控授权',
+    add:'+ 新增一家俱乐部',
+    empty:'还没有俱乐部。点下面「新增一家俱乐部」，填名字和手机号就自动生成子站编号和专属链接。',
+    top:function(){ return tenantTopHTML(); },
+    title:function(r){ return r.name || '未命名俱乐部'; },
+    sub2:function(r){
+      var st=tenantStatus(r);
+      return (r.phone||'未填手机号') + ' · ' + (r.plan||'月卡') + ' · ' + st.label;
+    },
+    fields:function(i){ return tenantFields(i); },
+    def:function(){
+      var t=new Date();
+      return {id:nextTenantId(), name:'', phone:'', avatar:'', owner:'', plan:'月卡', price:99,
+        startDate:ymd(t), endDate:ymd(addMonths(t,1)), status:'生效', note:''};
+    },
+    demo:[]
   }
 };
+
+/* ================= 俱乐部代理（子站授权） ================= */
+function ymd(d){ return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2); }
+function addMonths(d, n){
+  var x=new Date(d.getTime());
+  var day=x.getDate();
+  x.setMonth(x.getMonth()+n);
+  if(x.getDate()<day) x.setDate(0);   // 1/31 + 1 月 → 2/28
+  return new Date(x.getTime());
+}
+function nextTenantId(){
+  var used={}; (data.tenants||[]).forEach(function(t){ if(t&&t.id) used[t.id]=1; });
+  var n=1001;
+  while(used['t'+n]) n++;
+  return 't'+n;
+}
+function tenantStatus(t){
+  t=t||{};
+  if((t.status||'生效')==='停用') return {k:'stopped', label:'已停用', cls:'bad'};
+  var end=String(t.endDate||'').slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(end)) return {k:'active', label:'未设到期日', cls:'warn'};
+  var today=new Date(); today.setHours(0,0,0,0);
+  var e=new Date(end+'T00:00:00');
+  var days=Math.round((e-today)/86400000);
+  if(days<0) return {k:'expired', label:'已到期 '+Math.abs(days)+' 天', cls:'bad', days:days};
+  if(days===0) return {k:'soon', label:'今天到期', cls:'warn', days:0};
+  if(days<=7) return {k:'soon', label:'还剩 '+days+' 天', cls:'warn', days:days};
+  return {k:'active', label:'生效中 · 还剩 '+days+' 天', cls:'ok', days:days};
+}
+function tenantUrl(t){ return 'https://jmnb7666.github.io/?t=' + encodeURIComponent((t&&t.id)||''); }
+function ensureTenantIds(){
+  data.tenants = Array.isArray(data.tenants) ? data.tenants : [];
+  var used={};
+  data.tenants.forEach(function(t){ if(t&&t.id) used[t.id]=1; });
+  var n=1001;
+  data.tenants.forEach(function(t){
+    if(!t) return;
+    if(!t.id){ while(used['t'+n]) n++; t.id='t'+n; used['t'+n]=1; }
+    if(!t.startDate) t.startDate=ymd(new Date());
+    if(!t.endDate) t.endDate=ymd(addMonths(new Date(t.startDate+'T00:00:00'),1));
+    if(!t.status) t.status='生效';
+    if(!t.plan) t.plan='月卡';
+  });
+}
+function tenantTopHTML(){
+  var ts=data.tenants||[];
+  var act=0, soon=0, dead=0, month=0;
+  ts.forEach(function(t){
+    var st=tenantStatus(t);
+    if(st.k==='expired'||st.k==='stopped') dead++;
+    else { act++; if(st.k==='soon') soon++; }
+    var p=Number(t.price)||0, plan=t.plan||'月卡';
+    var m=plan==='月卡'?1:(plan==='季卡'?3:(plan==='年卡'?12:12));
+    if(st.k!=='expired'&&st.k!=='stopped') month+=p/m;
+  });
+  var proxy=data.proxy||{};
+  var h='<div class="stats" style="margin-bottom:12px">'
+    +'<div class="stat hl"><b>'+ts.length+' 家</b><span>旗下俱乐部</span></div>'
+    +'<div class="stat"><b>'+act+' 家</b><span>授权生效中</span></div>'
+    +'<div class="stat'+(soon?' hl':'')+'"><b>'+soon+' 家</b><span>7 天内到期</span></div>'
+    +'<div class="stat'+(dead?' hl':'')+'"><b>'+dead+' 家</b><span>已到期 / 停用</span></div>'
+    +'</div>';
+  h+='<div class="card"><h2>代理收益 <small>按在效俱乐部的套餐折算到每月</small></h2>'
+    +'<div class="tmoney">预计每月进账 <b>¥'+(Math.round(month*100)/100).toLocaleString()+'</b>　·　'
+    +'按年算约 <b>¥'+Math.round(month*12).toLocaleString()+'</b></div>'
+    +'<div class="info" style="margin-top:10px">给俱乐部开通：填名字＋手机＋头像 → 自动生成编号 t1001 起的专属链接 → 把链接和到期日发给对方。到期后子站自动锁屏，只显示续费提示。</div>'
+    +'</div>';
+  h+='<div class="card"><h2>总代理信息 <small>子站锁屏页上显示的联系方式</small></h2>'
+    +'<div class="row">'
+    +'<div class="f"><label>总代理名称</label><input id="proxyName" value="'+esc(proxy.name||'玖米电竞')+'"></div>'
+    +'<div class="f"><label>手机号</label><input id="proxyPhone" value="'+esc(proxy.phone||'')+'" placeholder="13800000000"></div>'
+    +'<div class="f"><label>微信号</label><input id="proxyWx" value="'+esc(proxy.wx||'')+'" placeholder="jiumi888"></div>'
+    +'</div></div>';
+  return h;
+}
+function tenantFields(i){
+  var t=(data.tenants||[])[i]||{};
+  var st=tenantStatus(t);
+  var link=tenantUrl(t);
+  return '<div class="tjump">'
+    +'<div class="tl"><b>子站链接（发给客户的）<span class="tst '+st.cls+'">'+esc(st.label)+'</span></b>'
+    +'<span>'+esc(link)+'</span></div>'
+    +'<div class="tb">'
+    +'<button type="button" class="btn sm ghost" data-act="tenant-copy" data-i="'+i+'">复制链接</button>'
+    +'<button type="button" class="btn sm ghost" data-act="tenant-open" data-i="'+i+'">打开看看</button>'
+    +'<button type="button" class="btn sm ghost" data-act="tenant-info" data-i="'+i+'">复制开通文案</button>'
+    +'<button type="button" class="btn sm" data-act="tenant-renew" data-i="'+i+'" data-mon="1">续 1 月</button>'
+    +'<button type="button" class="btn sm" data-act="tenant-renew" data-i="'+i+'" data-mon="3">续 1 季</button>'
+    +'<button type="button" class="btn sm" data-act="tenant-renew" data-i="'+i+'" data-mon="12">续 1 年</button>'
+    +'</div></div>'
+    +'<div class="row">'+field('tenants',i,'name','俱乐部名称')+field('tenants',i,'phone','手机号')+'</div>'
+    +'<div class="row"><div class="f"><label>头像 / LOGO</label><div class="row" style="gap:8px">'
+    +'<input data-f="avatar" value="'+esc(t.avatar||'')+'" placeholder="img/uploads/xxx.jpg">'
+    +'<button type="button" class="btn sm ghost" data-upload="tenants:'+i+':avatar">选图</button></div></div>'
+    +field('tenants',i,'owner','负责人 / 微信号')+'</div>'
+    +'<div class="row">'+field('tenants',i,'plan','套餐',{type:'select',options:['月卡','季卡','年卡','买断']})
+    +field('tenants',i,'price','价格 ¥',{type:'num'})
+    +field('tenants',i,'startDate','开通日期',{ph:'2026-12-26'})
+    +field('tenants',i,'endDate','到期日期',{ph:'2027-01-26'})+'</div>'
+    +'<div class="row">'+field('tenants',i,'status','状态',{type:'select',options:['生效','停用']})
+    +field('tenants',i,'id','子站编号',{ph:'t1001'})+'</div>'
+    +'<div class="f"><label>备注</label><textarea data-f="note">'+esc(t.note||'')+'</textarea></div>'
+    +'<div class="info">到期后子站会自动锁屏，只显示「授权已到期 · 请续费」。续费按钮会从「今天」和「原到期日」里取较晚的那天往后顺延。</div>';
+}
+function copyPlain(txt, okMsg){
+  var done=function(){ toast(okMsg || '已复制'); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(function(){ fallbackCopy(txt, done); });
+  } else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done){
+  var ta=document.createElement('textarea');
+  ta.value=txt; ta.style.cssText='position:fixed;left:-9999px;top:0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，手动长按复制'); }
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('[data-act^="tenant-"]') : null;
+  if(!b) return;
+  var act=b.getAttribute('data-act'), i=Number(b.getAttribute('data-i'));
+  var t=(data.tenants||[])[i]; if(!t) return;
+  e.preventDefault();
+  if(act==='tenant-copy'){ copyPlain(tenantUrl(t), '子站链接已复制'); return; }
+  if(act==='tenant-open'){ window.open(tenantUrl(t)+'&preview=1', '_blank'); return; }
+  if(act==='tenant-info'){
+    var px=data.proxy||{};
+    var txt='【'+((data.siteName)||'玖米电竞')+' · 俱乐部子站开通】\n'
+      +'俱乐部：'+(t.name||'')+'\n'
+      +'专属链接：'+tenantUrl(t)+'\n'
+      +'套餐：'+(t.plan||'月卡')+' ¥'+(t.price||0)+'\n'
+      +'授权至：'+(t.endDate||'')+'\n'
+      +'续费联系：'+(px.name||'总代理')+(px.phone?(' '+px.phone):'')+(px.wx?(' 微信 '+px.wx):'');
+    copyPlain(txt, '开通文案已复制，可直接发给客户');
+    return;
+  }
+  if(act==='tenant-renew'){
+    var mon=Number(b.getAttribute('data-mon'))||1;
+    var today=ymd(new Date());
+    var cur=String(t.endDate||'').slice(0,10);
+    var base=(/^\d{4}-\d{2}-\d{2}$/.test(cur) && cur>today) ? new Date(cur+'T00:00:00') : new Date(today+'T00:00:00');
+    var next=ymd(addMonths(base, mon));
+    t.endDate=next;
+    t.status='生效';
+    var row=document.querySelector('[data-kind="tenants"][data-i="'+i+'"]');
+    if(row){
+      var inp=row.querySelector('[data-f="endDate"]'); if(inp) inp.value=next;
+      var sel=row.querySelector('[data-f="status"]'); if(sel) sel.value='生效';
+      var hint=row.querySelector('.hd .hint'); if(hint) hint.textContent=(t.phone||'未填手机号')+' · '+(t.plan||'月卡')+' · '+tenantStatus(t).label;
+      var badge=row.querySelector('.tst'); if(badge){ var st2=tenantStatus(t); badge.className='tst '+st2.cls; badge.textContent=st2.label; }
+    }
+    if(typeof markDirty==='function') markDirty();
+    toast('已续到 '+next+'，记得保存并发布');
+    return;
+  }
+});
 
 function modPanelHTML(k){
   var m = MODULES[k];
   return '<section class="panel" data-panel="' + k + '">' +
     '<div class="phead"><b>' + m.name + '</b><span>' + m.sub + '</span></div>' +
+    (m.top ? '<div id="' + k + 'Top"></div>' : '') +
     '<div class="card"><h2>' + m.name + ' <small>点一行展开编辑，改完底部保存并发布</small></h2>' +
     '<div id="' + k + '"></div>' +
     '<button class="btn ghost sm" data-add="' + k + '">' + m.add + '</button></div></section>';
@@ -1667,7 +1867,8 @@ function modPanelHTML(k){
 function renderModule(k){
   var box = document.getElementById(k); if (!box) return;
   var m = MODULES[k], rows = data[k] || [];
-  if (!rows.length) { box.innerHTML = '<div class="mod-empty">还没有内容，点下面按钮新增</div>'; return; }
+  if (m.top) { var tp = document.getElementById(k + 'Top'); if (tp) tp.innerHTML = m.top(); }
+  if (!rows.length) { box.innerHTML = '<div class="mod-empty">' + (m.empty || '还没有内容，点下面按钮新增') + '</div>'; return; }
   box.innerHTML = rows.map(function(r, i){
     return shell(k, i, m.title(r), m.sub2(r), m.fields(i));
   }).join('');
@@ -2010,7 +2211,7 @@ document.addEventListener('click', function(e){
 
 (function(){
   var drawer=document.getElementById('drawer'),scrim=document.getElementById('scrim');
-  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理'};
+  var titles={dash:'控制台',front:'前端入口',base:'店铺与公告',banner:'首页轮播',goods:'商品与服务',player:'打手管理',level:'会员等级',gift:'礼物档位',pay:'易支付通道',refund:'退款与结算',orders:'订单流水',withdraw:'提现打款',serverfee:'服务器缴费',article:'文章管理',giftlog:'送礼记录',admins:'管理员账号',roles:'角色与权限',lottery:'抽奖订单',comment:'评论管理',rank:'排行榜管理',agent:'分销管理',applies:'打手申请',wxlogin:'微信登录',service:'服务通知',data:'数据与发布',entries:'首页四宫格',meicons:'我的页图标',notices:'公告管理',tenants:'俱乐部代理'};
   function openD(){drawer.classList.add('on');scrim.classList.add('on');}
   function closeD(){drawer.classList.remove('on');scrim.classList.remove('on');}
   document.getElementById('menuBtn').addEventListener('click',openD);
