@@ -23,18 +23,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: env check
+      - name: tools
         run: |
-          java -version
-          echo "SDK=$ANDROID_SDK_ROOT"
-          ls $ANDROID_SDK_ROOT || true
-          ls $ANDROID_SDK_ROOT/platforms || true
-      - name: licenses + sdk
-        run: |
+          sudo apt-get update -qq > /dev/null 2>&1 || true
+          sudo apt-get install -y -qq librsvg2-bin fonts-noto-cjk > /dev/null 2>&1 || true
           SM=$(ls $ANDROID_SDK_ROOT/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
-          echo "SM=$SM"
           yes | "$SM" --licenses > /dev/null 2>&1 || true
           "$SM" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+      - name: make icon
+        run: |
+          mkdir -p resources
+          python3 -c "s=open('app-icon.svg').read().replace('rx=\"112\"','').replace('width=\"512\" height=\"512\"','width=\"1024\" height=\"1024\"');open('resources/icon.svg','w').write(s)"
+          rsvg-convert -w 1024 -h 1024 resources/icon.svg -o resources/icon.png && ls -l resources/
       - name: scaffold capacitor shell
         run: |
           mkdir -p www
@@ -44,6 +44,9 @@ jobs:
           npx cap init "玖米电竞" "cn.jiumi.esports" --web-dir www
           node -e "const fs=require('fs');const f='capacitor.config.json';let c=JSON.parse(fs.readFileSync(f,'utf8'));c.appName='玖米电竞';c.server={url:'https://jmnb7666.github.io/',cleartext:false,allowNavigation:['jmnb7666.github.io']};c.android={allowMixedContent:false};fs.writeFileSync(f,JSON.stringify(c,null,2));"
           npx cap add android
+      - name: app icon
+        run: |
+          npx --yes @capacitor/assets generate --android --iconBackgroundColor '#E23A2A' --iconBackgroundColorDark '#E23A2A' || echo 'icon gen skipped'
       - name: gradle build
         run: |
           cd android
