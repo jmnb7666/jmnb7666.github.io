@@ -44,25 +44,8 @@ jobs:
         run: |
           mkdir -p resources
           curl -fL --retry 3 -m 120 -o resources/icon.png "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PpmMbDsXnoH4ptx9cWicVkQNnXf"
-          python3 - <<'PY'
-from PIL import Image, ImageDraw
-from pathlib import Path
-src = Image.open('resources/icon.png').convert('RGBA')
-sizes = {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}
-for name, size in sizes.items():
-    d = Path(f'android/app/src/main/res/mipmap-{name}')
-    d.mkdir(parents=True, exist_ok=True)
-    im = src.resize((size, size), Image.Resampling.LANCZOS)
-    im.save(d/'ic_launcher.png')
-    mask = Image.new('L', (size, size), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, size, size), fill=255)
-    round_im = Image.new('RGBA', (size, size), (0,0,0,0))
-    round_im.paste(im, (0,0), mask)
-    round_im.save(d/'ic_launcher_round.png')
-for xml in Path('android/app/src/main/res').glob('mipmap-anydpi-v26/ic_launcher*.xml'):
-    xml.unlink()
-print('replaced android icons')
-PY
+          echo 'ZnJvbSBQSUwgaW1wb3J0IEltYWdlLCBJbWFnZURyYXcKZnJvbSBwYXRobGliIGltcG9ydCBQYXRoCnNyYyA9IEltYWdlLm9wZW4oJ3Jlc291cmNlcy9pY29uLnBuZycpLmNvbnZlcnQoJ1JHQkEnKQpzaXplcyA9IHsnbWRwaSc6NDgsJ2hkcGknOjcyLCd4aGRwaSc6OTYsJ3h4aGRwaSc6MTQ0LCd4eHhoZHBpJzoxOTJ9CmZvciBuYW1lLCBzaXplIGluIHNpemVzLml0ZW1zKCk6CiAgICBkID0gUGF0aChmJ2FuZHJvaWQvYXBwL3NyYy9tYWluL3Jlcy9taXBtYXAte25hbWV9JykKICAgIGQubWtkaXIocGFyZW50cz1UcnVlLCBleGlzdF9vaz1UcnVlKQogICAgaW0gPSBzcmMucmVzaXplKChzaXplLCBzaXplKSwgSW1hZ2UuUmVzYW1wbGluZy5MQU5DWk9TKQogICAgaW0uc2F2ZShkLydpY19sYXVuY2hlci5wbmcnKQogICAgbWFzayA9IEltYWdlLm5ldygnTCcsIChzaXplLCBzaXplKSwgMCkKICAgIEltYWdlRHJhdy5EcmF3KG1hc2spLmVsbGlwc2UoKDAsIDAsIHNpemUsIHNpemUpLCBmaWxsPTI1NSkKICAgIHJvdW5kX2ltID0gSW1hZ2UubmV3KCdSR0JBJywgKHNpemUsIHNpemUpLCAoMCwwLDAsMCkpCiAgICByb3VuZF9pbS5wYXN0ZShpbSwgKDAsMCksIG1hc2spCiAgICByb3VuZF9pbS5zYXZlKGQvJ2ljX2xhdW5jaGVyX3JvdW5kLnBuZycpCmZvciB4bWwgaW4gUGF0aCgnYW5kcm9pZC9hcHAvc3JjL21haW4vcmVzJykuZ2xvYignbWlwbWFwLWFueWRwaS12MjYvaWNfbGF1bmNoZXIqLnhtbCcpOgogICAgeG1sLnVubGluaygpCnByaW50KCdyZXBsYWNlZCBhbmRyb2lkIGljb25zJykK' | base64 -d > replace_icon.py
+          python3 replace_icon.py
           sed -i -E 's/(versionCode[[:space:]]*=?[[:space:]]*)[0-9]+/\12/; s/(versionName[[:space:]]*=?[[:space:]]*)"[^"]+"/\1"1.1.0"/' android/app/build.gradle
           grep -E 'versionCode|versionName' android/app/build.gradle | head -4
       - name: gradle build
