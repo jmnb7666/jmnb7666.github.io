@@ -624,7 +624,22 @@
     }
   ],
   "applies": [],
-  "tenants": [],
+  "tenants": [
+    {
+      "id": "t1001",
+      "name": "",
+      "phone": "",
+      "avatar": "",
+      "owner": "",
+      "plan": "月卡",
+      "price": 99,
+      "startDate": "2026-12-26",
+      "endDate": "2027-01-26",
+      "status": "生效",
+      "note": "",
+      "pwdHash": "8449e612427f01abe469cd611b281d304a9ceb98405ce95868882688254feb9c"
+    }
+  ],
   "notices": [
     {
       "title": "双十二护航活动",
@@ -683,6 +698,35 @@
       "name": "魔王",
       "need": 300,
       "tone": "红"
+    }
+  ],
+  "channels": [
+    {
+      "id": "hall",
+      "name": "综合大厅",
+      "emoji": "💬",
+      "desc": "找队友、问价、闲聊都在这",
+      "topic": "jm9m-hall",
+      "status": "开启",
+      "srv": ""
+    },
+    {
+      "id": "team",
+      "name": "找队友",
+      "emoji": "🎮",
+      "desc": "发坐标和时段，组队上分",
+      "topic": "jm9m-team",
+      "status": "开启",
+      "srv": ""
+    },
+    {
+      "id": "after",
+      "name": "售后答疑",
+      "emoji": "🛠",
+      "desc": "掉线补局、改价、退款问题",
+      "topic": "jm9m-after",
+      "status": "开启",
+      "srv": ""
     }
   ]
 }
