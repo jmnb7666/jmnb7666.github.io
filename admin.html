@@ -2635,6 +2635,10 @@ function renderDash(){
       {n:pendOrder,s:'待处理订单',j:'orders'},
       {n:pendWd,s:'待打款提现',j:'withdraw'}
     ];
+    // 卖程序的关键动作没配好，就在首页顶个红
+    var px0=data.proxy||{};
+    if(!px0.wx || !px0.qr) todo.unshift({n:1,s:(!px0.wx?'做同款还没填微信号':'做同款还没传微信二维码'),j:'franchise'});
+    if(!String(data.tenantApi||'').trim() && (data.tenants||[]).length) todo.push({n:(data.tenants||[]).length,s:'俱乐部还没开通自助上线',j:'tenants'});
     todoEl.innerHTML=todo.map(function(t){
       return '<div class="todoc'+(t.n>0?' warn':'')+'" data-jump="'+t.j+'">'
         +'<span class="arw">›</span><b>'+t.n+'</b><span>'+t.s+'</span></div>';
