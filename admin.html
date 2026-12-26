@@ -2524,7 +2524,7 @@ function renderBanners(){
 function renderProducts(){
   $('products').innerHTML = (data.products || []).map(function(p, i){
     var on = p.status !== 'off';
-    return shell('products', i, p.name, (on ? '在售' : '已下架') + ' · 库存 ' + (p.stock || 0) + ' · 已接 ' + (p.sales || 0),
+    return shell('products', i, p.name, (on ? '在售' : '已下架') + ' · 库存 ' + (p.stock || 0) + ' · 已接 ' + (p.sales || 0) + ((Number(p.cut) || 0) > 0 ? (' · 抽成 ' + (Number(p.cut) || 0) + '%') : ''),
       '<div class="row">' + field('products', i, 'name', '名称') +
         field('products', i, 'desc', '副标题（卡片上那行小字）') + '</div>' +
       '<div class="row">' + field('products', i, 'price', '价格 ¥', { type: 'num' }) +
@@ -2534,9 +2534,10 @@ function renderProducts(){
       '<div class="row">' + field('products', i, 'seckillOn', '参加秒杀', { type: 'check' }) +
         field('products', i, 'seckillPrice', '秒杀价 ¥', { type: 'num' }) +
         field('products', i, 'seckillEnd', '秒杀结束时间戳', { type: 'num', ph: '毫秒时间戳' }) + '</div>' +
-      '<div class="row">' + field('products', i, 'categoryId', '栏目 id', { ph: 'c1' }) +
-        field('products', i, 'subCategoryId', '子栏目 id', { ph: 'c1s1' }) +
+      '<div class="row">' + field('products', i, 'cut', '平台抽成 %（这单平台拿多少，打手拿剩下的）', { type: 'num', ph: '0' }) +
         field('products', i, 'status', '状态', { type: 'select', options: ['on', 'off'] }) + '</div>' +
+      '<div class="row">' + field('products', i, 'categoryId', '栏目 id', { ph: 'c1' }) +
+        field('products', i, 'subCategoryId', '子栏目 id', { ph: 'c1s1' }) + '</div>' +
       '<div class="row"><div class="f"><label>图片地址</label><div class="row" style="gap:8px">' +
         '<input data-f="img" value="' + esc(p.img || '') + '" placeholder="img/p1.jpg">' +
         '<button class="btn sm ghost" data-upload="products:' + i + ':img">上传</button></div></div></div>' +
@@ -2610,7 +2611,7 @@ document.addEventListener('click', function(e){
   var add = e.target.closest('[data-add]');
   if (add) {
     var k = add.getAttribute('data-add');
-    if (k === 'product') data.products.push({ id: 'p' + Date.now().toString(36), name: '新商品', desc: '', price: 0, oldPrice: 0, stock: 10, sales: 0, img: '', detail: '', categoryId: 'c1', subCategoryId: 'c1s1', status: 'on', hot: false });
+    if (k === 'product') data.products.push({ id: 'p' + Date.now().toString(36), name: '新商品', desc: '', price: 0, oldPrice: 0, stock: 10, sales: 0, cut: 0, img: '', detail: '', categoryId: 'c1', subCategoryId: 'c1s1', status: 'on', hot: false });
     if (k === 'player') data.players.push({ rank: '银牌', id: 'pl' + Date.now().toString(36), nickname: '新打手', gender: '男', avatar: '', giftPrice: 1, intro: '', rating: 5, orders: 0, online: true, status: 'approved' });
     if (k === 'gift') data.gifts.push({ id: 'g' + Date.now().toString(36), name: '新礼物', price: 1 });
     if (k === 'level') data.levels.push({ name: '新等级', need: 0 });

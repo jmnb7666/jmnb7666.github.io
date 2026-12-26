@@ -87,6 +87,7 @@ textarea{min-height:64px;resize:vertical}
 .item .hd{display:flex;align-items:center;gap:8px;cursor:pointer}
 .item .hd .nm{flex:1;min-width:0;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .hd .pr{color:var(--red);font-weight:800;font-size:13px}
+.item .cutb{flex:0 0 auto;font-size:10.5px;color:#b4471f;background:#fff2e6;border:1px solid #f6ddc2;border-radius:999px;padding:2px 6px}
 .item .hd .ar{color:var(--muted);font-size:12px}
 .item .bd{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
 .item.open .bd{display:block}
@@ -486,7 +487,7 @@ textarea{min-height:64px;resize:vertical}
   /* ---------- 商品 ---------- */
   function pdef(){
     return {id:'p'+Date.now().toString(36), name:'', price:0, oldPrice:0, img:'', desc:'', detail:'', status:'on', sales:0, stock:99,
-      categoryId:'c1', subCategoryId:'c1s1'};
+      cut:0, categoryId:'c1', subCategoryId:'c1s1'};
   }
   function renderProducts(){
     var box=$('#products');
@@ -499,13 +500,20 @@ textarea{min-height:64px;resize:vertical}
       return '<div class="item" data-p="'+i+'">'
         +'<div class="hd" data-toggle><div class="thumb" style="background-image:url(\''+esc(p.img||'')+'\')"></div>'
         +'<div class="nm">'+esc(p.name||'未命名单子')+'</div>'
-        +'<div class="pr">¥'+(Number(p.price)||0)+'</div><span class="ar">›</span></div>'
+        +'<div class="pr">¥'+(Number(p.price)||0)+'</div>'
+        +((Number(p.cut)||0)>0 ? '<span class="cutb">抽 '+(Number(p.cut)||0)+'%</span>' : '')
+        +'<span class="ar">›</span></div>'
         +'<div class="bd">'
           +'<div class="f"><label>单子名称</label><input data-pf="name" value="'+esc(p.name||'')+'" placeholder="例如：三角洲 · 精密护航 3 局"></div>'
           +'<div class="row">'
             +'<div class="f"><label>价格 ¥</label><input data-pf="price" type="number" inputmode="decimal" value="'+(Number(p.price)||0)+'"></div>'
             +'<div class="f"><label>原价 ¥（划线价，可不填）</label><input data-pf="oldPrice" type="number" inputmode="decimal" value="'+(Number(p.oldPrice)||0)+'"></div>'
           +'</div>'
+          +'<div class="row">'
+            +'<div class="f"><label>你抽成 %（这单你拿多少）</label><input data-pf="cut" type="number" min="0" max="100" inputmode="numeric" value="'+(Number(p.cut)||0)+'"></div>'
+            +'<div class="f"><label>打手到手（自动算）</label><input class="cutout" value="¥'+ (Math.max(0,(Number(p.price)||0)*(1-(Number(p.cut)||0)/100)).toFixed(2).replace(/\.00$/,'')) +'" readonly tabindex="-1" style="background:#f7f4ef"></div>'
+          +'</div>'
+          +'<div class="hint" style="margin:-4px 0 10px">填 20 就是这单你拿 20%，打手拿 80%。填 0 表示不抽，整单都给打手。打手端会直接显示「到手多少钱」。</div>'
           +'<div class="f"><label>图片</label><div class="row"><input data-pf="img" value="'+esc(p.img||'')+'" placeholder="图片网址，或点右边上传"><button class="btn sm fx" type="button" data-pickimg="'+i+'">选图</button></div></div>'
           +'<div class="f"><label>卡片上那行小字</label><input data-pf="desc" value="'+esc(p.desc||'')+'" placeholder="专业打手 · 安全服务"></div>'
           +'<div class="f"><label>详情（客人点开看到的）</label><textarea data-pf="detail">'+esc(p.detail||'')+'</textarea></div>'
@@ -574,7 +582,7 @@ textarea{min-height:64px;resize:vertical}
       var p=PRODUCTS[i]||{}; 
       node.querySelectorAll('[data-pf]').forEach(function(inp){
         var f=inp.getAttribute('data-pf');
-        p[f] = (f==='price'||f==='oldPrice'||f==='sales') ? (Number(inp.value)||0) : inp.value;
+        p[f] = (f==='price'||f==='oldPrice'||f==='sales'||f==='cut') ? (Number(inp.value)||0) : inp.value;
       });
       PRODUCTS[i]=p;
     });
@@ -738,6 +746,15 @@ textarea{min-height:64px;resize:vertical}
       var node=inp.closest('[data-p]'); if(!node) return;
       if(f==='name'){ var nm=node.querySelector('.hd .nm'); if(nm) nm.textContent=inp.value||'未命名单子'; }
       if(f==='price'){ var pr=node.querySelector('.hd .pr'); if(pr) pr.textContent='¥'+(Number(inp.value)||0); }
+      if(f==='price' || f==='cut'){
+        var cutEl=node.querySelector('[data-pf="cut"]'), priceEl=node.querySelector('[data-pf="price"]');
+        var cut=Math.min(100,Math.max(0,Number(cutEl&&cutEl.value)||0));
+        var outEl=node.querySelector('.cutout');
+        if(outEl){ var v=Math.max(0,(Number(priceEl&&priceEl.value)||0)*(1-cut/100)); outEl.value='¥'+(Math.round(v*100)/100); }
+        var cb=node.querySelector('.cutb');
+        if(cut>0){ if(!cb){ cb=document.createElement('span'); cb.className='cutb'; var prEl=node.querySelector('.hd .pr'); if(prEl) prEl.parentNode.insertBefore(cb, prEl.nextSibling); } cb.textContent='抽 '+cut+'%'; }
+        else if(cb){ cb.parentNode.removeChild(cb); }
+      }
       if(f==='img'){ var th=node.querySelector('.hd .thumb'); if(th) th.style.backgroundImage='url(\''+inp.value+'\')'; }
     }, true);
     $('#filePick').addEventListener('change', function(){
