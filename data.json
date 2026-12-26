@@ -160,7 +160,10 @@
       "id": "pl1234",
       "phone": "",
       "game": "",
-      "joinedAt": ""
+      "joinedAt": "",
+      "rankMode": "自动按单量",
+      "rankId": "",
+      "rankName": ""
     },
     {
       "nickname": "小柚",
@@ -177,7 +180,10 @@
       "id": "pl2345",
       "phone": "",
       "game": "",
-      "joinedAt": ""
+      "joinedAt": "",
+      "rankMode": "自动按单量",
+      "rankId": "",
+      "rankName": ""
     },
     {
       "nickname": "冷锋",
@@ -194,7 +200,10 @@
       "id": "pl3456",
       "phone": "",
       "game": "",
-      "joinedAt": ""
+      "joinedAt": "",
+      "rankMode": "自动按单量",
+      "rankId": "",
+      "rankName": ""
     },
     {
       "nickname": "阿狸",
@@ -211,7 +220,10 @@
       "id": "pl4567",
       "phone": "",
       "game": "",
-      "joinedAt": ""
+      "joinedAt": "",
+      "rankMode": "自动按单量",
+      "rankId": "",
+      "rankName": ""
     }
   ],
   "gifts": [
@@ -640,5 +652,37 @@
     "points": []
   },
   "tenantData": {},
-  "tenantApi": ""
+  "tenantApi": "",
+  "ranks": [
+    {
+      "id": "rk1",
+      "name": "新星",
+      "need": 0,
+      "tone": "灰"
+    },
+    {
+      "id": "rk2",
+      "name": "铜牌",
+      "need": 25,
+      "tone": "铜"
+    },
+    {
+      "id": "rk3",
+      "name": "银牌",
+      "need": 50,
+      "tone": "银"
+    },
+    {
+      "id": "rk4",
+      "name": "金牌",
+      "need": 200,
+      "tone": "金"
+    },
+    {
+      "id": "rk5",
+      "name": "魔王",
+      "need": 300,
+      "tone": "红"
+    }
+  ]
 }
