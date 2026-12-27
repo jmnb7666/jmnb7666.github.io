@@ -158,7 +158,7 @@
       "oldPrice": 98,
       "stock": 50,
       "sales": 0,
-      "seckillOn": "0",
+      "seckillOn": "1",
       "seckillPrice": 0,
       "seckillEnd": 0,
       "categoryId": "c2",
@@ -173,11 +173,11 @@
       "id": "p8",
       "name": "对峙港体验单",
       "desc": "新手首单 · 低门槛开打",
-      "price": 39.9,
-      "oldPrice": 59.9,
+      "price": 1.5,
+      "oldPrice": 5,
       "stock": 80,
       "sales": 0,
-      "seckillOn": "0",
+      "seckillOn": "1",
       "seckillPrice": 0,
       "seckillEnd": 0,
       "categoryId": "c2",
@@ -953,6 +953,6 @@
     "img": "img/uploads/my5arcf6.jpg",
     "btn": "确认",
     "link": "",
-    "updatedAt": 1798342660410
+    "updatedAt": 1798344360739
   }
 }
