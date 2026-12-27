@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - delta-rollback.txt
+concurrency:
+  group: delta-rollback
+  cancel-in-progress: true
 jobs:
   rollback:
     runs-on: ubuntu-latest
@@ -12,18 +15,29 @@ jobs:
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Restore previous site
+      - name: Restore previous site (idempotent, retry push)
         run: |
           set -e
           git config user.name "jiumi"
           git config user.email "jiumi@users.noreply.github.com"
-          git checkout f5f865cc493a94d3c0f002c97fc75868755864ef -- index.html data.json
-          git rm -f img/dz1.jpg img/dz2.jpg img/dz3.jpg img/dz4.jpg || true
-          git rm -f .github/workflows/deploy-delta.yml delta-deploy.txt || true
-          git add -A
-          if git diff --cached --quiet; then
-            echo "No changes to commit."
-          else
+          for i in 1 2 3 4 5;
+          do
+            git fetch origin main
+            git reset --hard origin/main
+            git checkout f5f865cc493a94d3c0f002c97fc75868755864ef -- index.html data.json
+            git rm -f img/dz1.jpg img/dz2.jpg img/dz3.jpg img/dz4.jpg || true
+            git rm -f .github/workflows/deploy-delta.yml delta-deploy.txt || true
+            git add -A
+            if git diff --cached --quiet; then
+              echo "Already at pre-delta state."
+              exit 0
+            fi
             git commit -m "revert: restore site to pre-delta version"
-            git push
-          fi
+            if git push origin main; then
+              echo "Pushed on attempt $i"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Push failed after retries"
+          exit 1
