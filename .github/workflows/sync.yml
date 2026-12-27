@@ -35,6 +35,13 @@ jobs:
           test -s tenant.html.tmp
           head -c 200 tenant.html.tmp | grep -qi '<!doctype'
           mv tenant.html.tmp tenant.html
+      - name: sync data (flag)
+        if: github.event.head_commit != null && contains(github.event.head_commit.message, '[data]')
+        run: |
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o data.json.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HKNzb7BapoXLMOxrvy2cdr7SnCd"
+          test -s data.json.tmp
+          head -c 200 data.json.tmp | grep -q '{'
+          mv data.json.tmp data.json
       - name: localize
         run: python3 scripts/localize.py
       - name: commit
