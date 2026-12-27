@@ -586,7 +586,7 @@
     "agentId": "",
     "corpSecret": "",
     "toUser": "@",
-    "webhook": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=88c72309-99c8-461f-a36d-cf691a00f065",
+    "webhook": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=13757c4f-2bb5-485b-880d-27ef12ebd0f3",
     "proxyUrl": "",
     "pushKey": "",
     "qqEnabled": false,
