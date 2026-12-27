@@ -18,18 +18,21 @@ jobs:
         with:
           ref: main
       - name: fetch site
+        if: github.event_name == 'workflow_dispatch'
         run: |
-          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o index.html.tmp "https://aka.doubaocdn.com/s/0qVAy8blag"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o index.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R6bqbLUPWooEH0x4I9Uc4qiLnCf"
           test -s index.html.tmp
           head -c 200 index.html.tmp | grep -qi '<!doctype'
           mv index.html.tmp index.html
       - name: fetch admin
+        if: github.event_name == 'workflow_dispatch'
         run: |
-          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o admin.html.tmp "https://aka.doubaocdn.com/s/it5jeqkq7M"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o admin.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QuM8btuOkoQMrhx8AQ2c4tWsn8e"
           test -s admin.html.tmp
           head -c 200 admin.html.tmp | grep -qi '<!doctype'
           mv admin.html.tmp admin.html
       - name: fetch tenant
+        if: github.event_name == 'workflow_dispatch'
         run: |
           curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o tenant.html.tmp "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FpvxbkFhCoGYqoxqEqacANZvn0d"
           test -s tenant.html.tmp
