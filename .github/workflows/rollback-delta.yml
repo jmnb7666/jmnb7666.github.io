@@ -1,0 +1,29 @@
+name: rollback delta h5
+on:
+  push:
+    branches: [main]
+    paths:
+      - delta-rollback.txt
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Restore previous site
+        run: |
+          set -e
+          git config user.name "jiumi"
+          git config user.email "jiumi@users.noreply.github.com"
+          git checkout f5f865cc493a94d3c0f002c97fc75868755864ef -- index.html data.json
+          git rm -f img/dz1.jpg img/dz2.jpg img/dz3.jpg img/dz4.jpg || true
+          git rm -f .github/workflows/deploy-delta.yml delta-deploy.txt || true
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "revert: restore site to pre-delta version"
+            git push
+          fi
