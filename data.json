@@ -897,7 +897,7 @@
     }
   ],
   "theme": {
-    "tpl": "forest",
+    "tpl": "ocean",
     "brand": "",
     "card": 0.62,
     "blur": 16,
@@ -905,5 +905,16 @@
     "spot": "mid",
     "bar": "light",
     "deep": "light"
+  },
+  "popup": {
+    "on": false,
+    "freq": "day",
+    "accent": "#e11d48",
+    "title": "公告通知",
+    "body": "",
+    "img": "",
+    "btn": "我知道了",
+    "link": "",
+    "updatedAt": 1798342317894
   }
 }
