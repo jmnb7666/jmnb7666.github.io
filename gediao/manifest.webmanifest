@@ -1,0 +1,21 @@
+{
+  "name": "格调电竞 · 陪玩护航接单",
+  "short_name": "格调电竞",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FBF2DE",
+  "theme_color": "#151A22",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/e1.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    }
+  ]
+}
