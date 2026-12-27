@@ -133,29 +133,11 @@
       "cut": 0
     },
     {
-      "name": "jmnb",
-      "desc": "",
-      "price": 1,
-      "oldPrice": 0,
-      "stock": 10,
-      "sales": 0,
-      "seckillOn": "1",
-      "seckillPrice": 0,
-      "seckillEnd": 0,
-      "categoryId": "c1",
-      "subCategoryId": "c1s1",
-      "status": "on",
-      "img": "img/uploads/my30nvxx.png",
-      "detail": "",
-      "id": "pmy30n58f",
-      "cut": 0
-    },
-    {
       "id": "p7",
       "name": "对峙港清图单",
       "desc": "整图清空 · 一次到位",
-      "price": 68,
-      "oldPrice": 98,
+      "price": 6,
+      "oldPrice": 2,
       "stock": 50,
       "sales": 0,
       "seckillOn": "1",
@@ -953,6 +935,6 @@
     "img": "img/uploads/my5arcf6.jpg",
     "btn": "确认",
     "link": "",
-    "updatedAt": 1798344360739
+    "updatedAt": 1798344532052
   }
 }
