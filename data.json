@@ -136,8 +136,8 @@
       "id": "p7",
       "name": "对峙港清图单",
       "desc": "整图清空 · 一次到位",
-      "price": 6,
-      "oldPrice": 2,
+      "price": 2,
+      "oldPrice": 6,
       "stock": 50,
       "sales": 0,
       "seckillOn": "1",
@@ -935,6 +935,6 @@
     "img": "img/uploads/my5arcf6.jpg",
     "btn": "确认",
     "link": "",
-    "updatedAt": 1798344615421
+    "updatedAt": 1798344697573
   }
 }
