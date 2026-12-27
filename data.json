@@ -273,6 +273,27 @@
       "rankMode": "手动指定",
       "rankId": "rk3",
       "rankName": ""
+    },
+    {
+      "rank": "银牌",
+      "id": "plmy57wnof",
+      "nickname": "徘徊",
+      "gender": "男",
+      "avatar": "",
+      "giftPrice": 1,
+      "intro": "",
+      "rating": 5,
+      "orders": 0,
+      "online": "0",
+      "status": "approved",
+      "account": "jm5352",
+      "pwd": "GCGLNFLT",
+      "phone": "",
+      "game": "萤火突击",
+      "joinedAt": "2026-12-27",
+      "rankMode": "手动指定",
+      "rankId": "rk3",
+      "rankName": ""
     }
   ],
   "gifts": [
@@ -580,7 +601,7 @@
     "tplNew": "",
     "tplGrab": "",
     "tplDone": "",
-    "link": "https://jmnb7666.github.io/",
+    "link": "",
     "wxEnabled": true,
     "corpId": "",
     "agentId": "",
@@ -592,7 +613,16 @@
     "qqEnabled": false,
     "qqApi": "",
     "qqGroup": "",
-    "qqToken": ""
+    "qqToken": "",
+    "wxPush": {
+      "mode": "pushplus",
+      "token": "",
+      "appId": "",
+      "secret": "",
+      "tpl": "",
+      "openId": "",
+      "proxy": ""
+    }
   },
   "wechat": {
     "enabled": false,
@@ -679,6 +709,21 @@
     }
   ],
   "applies": [
+    {
+      "id": "apmy57wlqr2",
+      "name": "徘徊",
+      "gender": "男",
+      "game": "萤火突击",
+      "phone": "",
+      "intro": "",
+      "avatar": "",
+      "createdAt": "2026-12-27 09:22",
+      "status": "approved",
+      "code": "JMAPP1:eyJuYW1lIjoi5b6Y5b6KIiwiZ2VuZGVyIjoi55S3IiwiZ2FtZSI6IuiQpOeBq+eqgeWHuyIsInBob25lIjoiIiwiaW50cm8iOiIiLCJhdmF0YXIiOiIiLCJhdCI6IjIwMjYtMTItMjcgMDk6MjIifQ==",
+      "account": "jm5352",
+      "pwd": "GCGLNFLT",
+      "approvedAt": "2026-12-27 02:17"
+    },
     {
       "id": "apmy4f6k8j78",
       "name": "情恋",
