@@ -702,7 +702,7 @@ window.__bootDone=function(){var e=document.getElementById("boot");e&&(e.style.d
     <div class="info">文案里的 <b>{商品}</b>、<b>{订单号}</b>、<b>{打手}</b> 会自动替换成真实内容。</div>
   </div>
   <div class="card" style="border:1px solid #dbeafe;background:#f8fbff">
-    <h2>② 微信通知 <small>推到你手机微信，只填一个 key</small></h2>
+    <h2>② 微信 / 服务号通知 <small>推到你手机微信；两种都在这，填哪套用哪套</small></h2>
     <div class="row">
       <div class="f" style="flex:0 0 210px"><label>推送方式</label>
         <select id="wxPushMode">
@@ -725,9 +725,9 @@ window.__bootDone=function(){var e=document.getElementById("boot");e&&(e.style.d
       测试消息会以公众号消息的形式出现在你微信里，点开就能看。以后下单/接单/完成/提现都会推一条。<br>
       <b>用 Server酱也行：</b>sct.ftqq.com 微信扫码登录 → SendKey → 把 <code>sctp{数字}t...</code> 那串粘进来即可。
     </div>
-    <details style="margin-top:10px">
-      <summary style="cursor:pointer;font-weight:700;font-size:13px;color:#6b7280">要用自己服务号的模板消息？（要 4 个值 + 一台中转）</summary>
-      <div class="row" style="margin-top:10px">
+    <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #dbeafe">
+      <div style="font-weight:800;font-size:13.5px;color:#111827;margin-bottom:8px">用你自己服务号的模板消息（要 4 个值 + 一台中转）</div>
+      <div class="row">
         <div class="f"><label>AppID</label><input id="wxPushAppId" placeholder="wx1234567890abcdef"></div>
         <div class="f"><label>AppSecret</label><input id="wxPushSecret" type="password" placeholder="只显示一次，重置才看得到"></div>
       </div>
@@ -744,7 +744,7 @@ window.__bootDone=function(){var e=document.getElementById("boot");e&&(e.style.d
         <b>为什么必须中转：</b>模板消息要用 AppSecret 换 access_token 再服务端调用，且接口不返回跨域头，纯静态站（GitHub Pages）浏览器发不出去。上面「推送 key」那一栏填 Worker 地址，Worker 里放这 4 个值即可。<br>
         <b>结论：</b>不想折腾中转，就用上面的 PushPlus / Server酱，一样进微信，填一个 key 完事。
       </div>
-    </details>
+    </div>
   </div>
 
   <div class="card" style="border:1px solid #fee2e2;background:#fffaf9">
