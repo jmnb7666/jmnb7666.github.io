@@ -1,0 +1,44 @@
+name: deploy gediao
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: gediao-deploy
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download build
+        run: |
+          set -e
+          if [ ! -f gediao-deploy.txt ]; then echo "no marker, skip"; exit 0; fi
+          mkdir -p gediao
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o gediao/index.html "https://aka.doubaocdn.com/s/YP6TVQ8lmT"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o gediao/admin.html "https://aka.doubaocdn.com/s/7mbDZUNoTW"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o gediao/tenant.html "https://aka.doubaocdn.com/s/9j10erHjjI"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o gediao/data.json "https://aka.doubaocdn.com/s/gw6OC3jC82"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o gediao/manifest.webmanifest "https://aka.doubaocdn.com/s/KVfsmFzxaK"
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o gediao/sw.js "https://aka.doubaocdn.com/s/OFHKiUzPKy"
+          test -s gediao/index.html
+          grep -qi "格调电竞" gediao/index.html
+          python3 -c "import json;d=json.load(open('gediao/data.json'));assert d['siteName']=='格调电竞'"
+          ls -l gediao
+      - name: Commit
+        run: |
+          if [ ! -f gediao-deploy.txt ]; then echo "no marker, skip"; exit 0; fi
+          git config user.name "jiumi"
+          git config user.email "jiumi@users.noreply.github.com"
+          git rm -f gediao-deploy.txt || true
+          git add -A gediao
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "deploy: 格调电竞 H5 under /gediao/"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && break || sleep 4
+          done
