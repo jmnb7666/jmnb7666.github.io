@@ -2,8 +2,8 @@ name: rollback delta h5
 on:
   push:
     branches: [main]
-    paths:
-      - delta-rollback.txt
+permissions:
+  contents: write
 concurrency:
   group: delta-rollback
   cancel-in-progress: true
@@ -18,26 +18,34 @@ jobs:
       - name: Restore previous site (idempotent, retry push)
         run: |
           set -e
+          if [ ! -f delta-rollback.txt ]; then
+            echo "No rollback marker; nothing to do."
+            exit 0
+          fi
           git config user.name "jiumi"
           git config user.email "jiumi@users.noreply.github.com"
-          for i in 1 2 3 4 5;
+          git cat-file -e f5f865c^{commit} || { echo "bad base sha"; exit 1; }
+          for i in 1 2 3 4 5 6;
           do
             git fetch origin main
             git reset --hard origin/main
-            git checkout f5f865cc493a94d3c0f002c97fc75868755864ef -- index.html data.json
+            if [ ! -f delta-rollback.txt ]; then echo "marker gone, done"; exit 0; fi
+            git checkout f5f865c -- index.html data.json
             git rm -f img/dz1.jpg img/dz2.jpg img/dz3.jpg img/dz4.jpg || true
             git rm -f .github/workflows/deploy-delta.yml delta-deploy.txt || true
+            git rm -f delta-rollback.txt
             git add -A
             if git diff --cached --quiet; then
               echo "Already at pre-delta state."
               exit 0
             fi
             git commit -m "revert: restore site to pre-delta version"
-            if git push origin main; then
+            if git push origin HEAD:main; then
               echo "Pushed on attempt $i"
               exit 0
             fi
-            sleep 3
+            echo "push failed attempt $i"
+            sleep 4
           done
           echo "Push failed after retries"
           exit 1
