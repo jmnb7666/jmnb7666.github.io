@@ -1239,8 +1239,8 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
 (function(){
   var el=document.getElementById('jmSplash'); if(!el) return;
   var bar=document.getElementById('jmBarFill');
-  var MIN=1700, t0=Date.now(), closed=false, done=false;
-  var dur=1350, bs=Date.now();
+  var MIN=2100, t0=Date.now(), closed=false, done=false;
+  var dur=1650, bs=Date.now();
   (function tick(){
     var p=Math.min(1,(Date.now()-bs)/dur);
     var v=(p<.84? p*100 : (.84+(1-Math.pow(1-(p-.84)/.16,2))*.16)*100);
@@ -1255,7 +1255,7 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
   if(document.readyState==='complete') finish();
   else { window.addEventListener('load', finish, {once:true});
          document.addEventListener('DOMContentLoaded', function(){ setTimeout(finish, 800); }, {once:true}); }
-  setTimeout(finish, 2400); setTimeout(close, 3000);
+  setTimeout(finish, 2800); setTimeout(close, 3400);
   el.addEventListener('click', function(){ if(bar) bar.style.width='100%';
     el.classList.add('out');
     setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 520); });
