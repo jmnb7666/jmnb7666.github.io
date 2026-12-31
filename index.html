@@ -1572,14 +1572,13 @@ body::before{display:none!important}
 /* —— 轮播：去掉 LIVE 红标、冷色科技质感 —— */
 .swiper .hud b,.swiper .hud .ln{display:none!important}
 .swiper .hud{left:12px;top:11px;font-size:9.5px;letter-spacing:.16em;color:rgba(228,238,248,.72);text-transform:none}
-.swiper::after{background:linear-gradient(180deg,transparent,rgba(150,205,235,.16),transparent)!important;opacity:.55!important;animation-duration:7s!important}
-.swiper::before{opacity:.3!important;background:repeating-linear-gradient(0deg,rgba(190,220,240,.05) 0 1px,transparent 1px 3px)!important}
+.swiper::after{background:linear-gradient(180deg,transparent,rgba(150,205,235,.10),transparent)!important;opacity:.35!important;animation-duration:7s!important}
+.swiper::before{opacity:.10!important;background:repeating-linear-gradient(0deg,rgba(190,220,240,.05) 0 1px,transparent 1px 3px)!important}
 .swiper{box-shadow:0 10px 26px rgba(9,17,28,.22),inset 0 0 0 1px rgba(255,255,255,.06)!important;background:#0d141d!important}
 .slide{background-color:#0d141d}
-.slide::after{background:linear-gradient(180deg,rgba(6,10,16,0) 34%,rgba(6,10,16,.42) 74%,rgba(6,10,16,.62))!important}
-.swiper .slide::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(86,126,168,.55),rgba(24,38,54,.5));mix-blend-mode:color;opacity:.30}
-.swiper .slide{filter:saturate(.94) contrast(1.03) brightness(1.01)}
+.slide::after{background:linear-gradient(180deg,rgba(6,10,16,0) 60%,rgba(6,10,16,.28) 88%,rgba(6,10,16,.38))!important}
+.swiper .slide::before{display:none!important}
+.swiper .slide{filter:none}
 .swiper .slide .t{text-shadow:0 1px 10px rgba(6,12,20,.55)}
 .swiper .slide .s{color:rgba(226,236,246,.9);text-shadow:0 1px 8px rgba(6,12,20,.5)}
 .swiper .track{will-change:transform}
