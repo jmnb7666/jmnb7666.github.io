@@ -1575,6 +1575,15 @@ body::before{display:none!important}
 .swiper .slide{background-size:cover;background-position:center;transform:translateZ(0);backface-visibility:hidden}
 #products .product .thumb img{content-visibility:auto}
 
+
+/* 顶栏品牌名：手机端也显示，只保留「玖米电竞」 */
+@media (max-width: 899px){
+  .topbar .brand{display:flex!important;align-items:baseline;gap:1px;flex:0 0 auto;
+    font-size:16px;font-weight:900;letter-spacing:.2px;color:#111827;white-space:nowrap}
+  .topbar .brand i{font-style:normal;color:#E11D48}
+  .topbar .search{flex:1 1 auto;min-width:0}
+}
+
 /* ================= jm-v6 小程序化顶栏 / 底栏 / 我的页 ================= */
 /* 1) 轮播去掉「玖米 · 实时护航」 */
 #banner .hud{display:none!important}
