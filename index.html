@@ -1876,6 +1876,18 @@ body::before{display:none!important}
   }catch(e){}
 })();
 
+/* —— 图片自愈：偶发 503 时自动重试 2 次（图标、头像、商品图通用） —— */
+document.addEventListener('error', function(ev){
+  var el=ev.target;
+  if(!el||el.tagName!=='IMG'||el.dataset.jmNoRetry==='1') return;
+  var n=Number(el.dataset.jmRetry||0);
+  if(n>=2){ el.dataset.jmNoRetry='1'; return; }
+  el.dataset.jmRetry=String(n+1);
+  var src=String(el.getAttribute('src')||'');
+  if(!src||src.indexOf('data:')===0) return;
+  el.src=src+(src.indexOf('?')>-1?'&':'?')+'jr='+n+'_'+Date.now();
+}, true);
+
 </script>
 </body>
 </html>
