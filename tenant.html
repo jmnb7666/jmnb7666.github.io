@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
 <title>子站后台 · 玖米电竞</title>
 <script>/* 玖米电竞 · 授权程序，请勿转售 */
 !function(){window.__JM_LIC="玖米电竞 · 正版授权 · 禁止转售",document.addEventListener("contextmenu",function(t){var n=t.target;(!n||"INPUT"!==n.tagName&&"TEXTAREA"!==n.tagName)&&t.preventDefault()},!1)}();</script>
@@ -447,11 +449,10 @@ html,body{background:#f5f6f8}
   }
 
   // ---------- 启动 ----------
+  function boot(q){
   fetchJSON('data.json').then(function(d){
     D=d;
     $('#boot').style.display='none';
-    var q=(location.search.match(/[?&]t=([^&]+)/)||[])[1];
-    try{q=decodeURIComponent(q||'')}catch(e){}
     if(q)$('#inCode').value=q;
     var sess=null; try{sess=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
     var t=findTenant(q||(sess&&sess.id));
@@ -468,6 +469,46 @@ html,body{background:#f5f6f8}
   }).catch(function(){
     $('#bootTx').textContent='数据读取失败，检查网络后刷新';
   });
+  }
+
+  // 密文入口：?k=<AES-GCM 密文>，解出真实编号，链接里看不到店号
+  var PASS='jiumi.enter.2026.v1';
+  function b64d(str){
+    var s=String(str).replace(/-/g,'+').replace(/_/g,'/');
+    while(s.length%4)s+='=';
+    var bin=atob(s),arr=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    return arr;
+  }
+  function decK(k){
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(PASS))
+      .then(function(h){return crypto.subtle.importKey('raw',h,{name:'AES-GCM'},false,['decrypt'])})
+      .then(function(key){
+        var p=String(k).split('.');
+        if(p.length!==2)throw new Error('bad');
+        return crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(p[0]),tagLength:128},key,b64d(p[1]));
+      })
+      .then(function(buf){return new TextDecoder().decode(buf)});
+  }
+  (function(){
+    var sp=location.search||'';
+    var q=(sp.match(/[?&]t=([^&]+)/)||[])[1];
+    var k=(sp.match(/[?&]k=([^&]+)/)||[])[1];
+    try{q=decodeURIComponent(q||'')}catch(e){q=''}
+    if(!q&&k){
+      decK(k).then(function(pt){
+        var m=String(pt).match(/[?&]t=([^&\s]+)/);
+        var id=m?m[1]:String(pt).trim();
+        boot(id);
+      }).catch(function(){
+        $('#boot').style.display='none';
+        $('#bootTx').textContent='这个链接过期或出错了，找总店要个新的';
+        $('#mask').classList.add('on');
+      });
+      return;
+    }
+    boot(q);
+  })();
 
   function findTenant(id){
     if(!id)return null;
@@ -731,7 +772,7 @@ html,body{background:#f5f6f8}
       ['首页轮播 / 四宫格 / 进店弹窗','属于总店品牌主视觉，子站只显示自己的商品和公告。'],
       ['平台公告与模板','总店发全站公告用的，子站只能写「本店公告」。'],
       ['支付通道 / 提现','钱走的是总店通道，子站不能改支付参数，也不能自己放款。'],
-      ['账号、令牌与数据发布','GitHub 令牌、数据备份恢复、发布权限只在总店，避免误操作把线上弄挂。']
+      ['账号、令牌与数据发布','发布令牌、数据备份恢复、上线权限只在总店，避免误操作把线上弄挂。']
     ];
     $('#lockList').innerHTML=items.map(function(x){
       return '<div class="pitem"><div class="ph"><div class="th" style="background:#f1f5f9;color:#94a3b8">🔒</div>'
