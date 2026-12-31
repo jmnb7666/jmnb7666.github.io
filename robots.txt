@@ -1,0 +1,7 @@
+# 站内后台与接口不做收录，避免被搜索/AI 抓取
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /tenant.html
+Disallow: /data.json
+Disallow: /sw.js
