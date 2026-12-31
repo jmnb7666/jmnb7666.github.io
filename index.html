@@ -1177,7 +1177,7 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
           <circle cx="170" cy="18" r="3" fill="#22D3EE"/>
         </g>
       </svg>
-      <img class="sp-logo" src="img/jm-logo.jpg" alt="玖米网络科技">
+      <img class="sp-logo" src="img/jm-logo.jpg" alt="玖米电竞" width="640" height="640" decoding="async" fetchpriority="high">
     </div>
     <div class="sp-sub">JIUMI&nbsp;NETWORK&nbsp;TECHNOLOGY</div>
     <div class="sp-bar"><i id="jmBarFill"></i></div>
@@ -1198,7 +1198,7 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
   background:radial-gradient(circle,rgba(34,211,238,.16) 0%,rgba(20,184,166,.10) 42%,transparent 68%);
   animation:spBreathe 3.8s ease-in-out infinite}
 #jmSplash .sp-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
-#jmSplash .sp-mark{position:relative;width:min(300px,76vw);margin-bottom:-2px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+#jmSplash .sp-mark{position:relative;width:min(300px,76vw);height:min(300px,76vw);margin-bottom:-2px;display:flex;align-items:center;justify-content:center;
   animation:spFloat 5s ease-in-out 1.2s infinite}
 #jmSplash .sp-ring{position:absolute;left:-4%;top:-6%;width:108%;height:108%;overflow:visible;}
 #jmSplash .sp-orbit{transform-origin:170px 170px;opacity:0;animation:spFade .9s .4s ease forwards,spSpin 46s 1.4s linear infinite}
@@ -1231,7 +1231,7 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
   #jmSplash .sp-mark{width:min(280px,80vw)}
 }
 @media (prefers-reduced-motion:reduce){
-  #jmSplash .sp-halo,#jmSplash .sp-mark,#jmSplash .sp-hint,  #jmSplash .sp-logo{opacity:1;transform:none;filter:none;animation:none}
+  #jmSplash .sp-halo,#jmSplash .sp-mark,#jmSplash .sp-hint,  #jmSplash .sp-logo{opacity:1;transform:none;animation:none}
   #jmSplash .sp-arc,#jmSplash .sp-orbit,#jmSplash .sp-run{animation:none;opacity:1}
   #jmSplash .sp-name,#jmSplash .sp-sub,#jmSplash .sp-bar,#jmSplash .sp-hint{opacity:1;transform:none;animation:none}
 }
@@ -1241,7 +1241,7 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
   var el=document.getElementById('jmSplash'); if(!el) return;
   var bar=document.getElementById('jmBarFill');
   var MIN=1550, t0=Date.now(), closed=false, done=false;
-  var dur=1650, bs=Date.now();
+  var dur=1250, bs=Date.now();
   (function tick(){
     var p=Math.min(1,(Date.now()-bs)/dur);
     var v=(p<.84? p*100 : (.84+(1-Math.pow(1-(p-.84)/.16,2))*.16)*100);
@@ -1256,7 +1256,7 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
   if(document.readyState==='complete') finish();
   else { window.addEventListener('load', finish, {once:true});
          document.addEventListener('DOMContentLoaded', function(){ setTimeout(finish, 800); }, {once:true}); }
-  setTimeout(finish, 2800); setTimeout(close, 3400);
+  setTimeout(finish, 2200); setTimeout(close, 2800);
   el.addEventListener('click', function(){ if(bar) bar.style.width='100%';
     el.classList.add('out');
     setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 520); });
@@ -1431,7 +1431,7 @@ var PRESET={brand:{siteName:"玖米电竞",prefix:"玖米"},popup:{on:!1,title:"
 !function(){var e=String(location.search||"");if(/[?&]t=/.test(e)){var n=/[?&]preview=1/.test(e),t=0;"loading"===document.readyState?document.addEventListener("DOMContentLoaded",r):r()}function a(e){return String(null==e?"":e).replace(/[&<>"]/g,function(e){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[e]})}function i(){var e=document.getElementById("jmTenantBoot");e&&e.parentNode&&e.parentNode.removeChild(e)}function d(e,n,t){i();var d=window.__JM_PROXY||{},r="";(d.phone||d.wx)&&(r='<div class="ct"><b>续费联系</b><br>'+(d.name?a(d.name)+"<br>":"")+(d.phone?"电话："+a(d.phone)+"<br>":"")+(d.wx?"微信："+a(d.wx):"")+"</div>");var o=document.createElement("div");o.id="jmLock",o.innerHTML='<div class="box">'+(e&&e.avatar?'<img class="lg" src="'+a(e.avatar)+'" alt="">':"")+"<h3>"+a(n)+'</h3><div class="sub">'+a(t)+"</div>"+(e&&e.endDate?'<div class="cd">授权到期日 '+a(e.endDate)+"</div>":"")+r+'<a class="adm" href="admin.html">我是总代理，去后台续费</a></div>',document.body.appendChild(o)}function r(){var e=window.__JM_TENANT;if(!e)return t++<40?setTimeout(r,150):void i();if(i(),e.missing){if(!window.__JM_TENANT_COUNT)return;d(e,"子站不存在","这个链接里的子站编号「"+e.id+"」没找到，可能已被删除或编号填错，请联系总代理重新发链接。")}else!window.__JM_TENANT_LOCK||n?function(e){var n=document.querySelector(".topbar");if(n){var t=document.createElement("div");t.className="tbar on";var i=window.__JM_TENANT_LOCK?"预览 · <b>已到期</b>":"授权至 <b>"+a(e.endDate||"—")+"</b>";t.innerHTML=(e.avatar?'<img src="'+a(e.avatar)+'" alt="">':"")+'<span class="tn">'+a(e.name||"俱乐部子站")+'</span><span class="td">'+i+"</span>",n.parentNode.insertBefore(t,n.nextSibling),e.name&&(document.title=e.name+" · 官方接单")}}(e):d(e,"授权已到期","「"+(e.name||"")+"」的使用授权已于 "+(e.endDate||"—")+" 到期。续费后这个链接立刻恢复，之前的内容都不会丢。")}}();</script>
 
 <script>/* 玖米电竞 · 授权程序，请勿转售 */
-!function(){try{var e=document.createElement("div");e.id="jmProgress",document.body.appendChild(e);var n=function(){var n=document.documentElement,t=n.scrollHeight-n.clientHeight;e.style.width=(t>0?n.scrollTop/t*100:0)+"%"};window.addEventListener("scroll",n,{passive:!0}),window.addEventListener("resize",n),n();var t=document.getElementById("banner");if(t&&!t.querySelector(".hud")){var i=window.__JM_TENANT&&window.__JM_TENANT.name?window.__JM_TENANT.name:"玖米电竞";t.insertAdjacentHTML("afterbegin",'<div class="hud"><b><i></i>LIVE</b><span class="ln"></span><span>'+i+"</span></div>")}var s=document.getElementById("entries");if(s&&!document.getElementById("statbar")){var a=document.createElement("div");a.className="statbar",a.id="statbar",a.innerHTML='<span class="dot"></span><span>打手在线 <b id="sbOn">—</b></span><i></i><span>在售 <b id="sbSku">—</b> 单</span><i></i><span id="sbTime">客服在线</span>',s.parentNode.insertBefore(a,s)}!function e(n){var t=window.__JM_P,i=document.getElementById("sbOn"),s=document.getElementById("sbSku"),a=document.getElementById("sbTime");if(i)if(t&&(t.players||t.products)){var d=(t.players||[]).filter(function(e){return e&&e.online}).length;i.textContent=d,s.textContent=(t.products||[]).length;var r=t.kefu&&t.kefu.workTime||"";a&&(a.textContent=r?"客服 "+r:"客服在线")}else n<12&&setTimeout(function(){e(n+1)},400)}(0)}catch(d){}}();</script>
+!function(){try{var e=document.createElement("div");e.id="jmProgress",document.body.appendChild(e);var n=function(){var n=document.documentElement,t=n.scrollHeight-n.clientHeight;e.style.width=(t>0?n.scrollTop/t*100:0)+"%"};window.addEventListener("scroll",n,{passive:!0}),window.addEventListener("resize",n),n();var t=document.getElementById("banner");var s=document.getElementById("entries");if(s&&!document.getElementById("statbar")){var a=document.createElement("div");a.className="statbar",a.id="statbar",a.innerHTML='<span class="dot"></span><span>打手在线 <b id="sbOn">—</b></span><i></i><span>在售 <b id="sbSku">—</b> 单</span><i></i><span id="sbTime">客服在线</span>',s.parentNode.insertBefore(a,s)}!function e(n){var t=window.__JM_P,i=document.getElementById("sbOn"),s=document.getElementById("sbSku"),a=document.getElementById("sbTime");if(i)if(t&&(t.players||t.products)){var d=(t.players||[]).filter(function(e){return e&&e.online}).length;i.textContent=d,s.textContent=(t.products||[]).length;var r=t.kefu&&t.kefu.workTime||"";a&&(a.textContent=r?"客服 "+r:"客服在线")}else n<12&&setTimeout(function(){e(n+1)},400)}(0)}catch(d){}}();</script>
 
 <script>/* 玖米电竞 · 授权程序，请勿转售 */
 !function(){var r={cream:{n:"奶油玻璃",brand:"#E23A2A",bg:["#FDF4E2","#F8EAD3","#F2E2C7"],spot:["255,84,44","26,212,190","255,172,60"]},pure:{n:"纯白极简",brand:"#1F2937",bg:["#F8FAFC","#F1F5F9","#E9EFF6"],spot:["120,150,255","255,170,120","150,200,255"]},sakura:{n:"樱花粉",brand:"#D9366F",bg:["#FFF6F8","#FDEDF1","#FBE2E8"],spot:["255,150,180","255,205,155","235,120,160"]},mint:{n:"薄荷青",brand:"#0E9F94",bg:["#F3FBF9","#EAF7F4","#E0F2ED"],spot:["80,220,200","165,230,185","95,200,220"]},ocean:{n:"星河蓝",brand:"#2B5CE6",bg:["#F4F8FF","#EAF1FF","#E0E9FB"],spot:["110,150,255","120,200,255","175,160,255"]},sand:{n:"暖沙金",brand:"#B4703A",bg:["#FCF5E9","#F7EBD7","#F1E1C6"],spot:["255,180,120","210,160,110","255,212,150"]},forest:{n:"墨绿奢",brand:"#1F6F4A",bg:["#F2F8F2","#E9F3E9","#DEEDDE"],spot:["110,200,150","180,210,140","90,170,130"]},rose:{n:"玫瑰红",brand:"#C2185B",bg:["#FFF4F6","#FDE7EB","#F9DAE1"],spot:["240,90,130","255,175,150","210,60,110"]}};function t(r,t){return r=parseFloat(r),isFinite(r)?r:t}function a(r,t,a){return"rgb("+r.map(function(r,e){return Math.round(r+(t[e]-r)*a)}).join(",")+")"}window.__jmTPL=r,window.__applyTheme=function(e){var n=r[(e=e||{}).tpl]||r.cream,F=e.brand||n.brand,g=Math.max(.25,Math.min(.92,t(e.card,.62))),o=Math.max(0,Math.min(40,t(e.blur,16))),b=Math.max(6,Math.min(24,t(e.rad,14))),d=e.spot||"mid",p="strong"===d?.46:"soft"===d?.18:"none"===d?0:.32,i=Array.isArray(n.bg)?n.bg:[n.bg,n.bg,n.bg],s=n.spot[0],m=n.spot[1],E=n.spot[2],y="linear-gradient(165deg,"+i[0]+" 0%,"+i[1]+" 46%,"+i[2]+" 100%)",l=p>0?"radial-gradient(600px 480px at 22% 26%,rgba("+s+","+p+"),transparent 70%),radial-gradient(560px 500px at 88% 46%,rgba("+m+","+p+"),transparent 72%),radial-gradient(600px 500px at 14% 86%,rgba("+E+","+(.92*p).toFixed(2)+"),transparent 72%),"+y:y,u=document.documentElement.style,P=function(r){3===(r=String(r||"").replace("#","")).length&&(r=r[0]+r[0]+r[1]+r[1]+r[2]+r[2]);var t=parseInt(r,16);return!isFinite(t)||isNaN(t)?[226,58,42]:[t>>16&255,t>>8&255,255&t]}(F);u.setProperty("--red",F),u.setProperty("--red-l",a(P,[255,255,255],.22)),u.setProperty("--red-d",a(P,[0,0,0],.2)),u.setProperty("--red-soft","rgba("+P.join(",")+",.12)"),u.setProperty("--jm-bg",l),u.setProperty("--jm-blur",o+"px"),u.setProperty("--jm-rad",b+"px"),u.setProperty("--g-blur","saturate(1.5) blur("+o+"px)"),u.setProperty("--g-bg","linear-gradient(112deg,rgba(255,255,255,"+(.94*g).toFixed(2)+") 0%,rgba(255,255,255,"+(.14*g).toFixed(2)+") 32%,rgba(255,255,255,0) 54%),linear-gradient(158deg,rgba(255,255,255,"+g.toFixed(2)+") 0%,rgba(255,255,255,"+(.6*g).toFixed(2)+") 46%,rgba(255,255,255,"+(.77*g).toFixed(2)+") 100%)");var f="dark"===e.bar;u.setProperty("--jm-top",f?"rgba(18,21,27,.84)":"rgba(255,255,255,.78)"),u.setProperty("--jm-topfg",f?"#F4F7FB":"#261D16"),u.setProperty("--jm-searchbg",f?"rgba(255,255,255,.10)":"rgba(24,24,32,.055)"),u.setProperty("--jm-ph",f?"rgba(255,255,255,.46)":"rgba(38,29,22,.40)"),u.setProperty("--jm-bar",f?"rgba(20,23,29,.80)":"rgba(255,255,255,.62)"),u.setProperty("--jm-barfg",f?"#E8EDF5":"#3B2F25");var x="dark"===e.deep;u.setProperty("--jm-medk",x?"linear-gradient(135deg,rgba(34,38,48,.86),rgba(60,34,42,.82))":"linear-gradient(158deg,rgba(255,255,255,.80),rgba(255,255,255,.52) 46%,rgba(255,255,255,.66))"),u.setProperty("--jm-medkfg",x?"#ffffff":"#1D1712")};try{window.__JM_P&&window.__applyTheme(window.__JM_P.theme)}catch(e){}}();</script>
@@ -1534,7 +1534,7 @@ body::before{display:none!important}
 .slide{background-color:#0d141d}
 .slide::after{background:linear-gradient(180deg,rgba(6,10,16,0) 60%,rgba(6,10,16,.28) 88%,rgba(6,10,16,.38))!important}
 .swiper .slide::before{display:none!important}
-.swiper .slide{filter:saturate(1.07) contrast(1.02)}
+.swiper .slide{filter:none!important}
 .swiper .slide .t{text-shadow:0 1px 10px rgba(6,12,20,.55)}
 .swiper .slide .s{color:rgba(226,236,246,.9);text-shadow:0 1px 8px rgba(6,12,20,.5)}
 .swiper .track{will-change:transform}
@@ -1556,6 +1556,24 @@ body::before{display:none!important}
 }
 /* —— 停用视频广场 —— */
 #view-video{display:none!important}
+
+
+/* ================= jm-perf：手机端降负载（毛玻璃面积太大是卡顿主因） ================= */
+@media (max-width: 899px){
+  .topbar,.tabbar,.statbar,.entry .sq,.entry .ic,.product,.product .thumb,
+  .me-head,.mecard,.meduo,.medk,.mekf,.mecard .mg,.tabs,.tabs .tab,.card,.sheet,.btn,
+  #jmSplash .sp-halo,.mask,.sheet{
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  }
+  .topbar{background:#FFFFFF!important}
+  .tabbar{background:rgba(255,255,255,.985)!important}
+  .entry .sq,.mecard,.product{background:#fff!important;box-shadow:0 2px 8px rgba(17,24,39,.05)!important}
+  .swiper .slide{filter:none!important}
+  .swiper{box-shadow:0 8px 20px rgba(15,23,42,.12)!important}
+}
+.swiper .track{transform:translate3d(0,0,0)}
+.swiper .slide{background-size:cover;background-position:center;transform:translateZ(0);backface-visibility:hidden}
+#products .product .thumb img{content-visibility:auto}
 
 /* ================= jm-v6 小程序化顶栏 / 底栏 / 我的页 ================= */
 /* 1) 轮播去掉「玖米 · 实时护航」 */
@@ -1818,6 +1836,35 @@ body::before{display:none!important}
   document.addEventListener('jm:boot',function(){ setTimeout(tune,60); });
   var n=0, iv=setInterval(function(){ tune(); if(++n>8) clearInterval(iv); },900);
   window.addEventListener('load',function(){ setTimeout(tune,120); });
+})();
+
+/* —— 商品封面懒加载：把 CSS 背景图换成原生 lazy <img>，首屏不再一次性解码全部大图 —— */
+(function(){
+  function swap(){
+    var list=document.querySelectorAll('#products .product .thumb');
+    for(var i=0;i<list.length;i++){
+      var el=list[i];
+      if(el.dataset.jmLazyImg==='1') continue;
+      var st=el.getAttribute('style')||'';
+      var m=/url\(["']?([^"')]+)["']?\)/.exec(st);
+      if(!m||!m[1]) continue;
+      el.dataset.jmLazyImg='1';
+      var url=m[1];
+      el.style.backgroundImage='#F1F3F7';
+      var img=document.createElement('img');
+      img.src=url; img.loading='lazy'; img.decoding='async';
+      img.alt='';
+      img.style.cssText='width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .28s ease';
+      img.onload=function(){ img.style.opacity='1'; };
+      img.onerror=function(){ img.style.display='none'; };
+      el.appendChild(img);
+    }
+  }
+  try{
+    document.addEventListener('jm:boot',function(){ setTimeout(swap,80); });
+    var n=0, iv=setInterval(function(){ swap(); if(++n>8) clearInterval(iv); },700);
+    window.addEventListener('load',function(){ setTimeout(swap,200); });
+  }catch(e){}
 })();
 
 </script>
