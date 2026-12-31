@@ -2,9 +2,9 @@
    策略：页面/data 走「网络优先 + 2.6 秒超时回退缓存」；
    503/502 这类上游错误响应一律当作「没取到」（之前把 503 当成正常响应直接给了用户，
    所以会看到一段 upstream connect error 的死页面、点不动）。取不到时用缓存，没缓存则自动重试 3 次。 */
-const CACHE = 'jiumi-shell-v4';
+const CACHE = 'jiumi-shell-v5';
 const SHELL = ['./', './index.html', './admin.html', './tenant.html', './manifest.webmanifest', './app-icon.svg'];
-const NET_TIMEOUT = 2600;
+const NET_TIMEOUT = 1200;
 
 function keyOf(url) { return new Request(url.origin + url.pathname); }
 function timeout(ms) { return new Promise((res) => setTimeout(() => res(null), ms)); }
@@ -54,20 +54,33 @@ self.addEventListener('fetch', (e) => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(k);
 
-      const netP = fetch(req).then((r) => {
+      const netP = fetch(req, { cache: isData ? 'no-store' : 'default' }).then((r) => {
         if (good(r)) { const copy = r.clone(); cache.put(k, copy).catch(() => {}); return r; }
-        return null;                      /* 503 / 502 / 504 都当作没取到 */
+        return null;
       }).catch(() => null);
 
-      if (!cached) {
-        const r = await netP;
-        if (r) return r;
-        if (isDoc) return new Response(RETRY_HTML, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
-        return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
-      }
+      /* 只等网络真返回；真失败才回退缓存（不再因为"慢"给旧版） */
+      const r2 = await netP;
+      if (r2) return r2;
+      if (cached) return cached;
+      if (isDoc) return new Response(RETRY_HTML, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
+      return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
+    })());
+    return;
+  }
 
-      const win = await Promise.race([netP, timeout(NET_TIMEOUT)]);
-      return win || cached;
+  const isUpload = /\/img\/uploads\//.test(url.pathname);
+
+  if (isUpload) {
+    /* 后台上传的图可能被同名覆盖，走网络优先，失败再用缓存 */
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match(keyOf(url));
+      try {
+        const r = await fetch(req, { cache: 'no-store' });
+        if (good(r)) { cache.put(keyOf(url), r.clone()).catch(() => {}); return r; }
+      } catch (err) {}
+      return hit || fetch(req);
     })());
     return;
   }
