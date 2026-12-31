@@ -78,7 +78,9 @@
       "joinedAt": "",
       "rankMode": "自动按单量",
       "rankId": "",
-      "rankName": ""
+      "rankName": "",
+      "verify": "ok",
+      "verifiedAt": "2027-01-01 07:52"
     },
     {
       "nickname": "小柚",
@@ -98,7 +100,9 @@
       "joinedAt": "",
       "rankMode": "自动按单量",
       "rankId": "",
-      "rankName": ""
+      "rankName": "",
+      "verify": "ok",
+      "verifiedAt": "2027-01-01 07:52"
     },
     {
       "nickname": "冷锋",
@@ -118,7 +122,9 @@
       "joinedAt": "",
       "rankMode": "自动按单量",
       "rankId": "",
-      "rankName": ""
+      "rankName": "",
+      "verify": "ok",
+      "verifiedAt": "2027-01-01 07:52"
     },
     {
       "nickname": "阿狸",
@@ -138,7 +144,9 @@
       "joinedAt": "",
       "rankMode": "自动按单量",
       "rankId": "",
-      "rankName": ""
+      "rankName": "",
+      "verify": "ok",
+      "verifiedAt": "2027-01-01 07:52"
     },
     {
       "rank": "银牌",
@@ -159,7 +167,9 @@
       "joinedAt": "2026-12-26",
       "rankMode": "手动指定",
       "rankId": "rk3",
-      "rankName": ""
+      "rankName": "",
+      "verify": "ok",
+      "verifiedAt": "2027-01-01 07:52"
     },
     {
       "rank": "银牌",
@@ -180,7 +190,9 @@
       "joinedAt": "2026-12-26",
       "rankMode": "手动指定",
       "rankId": "rk3",
-      "rankName": ""
+      "rankName": "",
+      "verify": "ok",
+      "verifiedAt": "2027-01-01 07:52"
     },
     {
       "rank": "银牌",
@@ -201,7 +213,9 @@
       "joinedAt": "2026-12-27",
       "rankMode": "手动指定",
       "rankId": "rk3",
-      "rankName": ""
+      "rankName": "",
+      "verify": "ok",
+      "verifiedAt": "2027-01-01 07:52"
     }
   ],
   "gifts": [
@@ -824,7 +838,7 @@
     "img": "img/uploads/jm-pop.jpg",
     "btn": "确认",
     "link": "",
-    "updatedAt": 1798727558893
+    "updatedAt": 1798761134002
   },
   "categories": [
     {
@@ -893,5 +907,11 @@
     "name": "",
     "field": "file"
   },
-  "videoTtl": 24
+  "videoTtl": 24,
+  "users": [],
+  "invites": [],
+  "staffBills": [],
+  "feedback": [],
+  "inbox": [],
+  "replies": []
 }
