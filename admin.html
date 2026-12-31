@@ -313,6 +313,115 @@ input[type=range]{width:100%;accent-color:#2563eb}
   .toolbar .btn{height:34px;padding:0 11px;font-size:12.5px}
 }
 </style>
+<style id="jm-adm-skin">
+/* ============ 1:1 外壳皮肤 ============ */
+:root{--skin-bg:#f5f6f8;--skin-line:#eef0f4;--skin-ink:#111827;--skin-sub:#8a94a6;--skin-blue:#2563eb}
+body{background:var(--skin-bg)}
+.wrap{max-width:none;margin:0;padding:0;background:var(--skin-bg);min-height:100vh}
+/* 顶栏 */
+.topbar{height:56px;background:#fff;border-bottom:1px solid var(--skin-line);padding:0 16px;gap:10px}
+.topbar .ttl{text-align:left;font-size:15.5px;font-weight:700;color:var(--skin-ink);flex:1}
+.topbar #menuBtn{color:#3f4656}
+.topbar .lnk{font-size:12.5px;border-radius:8px;padding:5px 10px}
+.who{display:flex;align-items:center;gap:8px;flex:0 0 auto;padding-left:6px;margin-left:2px;border-left:1px solid var(--skin-line)}
+.who .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#2563eb);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.who .wx{display:flex;flex-direction:column;line-height:1.25}
+.who .wx b{font-size:12.5px;font-weight:700;color:#1f2937}
+.who .wx i{font-style:normal;font-size:11px;color:var(--skin-sub)}
+/* 侧栏 */
+.drawer{background:#fff;padding:0;border-radius:0;box-shadow:none;border-right:1px solid var(--skin-line)}
+.dhead{padding:16px 16px 8px;gap:10px;border-bottom:0}
+.dhead .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#2563eb);font-size:15px}
+.dhead .dn{font-size:14.5px;font-weight:700;color:#1f2937}
+.dhead .dn small{font-size:11px;color:var(--skin-sub);font-weight:400}
+.dsearch{margin:6px 12px 8px;background:#f4f6f9;border:0;border-radius:7px;padding:6px 9px}
+.dsearch input{font-size:12.5px;height:auto}
+.dnav{padding:0 8px}
+.dgt{padding:10px 10px;font-size:12.5px;color:#8a94a6;font-weight:700}
+.dgt .cnt{display:none}
+.ditem{padding:8px 10px;font-size:13px;border-radius:7px;color:#3f4656;margin-bottom:1px;gap:8px}
+.ditem i{width:16px;font-size:14px;color:#9aa3b2}
+.ditem.active{background:#eef2ff;color:#1d4ed8;font-weight:700;box-shadow:none}
+.ditem.active i{color:#2563eb}
+.ditem.sub{padding-left:28px;font-size:12.8px}
+.ditem .hot{font-size:10px;padding:0 5px;line-height:16px;border-radius:4px}
+.dfoot{font-size:11px;color:#9aa3b2;padding:10px 14px 12px}
+.todo{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.todoc{border-radius:10px;border:1px solid var(--skin-line);box-shadow:none;padding:14px 15px;min-height:86px;justify-content:center}
+.todoc b{font-size:24px;letter-spacing:-.3px}
+.todoc>span:last-child{font-size:12px;color:var(--skin-sub);line-height:1.35}
+/* 表格（对齐竞品：浅灰表头 + 细描边 + 行分隔） */
+.panel table{width:100%;border-collapse:collapse;font-size:13px}
+.panel table thead th{background:#f8fafc;color:#5b6472;font-size:12px;font-weight:700;
+  padding:10px 10px;border-bottom:1px solid var(--skin-line);white-space:nowrap}
+.panel table tbody td{padding:10px 10px;border-bottom:1px solid #f1f3f7;color:#374151;vertical-align:middle}
+.panel table tbody tr:last-child td{border-bottom:0}
+.panel table tbody tr:hover td{background:#fafbfd}
+.panel table input[type=checkbox]{width:15px;height:15px;accent-color:var(--skin-blue)}
+/* 标签条 */
+.tabbar{padding:5px 10px;background:#fff;border-bottom:1px solid var(--skin-line)}
+.tabs{gap:6px;padding:0}
+.tab{border-radius:6px;border:1px solid #e5e9f0;background:#fff;color:#5b6472;padding:5px 9px;font-size:12.5px;font-weight:600}
+.tab.active{background:#f5f8ff;border-color:#c7d7fe;color:#2563eb}
+.tab .pin{background:#eef2ff;color:#2563eb;font-size:10px}
+/* 面板与卡片 */
+.panel{width:100%;max-width:1240px;justify-self:center;margin:0;padding:18px 22px 96px}
+.phead{margin:0 0 16px;display:flex;flex-direction:column;gap:3px}
+.phead b{font-size:19px;font-weight:800;color:var(--skin-ink);letter-spacing:.2px}
+.phead span{font-size:12.5px;color:var(--skin-sub)}
+.card{border-radius:10px;border:1px solid var(--skin-line);box-shadow:none;padding:16px;margin-bottom:12px}
+.card h2{font-size:14px;font-weight:700;color:#1f2937}
+.stats{gap:12px;margin-bottom:12px}
+.stat{border:1px solid var(--skin-line);border-radius:10px;box-shadow:none;padding:14px 16px;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.bar #statusText{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+.stat b{font-size:25px;letter-spacing:-.3px}
+.stat span{font-size:12px;color:var(--skin-sub)}
+.stat.hl b{color:var(--skin-blue)}
+.item{border-radius:9px}
+input,textarea,select{border-color:#e3e7ee;border-radius:7px;font-size:13px}
+.btn{border-radius:7px;background:var(--skin-blue)}
+.btn.ghost{background:#fff;border:1px solid #e3e7ee;color:#3f4656}
+.kv{border-color:var(--skin-line);font-size:13px}
+.kv span{background:#f8fafc}
+.bar{background:#fff;backdrop-filter:none;border-top:1px solid var(--skin-line)}
+.bar>div,.bar>*{max-width:none}
+/* ============ 桌面 / 平板：左侧固定导航 ============ */
+@media(min-width:960px){
+  .wrap{display:grid;grid-template-columns:244px minmax(0,1fr);grid-template-rows:56px 46px 1fr;
+        grid-template-areas:"side top" "side tabs" "side main";align-items:stretch}
+  .topbar{grid-area:top;position:sticky;top:0;z-index:31}
+  .tabbar{grid-area:tabs;position:sticky;top:56px;z-index:30}
+  .drawer{grid-area:side;position:sticky;top:0;height:100vh;width:auto;transform:none!important;
+          display:flex!important;z-index:33;border-right:1px solid var(--skin-line)}
+  .scrim{display:none!important}
+  .panel{grid-area:main;overflow:visible}
+  .topbar #menuBtn{display:none}
+  .who .wx b{font-size:12.5px}
+  .bar{padding-left:244px}
+}
+@media(min-width:960px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.todo{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1200px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.todo{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:960px) and (max-width:1180px){
+  .wrap{grid-template-columns:216px minmax(0,1fr)}
+  .bar{padding-left:216px}
+  .panel{padding:16px 16px 92px}
+}
+/* ============ 手机 ============ */
+@media(max-width:959px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .todo{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .todo .todoc:last-child{grid-column:1/-1}
+  .wrap{padding:0 0 84px}
+  .panel{padding:12px 12px 92px}
+  .phead b{font-size:17px}
+  .stat b{font-size:22px}
+  .who .wx{display:none}
+  .who{padding-left:8px}
+  .topbar{padding:0 10px;gap:6px}
+  .topbar .ttl{font-size:14.5px}
+  .tab{border-radius:6px;padding:5px 8px;font-size:12px}
+}
+</style>
 </head>
 <body>
 <div id="boot" style="position:fixed;inset:0;z-index:999;background:#f7f8fb;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;font:14px/1.7 -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif;color:#6b7280;padding:24px;text-align:center">
@@ -341,6 +450,10 @@ window.__bootDone=function(){var e=document.getElementById("boot");e&&(e.style.d
   <button type="button" id="cmdBtn" aria-label="快捷跳转" title="快捷跳转 (Ctrl+K)">⌕</button>
   <a class="lnk" id="viewSite" target="_blank" rel="noopener">看前台</a>
   <a class="lnk" id="logout" style="display:none;margin-left:6px;background:#fff1f2;border-color:#fecdd3;color:#be123c">退出</a>
+  <div class="who" id="jmWho" title="当前登录身份">
+    <span class="av">玖</span>
+    <span class="wx"><b>玖米电竞</b><i>管理员</i></span>
+  </div>
 </div>
 
 <div class="tabbar" id="tabbar"><div class="tabs" id="tabs"></div></div>
