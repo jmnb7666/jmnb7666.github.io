@@ -1601,6 +1601,108 @@ body::before{display:none!important}
 }
 /* —— 停用视频广场 —— */
 #view-video{display:none!important}
+
+/* ================= jm-v6 小程序化顶栏 / 底栏 / 我的页 ================= */
+/* 1) 轮播去掉「玖米 · 实时护航」 */
+#banner .hud{display:none!important}
+
+/* 2) 顶栏：白底小程序样式 */
+.topbar{background:#fff!important;border-bottom:1px solid #F1F3F6!important;box-shadow:none!important;
+  padding:9px 12px!important;min-height:52px;gap:10px}
+.topbar .brand{font-size:16px;color:#1F2430}
+.topbar .search{background:#F5F6F8!important;border:0!important;border-radius:18px!important;height:36px;
+  padding:0 12px!important;box-shadow:none!important;gap:7px;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.topbar .search span{font-size:0!important;width:15px;height:15px;flex:0 0 auto;background:#9AA3AF;
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.6-3.6'/></svg>") center/contain no-repeat;
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.6-3.6'/></svg>") center/contain no-repeat}
+.topbar .search input{font-size:13px!important;color:#1F2430!important;background:transparent!important}
+.topbar .search input::placeholder{color:#9AA3AF!important;font-weight:400}
+#btnKefu{width:36px;height:36px;min-width:36px;border-radius:50%!important;background:#fff!important;
+  border:1px solid #EBEEF3!important;box-shadow:none!important;font-size:0!important;color:#4B5563;
+  display:grid;place-items:center;padding:0}
+#btnKefu svg{width:17px;height:17px;display:block}
+
+/* 3) 底栏：贴底小程序栏 + 选中蓝色横杠 */
+.tabbar{left:0!important;right:0!important;width:100%!important;max-width:none!important;transform:none!important;
+  bottom:0!important;border-radius:0!important;height:calc(56px + env(safe-area-inset-bottom))!important;
+  padding:0 0 env(safe-area-inset-bottom)!important;background:rgba(255,255,255,.97)!important;
+  border-top:1px solid #EDF0F4!important;box-shadow:0 -6px 20px rgba(17,24,39,.05)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.6)!important;backdrop-filter:blur(20px) saturate(1.6)!important;
+  position:fixed!important}
+.tabbar .ti{padding:7px 0 9px;gap:3px;font-size:10.5px;color:#8A93A0!important;font-weight:600;position:relative}
+.tabbar .ti.on{color:#2563EB!important;font-weight:700}
+.tabbar .ti.on::before{display:none!important}
+.tabbar .ti svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;display:block}
+.tabbar .ti.on svg{filter:drop-shadow(0 0 7px rgba(37,99,235,.32))}
+.tabbar .ti .em,.tabbar .ti img{display:none!important}
+#jmInd{position:absolute;height:3px;width:20px;border-radius:3px;
+  background:linear-gradient(90deg,#2563EB,#5B8DEF);transition:left .3s cubic-bezier(.4,0,.2,1),top .3s;pointer-events:none;z-index:5}
+
+/* 4) 我的页：卡片统一 + 平板两栏 */
+#view-me .mecard,#view-me .me-head,#view-me .meduo,#view-me .mlist,#view-me .meapk,#view-me .meFranchise{
+  border-radius:16px!important;border:1px solid #EDF0F4!important;background:#fff!important;
+  box-shadow:0 1px 3px rgba(17,24,39,.04)!important}
+#view-me .me-head{color:#1F2430}
+#view-me .mecard h2,#view-me .mecard .h{font-size:13px;color:#8A93A0;font-weight:600;letter-spacing:.02em}
+#view-me .mlist .mli,#view-me .mlist>div{border-color:#F1F3F6!important}
+@media (min-width:900px) and (orientation:landscape){
+  #view-me:not(.active){display:none!important}
+  #view-me.active{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;max-width:1180px;margin:0 auto}
+  #view-me>*{grid-column:1/-1;margin:0!important}
+  #view-me>*:nth-child(1),#view-me>*:nth-child(3),#view-me>*:nth-child(5){grid-column:1}
+  #view-me>*:nth-child(2),#view-me>*:nth-child(4),#view-me>*:nth-child(6){grid-column:2}
+  #view-me .megrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #view-me .me-head .me-stat{border-left:0}
+}
+
+/* 5) 打手页：按钮与徽章收敛 */
+.acts .btn{height:30px;border-radius:9px!important;font-size:12px;font-weight:700;padding:0 14px;box-shadow:none!important}
+.acts .btn.gold{background:#fff!important;color:#475569!important;border:1px solid #E2E7EE!important}
+.acts .btn.red{background:#2563EB!important;color:#fff!important}
+.pcard .rk{filter:saturate(.85)}
+.pcard .meta{color:#6B7280}
+.pcard .tag-on{color:#15803D!important}
+.pcard{border-radius:14px!important}
+
+/* ================= jm-v6.1 平板横屏：侧栏复位（覆盖贴底栏规则） ================= */
+@media (min-width:900px) and (orientation:landscape){
+  .tabbar{grid-area:side;position:sticky!important;top:0;left:0!important;right:auto!important;bottom:auto!important;
+    transform:none!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;
+    margin:0;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:5px;
+    padding:18px 12px!important;border-radius:0!important;border-top:0!important;border-right:1px solid #EDF0F4!important;
+    box-shadow:none!important;background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .tabbar .ti{padding:11px 14px;border-radius:12px;font-size:14px;flex-direction:row;justify-content:flex-start;gap:12px}
+  .tabbar .ti.on{background:#F2F6FF!important;color:#2563EB!important}
+  .tabbar .ti svg{width:20px;height:20px}
+  #jmInd{border-radius:0 3px 3px 0!important}
+}
+
+/* ================= jm-v6.2 我的页两栏对齐 + 分段控件 ================= */
+@media (min-width:900px) and (orientation:landscape){
+  #view-me>*{order:9;grid-column:1/-1}
+  #view-me>*:nth-child(1){order:1;grid-column:1}
+  #view-me>*:nth-child(6){order:2;grid-column:2}
+  #view-me>*:nth-child(3){order:3;grid-column:1}
+  #view-me>*:nth-child(5){order:4;grid-column:2}
+  #view-me>*:nth-child(2){order:5;grid-column:1/-1!important}
+  #view-me>*:nth-child(4){order:6;grid-column:1/-1!important}
+  #view-me>*:nth-child(7){grid-column:1/-1!important}
+  #view-me>*:nth-child(7){order:7}
+  .topbar .search{max-width:560px;margin:0 auto}
+}
+#view-me #orderTabs{background:#F5F6F8!important;border:0!important;border-radius:10px!important;padding:3px;display:flex;gap:2px;overflow:hidden}
+#view-me #orderTabs .tab{flex:1;background:transparent!important;border:0!important;border-radius:8px!important;
+  font-size:12.5px;color:#6B7280!important;text-align:center;padding:7px 0;font-weight:600;box-shadow:none!important}
+#view-me #orderTabs .tab.on{background:#fff!important;color:#2563EB!important;font-weight:700!important;
+  box-shadow:0 1px 3px rgba(17,24,39,.10)!important}
+
+/* ================= jm-v6.3 贴底栏留白 ================= */
+@media (max-width:899px){
+  .shell{padding-bottom:calc(56px + env(safe-area-inset-bottom) + 18px)!important}
+}
+@media (min-width:900px) and (orientation:landscape){
+  .shell{padding-bottom:0!important}
+}
 </style>
 <script id="jm-v5-js">(function(){
   function hex2rgb(h){
@@ -1655,6 +1757,71 @@ body::before{display:none!important}
     }).catch(function(){ if(tried<3) setTimeout(pullTheme,900); });
   }
   pullTheme();
+
+
+  // ===== jm-v6：线性图标 / 客服键 / 底栏蓝色横杠 =====
+  var ICONS={
+    home:'<svg viewBox="0 0 24 24"><path d="M4 10.6 12 3.6l8 7v8.2a1.2 1.2 0 0 1-1.2 1.2h-4.3v-5.6H9.5v5.6H5.2A1.2 1.2 0 0 1 4 18.8z"/></svg>',
+    category:'<svg viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="7" height="7" rx="2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2"/></svg>',
+    players:'<svg viewBox="0 0 24 24"><path d="M7.2 8h9.6a3.2 3.2 0 0 1 3.1 2.5l1 4.4a2 2 0 0 1-3.5 1.8l-1.5-1.7H8.1l-1.5 1.7a2 2 0 0 1-3.5-1.8l1-4.4A3.2 3.2 0 0 1 7.2 8z"/><path d="M7.6 11.4v2.4M6.4 12.6H8.8"/><circle cx="16" cy="12" r=".9"/><circle cx="17.6" cy="13.6" r=".9"/></svg>',
+    message:'<svg viewBox="0 0 24 24"><path d="M4.2 11.4c0-3.7 3.5-6.6 7.8-6.6s7.8 2.9 7.8 6.6-3.5 6.6-7.8 6.6c-.9 0-1.7-.1-2.5-.3l-3.4 1.5.8-2.8a6.5 6.5 0 0 1-2.7-5z"/></svg>',
+    me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c.6-3.6 3.6-5.8 7.2-5.8s6.6 2.2 7.2 5.8"/></svg>'
+  };
+  var KF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4.5 15v-3a7.5 7.5 0 0 1 15 0v3"/><rect x="2.6" y="13.4" width="3.6" height="6" rx="1.8"/><rect x="17.8" y="13.4" width="3.6" height="6" rx="1.8"/><path d="M19.6 19.4v.6a2.6 2.6 0 0 1-2.6 2.4h-2.2"/></svg>';
+
+  function paintTabs(){
+    document.querySelectorAll('#tabbar .ti').forEach(function(ti){
+      var key=ti.getAttribute('data-tab'); var svg=ICONS[key]; if(!svg) return;
+      var holder=ti.querySelector('i[data-jmi]');
+      if(holder) return;
+      var old=ti.querySelector('svg')||ti.querySelector('.em')||ti.querySelector('img');
+      var d=document.createElement('i'); d.setAttribute('data-jmi','1'); d.style.cssText='display:block;line-height:0';
+      d.innerHTML=svg;
+      if(old) old.replaceWith(d); else ti.insertBefore(d,ti.firstChild);
+    });
+    var kf=document.getElementById('btnKefu');
+    if(kf&&!kf.querySelector('svg')){ kf.innerHTML=KF; }
+    document.querySelectorAll('.pcard .meta span').forEach(function(s){
+      if(/⭐/.test(s.textContent)) s.textContent=s.textContent.replace('⭐','★');
+    });
+    syncInd();
+  }
+  var BAR=null;
+  function ensureBar(){
+    var tb=document.getElementById('tabbar'); if(!tb) return null;
+    if(!BAR||!BAR.parentNode){ BAR=document.createElement('i'); BAR.id='jmInd'; tb.appendChild(BAR); }
+    return BAR;
+  }
+  function syncInd(){
+    var tb=document.getElementById('tabbar'), bar=ensureBar(); if(!tb||!bar) return;
+    var on=tb.querySelector('.ti.on');
+    if(!on){ bar.style.opacity=0; return; }
+    var R=tb.getBoundingClientRect(), I=on.getBoundingClientRect();
+    var vertical=getComputedStyle(tb).flexDirection==='column';
+    if(vertical){
+      bar.style.left='0px'; bar.style.top=Math.round(I.top-R.top+I.height/2-10)+'px';
+      bar.style.width='3px'; bar.style.height='20px'; bar.style.borderRadius='0 3px 3px 0';
+      bar.style.background='linear-gradient(180deg,#2563EB,#5B8DEF)';
+    }else{
+      bar.style.top='auto'; bar.style.bottom='6px';
+      bar.style.left=Math.round(I.left-R.left+I.width/2-10)+'px';
+      bar.style.width='20px'; bar.style.height='3px'; bar.style.borderRadius='3px';
+      bar.style.background='linear-gradient(90deg,#2563EB,#5B8DEF)';
+    }
+    bar.style.opacity=1;
+  }
+  try{
+    var tbEl=document.getElementById('tabbar');
+    if(tbEl){
+      new MutationObserver(function(){ paintTabs(); }).observe(tbEl,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+      tbEl.addEventListener('click',function(){ setTimeout(syncInd,30); },true);
+    }
+    window.addEventListener('resize',function(){ paintTabs(); },{passive:true});
+    window.addEventListener('orientationchange',function(){ setTimeout(paintTabs,180); });
+    paintTabs();
+    setTimeout(paintTabs,700);
+    setTimeout(paintTabs,1800);
+  }catch(e){}
 
   window.__jmBg=applyBg;
 })();
