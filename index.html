@@ -1641,7 +1641,8 @@ body::before{display:none!important}
 /* 桌面/平板横屏：恢复原版侧栏，隐藏手机端蓝色横杠 */
 @media (min-width:900px){#jmInd{display:none!important}}
 </style>
-<script id="jm-v5-js">(function(){
+<script id="jm-v5-js">
+(function(){
   function hex2rgb(h){
     h=String(h||'').trim();
     if(!/^#?[0-9a-fA-F]{6}$/.test(h))return null;
@@ -1762,6 +1763,44 @@ body::before{display:none!important}
 
   window.__jmBg=applyBg;
 })();
+
+/* —— 轮播图自愈：Pages 偶发 503 时自动重试（最多 3 次），期间给青蓝渐变占位，不黑屏 —— */
+(function(){
+  var GRAD='linear-gradient(135deg,#0E7490 0%,#155E75 55%,#0B3A46 100%)';
+  function retry(url,n,slide){
+    var im=new Image(), sep=url.indexOf('?')>-1?'&':'?';
+    slide.style.backgroundImage=GRAD;
+    im.onload=function(){ slide.style.backgroundImage='url("'+url+'")'; slide.dataset.jmBg='ok'; };
+    im.onerror=function(){
+      if(n<3) setTimeout(function(){ retry(url,n+1,slide); }, 600+n*600);
+      else slide.dataset.jmBg='fail';
+    };
+    im.src=url+sep+'jmr='+n+'-'+Date.now();
+  }
+  function heal(){
+    var list=document.querySelectorAll('#bannerTrack .slide');
+    for(var i=0;i<list.length;i++){
+      var s=list[i]; if(s.dataset.jmBg==='ok'||s.dataset.jmBg==='fail'||s.dataset.jmBg==='busy') continue;
+      var bg=s.style.backgroundImage||'', m=/url\(["']?([^"')]+)["']?\)/.exec(bg);
+      if(!m||!m[1]) continue;
+      s.dataset.jmBg='busy';
+      (function(slide,url){
+        var probe=new Image();
+        probe.onload=function(){ slide.dataset.jmBg='ok'; };
+        probe.onerror=function(){ retry(url,0,slide); };
+        probe.src=url;
+      })(s,m[1]);
+    }
+  }
+  try{
+    document.addEventListener('jm:boot',function(){ setTimeout(heal,50); });
+    var t=0, iv=setInterval(function(){ heal(); if(++t>8) clearInterval(iv); },1100);
+    setTimeout(heal,700);
+    window.addEventListener('load',function(){ setTimeout(heal,400); });
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) heal(); });
+  }catch(e){}
+})();
+
 </script>
 </body>
 </html>
