@@ -425,7 +425,8 @@ html,body{background:#f5f6f8}
 <script>
 (function(){
   'use strict';
-  var KV='https://kvdb.io/ERZeUmBSQRfqiz6JXFs5yA/';
+  var KV='';try{KV=atob('aHR0cHM6Ly9rdmRiLmlvL0VSWmVVbUJTUVJmcWl6NkpYRnM1eUEv')}catch(e){}
+  function tok(id){try{var s=btoa(unescape(encodeURIComponent('jm8|'+String(id)))).replace(/=+$/,'');return s.split('').reverse().join('').replace(/\+/g,'-').replace(/\//g,'_')}catch(e){return ''}}
   var SKEY='jm_tenant_sess';
   var D=null,T=null,K=null,dirty=false,panel='dash',pickTarget=null,editIdx=null,editKind=null;
 
@@ -586,7 +587,10 @@ html,body{background:#f5f6f8}
         K=draft;
         renderAll();
       });
-    $('#viewSite').href='./?t='+encodeURIComponent(t.id);
+    try{
+      var tk=tok(t.id);
+      $('#viewSite').href=tk?('./?s='+tk):('./?t='+encodeURIComponent(t.id));
+    }catch(e){$('#viewSite').href='./?t='+encodeURIComponent(t.id)}
   }
 
   // ---------- 渲染 ----------
@@ -688,9 +692,10 @@ html,body{background:#f5f6f8}
     $('#gList').innerHTML=arr.map(function(p,i){
       var on=String(p.status||'on')!=='off';
       var th=p.img?'<div class="th" style="background-image:url(\''+esc(p.img)+'\')"></div>':'<div class="th">无图</div>';
+      var cutTag=Number(p.cut)>0?' <span class="mini">抽 '+Number(p.cut)+'%</span>':'';
       return '<div class="pitem" data-g="'+i+'">'
         +'<div class="ph" data-toggle="'+i+'">'+th
-        +'<div class="nm">'+esc(p.name||'未命名商品')+' <span class="mini'+(on?' on':' off')+'">'+(on?'上架中':'已下架')+'</span></div>'
+        +'<div class="nm">'+esc(p.name||'未命名商品')+cutTag+' <span class="mini'+(on?' on':' off')+'">'+(on?'上架中':'已下架')+'</span></div>'
         +'<div class="pr">￥'+esc(Number(p.price)||0)+'</div><div class="ar">›</div></div>'
         +'<div class="pb">'
         +'<div class="f"><label>名称</label><input data-pf="name" value="'+esc(p.name||'')+'"></div>'
@@ -698,6 +703,9 @@ html,body{background:#f5f6f8}
         +'<div class="f"><label>划线价 ￥</label><input data-pf="oldPrice" type="number" min="0" step="0.01" value="'+esc(Number(p.oldPrice)||0)+'"></div></div>'
         +'<div class="row"><div class="f"><label>库存</label><input data-pf="stock" type="number" min="0" step="1" value="'+esc(Number(p.stock)||0)+'"></div>'
         +'<div class="f"><label>分类（总店统一）</label><select data-pf="cat">'+catOpts()+'</select></div></div>'
+        +'<div class="row"><div class="f"><label>你抽成 %</label><input data-pf="cut" type="number" min="0" max="100" step="1" value="'+esc(Number(p.cut)||0)+'"></div>'
+        +'<div class="f"><label>打手到手（自动算）</label><input class="cutout" value="¥'+(Math.max(0,(Number(p.price)||0)*(1-(Number(p.cut)||0)/100))).toFixed(2).replace(/\.00$/,'')+'" readonly tabindex="-1" style="background:#f7f8fa"></div></div>'
+        +'<div class="hint" style="margin:-4px 0 10px">填 20 就是这单你拿 20%、打手拿 80%；填 0 表示不抽。前台商品卡会显示「抽成 x% · 打手到手 ¥y」。</div>'
         +'<div class="f"><label>图片</label><div class="row"><input data-pf="img" value="'+esc(p.img||'')+'" placeholder="图片网址，或点右边选图"><button type="button" class="btn sm" data-pickg="'+i+'">选图</button></div></div>'
         +'<div class="f"><label>卡片小字</label><input data-pf="desc" value="'+esc(p.desc||'')+'" placeholder="专业打手 · 安全服务"></div>'
         +'<div class="f"><label>详情</label><textarea data-pf="detail">'+esc(p.detail||'')+'</textarea></div>'
@@ -870,7 +878,7 @@ html,body{background:#f5f6f8}
       var p=K.products[i];if(!p)return;
       item.querySelectorAll('[data-pf]').forEach(function(el){
         var f=el.getAttribute('data-pf');
-        if(f==='price'||f==='oldPrice'||f==='stock')p[f]=Number(el.value)||0;
+        if(f==='price'||f==='oldPrice'||f==='stock'||f==='cut')p[f]=Number(el.value)||0;
         else if(f==='cat'){
           var v=el.value;p.subCategoryId=v;p.categoryId=v;
           var cats=(D&&D.categories)||[];
@@ -898,6 +906,15 @@ html,body{background:#f5f6f8}
   // 输入即时标记 dirty
   document.addEventListener('input',function(e){
     var el=e.target;
+    if(el&&el.getAttribute&&(el.getAttribute('data-pf')==='price'||el.getAttribute('data-pf')==='cut')){
+      var it=el.closest('.pitem');
+      if(it){
+        var pr=Number((it.querySelector('[data-pf="price"]')||{}).value)||0;
+        var cu=Math.min(100,Math.max(0,Number((it.querySelector('[data-pf="cut"]')||{}).value)||0));
+        var out=it.querySelector('.cutout');
+        if(out)out.value='¥'+(Math.max(0,pr*(1-cu/100))).toFixed(2).replace(/\.00$/,'');
+      }
+    }
     if(el&&el.closest&&(el.closest('#gList')||el.closest('#pList')||el.closest('[data-panel="base"]')))markDirty(true);
   },true);
   document.addEventListener('change',function(e){
