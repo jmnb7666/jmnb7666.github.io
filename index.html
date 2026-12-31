@@ -1583,6 +1583,45 @@ body::before{display:none!important}
 .swiper .slide .t{text-shadow:0 1px 10px rgba(6,12,20,.55)}
 .swiper .slide .s{color:rgba(226,236,246,.9);text-shadow:0 1px 8px rgba(6,12,20,.5)}
 .swiper .track{will-change:transform}
+
+/* —— 四宫格紧凑化 —— */
+.entries{grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 12px 2px;align-items:start}
+.entry .sq{width:50px;height:50px;aspect-ratio:auto;margin:0 auto 5px;padding:0;border-radius:13px;
+  background:#fff;border:1px solid var(--line);box-shadow:0 2px 6px rgba(17,24,39,.05);overflow:hidden}
+.entry .sq::after{display:none!important}
+.entry .sq img{width:100%;height:100%;object-fit:cover;border-radius:12px;box-shadow:none}
+.entry .sq .em{font-size:20px}
+.entry .lb{font-size:11px;letter-spacing:0;color:#4B5563!important;font-weight:600}
+.entry .lb::before{width:3px;height:3px;margin-right:4px;vertical-align:2px}
+.entry:active .sq{transform:scale(.94)}
+
+/* —— 首页接单榜 —— */
+.jm-rank{margin:14px 12px 2px;background:#fff;border:1px solid #EDF0F4;border-radius:14px;padding:12px 12px 6px;
+  box-shadow:0 2px 8px rgba(17,24,39,.05)}
+.jm-rank .hd{display:flex;align-items:baseline;gap:7px;margin-bottom:8px}
+.jm-rank .hd h2{font-size:15px;font-weight:800;color:#1F2430;margin:0;padding-left:8px;position:relative}
+.jm-rank .hd h2::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:3px;border-radius:2px;background:var(--red)}
+.jm-rank .hd .sub{font-size:11px;color:#9AA3AF;font-weight:500}
+.jm-rank .hd .more{margin-left:auto;font-size:11px;color:#8A93A0;cursor:pointer}
+.jm-rank .row{display:flex;align-items:center;gap:9px;padding:7px 2px;border-top:1px dashed #EEF1F5;cursor:pointer}
+.jm-rank .row:first-of-type{border-top:0}
+.jm-rank .no{width:17px;height:17px;border-radius:6px;display:grid;place-items:center;font-size:10.5px;font-weight:800;
+  background:#F1F3F6;color:#7C8592;flex:0 0 auto}
+.jm-rank .no.n1{background:#FFF1E6;color:#D97706}
+.jm-rank .no.n2{background:#EEF2F7;color:#64748B}
+.jm-rank .no.n3{background:#FBF0EC;color:#B45309}
+.jm-rank .av{width:30px;height:30px;border-radius:50%;overflow:hidden;background:#F1F3F6;flex:0 0 auto;position:relative}
+.jm-rank .av img{width:100%;height:100%;object-fit:cover;display:block}
+.jm-rank .nm{font-size:13px;font-weight:700;color:#1F2430;display:flex;align-items:center;gap:6px;min-width:0}
+.jm-rank .nm i{font-style:normal;font-size:10.5px;font-weight:700;color:#C2872B}
+.jm-rank .st{margin-left:auto;font-size:10.5px;color:#9AA3AF;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.jm-rank .st .on{color:#15803D;display:inline-flex;align-items:center;gap:4px}
+.jm-rank .st .on::before{content:"";width:5px;height:5px;border-radius:50%;background:#22C55E}
+.jm-rank .st .cnt{color:#4B5563;font-weight:700}
+@media (min-width:760px){
+  .entry .sq{width:56px;height:56px}
+  .entries{gap:10px}
+}
 </style>
 <script id="jm-v5-js">(function(){
   function hex2rgb(h){
@@ -1625,6 +1664,39 @@ body::before{display:none!important}
     try{ applyBg((window.__JM_P||{}).theme); }catch(e){}
     pullTheme();
   },{once:true});
+
+  // 首页接单榜（用 data.json 里的 players，无需后台新增配置）
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+  function renderRank(players){
+    try{
+      var view=document.getElementById('view-home'); if(!view||!players||players.length<2) return;
+      var list=players.filter(function(p){return p&&p.nickname&&(p.status||'approved')!=='rejected';})
+        .sort(function(a,b){return (b.orders||0)-(a.orders||0);}).slice(0,3);
+      if(list.length<2) return;
+      var box=document.getElementById('jmRank');
+      if(!box){
+        box=document.createElement('div'); box.id='jmRank'; box.className='jm-rank';
+        var secs=view.querySelectorAll('.sec'), anchor=null;
+        for(var i=0;i<secs.length;i++){ if(/热门好单/.test(secs[i].textContent)){anchor=secs[i];break;} }
+        if(anchor&&anchor.parentNode) anchor.parentNode.insertBefore(box,anchor); else view.appendChild(box);
+      }
+      var rows=list.map(function(p,i){
+        var av=p.avatar?('<img src="'+esc(p.avatar)+'" alt="">'):'';
+        var on=(p.online==='1'||p.online===1||p.online===true);
+        return '<div class="row" data-go="players">'
+          +'<b class="no n'+(i+1)+'">'+(i+1)+'</b>'
+          +'<span class="av">'+av+'</span>'
+          +'<span class="nm">'+esc(p.nickname)+(p.rating?'<i>★'+esc(p.rating)+'</i>':'')+'</span>'
+          +'<span class="st">'+(on?'<span class="on">在线</span>':'<span>离线</span>')+'<span class="cnt">'+(p.orders||0)+'单</span></span>'
+          +'</div>';
+      }).join('');
+      box.innerHTML='<div class="hd"><h2>接单榜</h2><span class="sub">按完成单量</span><span class="more">全部 ›</span></div>'+rows;
+      var go=function(){ var t=document.querySelector('.tabbar .ti[data-tab="players"]'); t&&t.click(); };
+      box.querySelector('.more').addEventListener('click',go);
+      Array.prototype.forEach.call(box.querySelectorAll('.row'),function(r){r.addEventListener('click',go);});
+    }catch(e){}
+  }
+
   // 直接读 data.json 取 theme（原加载器会丢掉 theme 字段，这里自行补齐）
   var tried=0;
   function pullTheme(){
@@ -1632,6 +1704,7 @@ body::before{display:none!important}
     fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
       var t=d&&d.theme;
       if(t&&t.bgColor){ applyBg(t); document.documentElement.setAttribute('data-jmbg','1'); }
+      if(d&&d.players) renderRank(d.players);
       if(!t){ if(tried<3) setTimeout(pullTheme,800); }
     }).catch(function(){ if(tried<3) setTimeout(pullTheme,900); });
   }
