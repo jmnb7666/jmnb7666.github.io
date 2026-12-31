@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>加密链接生成</title>
+<style>
+  body{margin:0;background:#f5f6f8;color:#1f2937;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:520px;margin:0 auto;padding:22px 16px 60px}
+  h1{font-size:17px;margin:0 0 4px}
+  .sub{color:#8b94a5;font-size:12.5px;margin-bottom:16px}
+  .card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 2px rgba(17,24,39,.05);margin-bottom:12px}
+  label{display:block;font-size:12.5px;color:#4b5563;margin-bottom:5px}
+  input{width:100%;padding:10px 12px;border:1px solid #e6e9ef;border-radius:10px;font:inherit;outline:none;background:#fff}
+  input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:10px;
+    border:1px solid #2563eb;background:#2563eb;color:#fff;font:inherit;font-weight:700;cursor:pointer;width:100%;margin-top:10px}
+  .btn.ghost{background:#fff;color:#2563eb}
+  .out{margin-top:12px;border:1px dashed #dbeafe;background:#f8fbff;border-radius:10px;padding:10px 12px;
+    font-size:12.5px;color:#1d4ed8;word-break:break-all;line-height:1.7;min-height:20px}
+  .hint{font-size:12px;color:#8b94a5;line-height:1.7;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>生成子站加密链接</h1>
+  <div class="sub">填商户编号，生成一条看不出店号和路径的链接；发给加盟商即可</div>
+  <div class="card">
+    <label>商户编号</label>
+    <input id="code" placeholder="例如 t1001" autocomplete="off">
+    <button class="btn" id="mk">生成加密链接</button>
+    <div class="out" id="out">—</div>
+    <button class="btn ghost" id="cp" style="display:none">复制链接</button>
+    <div class="hint">链接里只有密文，看不到编号。对方打开后仍需输入密码才能进后台；到期、停用照样进不去。</div>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var PASS='jiumi.enter.2026.v1';
+  function b64u(buf){
+    var bin='';
+    new Uint8Array(buf).forEach(function(b){bin+=String.fromCharCode(b)});
+    return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function enc(pt){
+    var enc=new TextEncoder();
+    return crypto.subtle.digest('SHA-256',enc.encode(PASS))
+      .then(function(h){return crypto.subtle.importKey('raw',h,{name:'AES-GCM'},false,['encrypt'])})
+      .then(function(key){
+        var iv=crypto.getRandomValues(new Uint8Array(12));
+        return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,enc.encode(pt))
+          .then(function(ct){return b64u(iv)+'.'+b64u(ct)});
+      });
+  }
+  var link='';
+  document.getElementById('mk').onclick=function(){
+    var code=document.getElementById('code').value.trim();
+    if(!code){document.getElementById('out').textContent='先填商户编号';return}
+    enc('tenant.html?t='+code).then(function(k){
+      var base=location.origin+location.pathname.replace(/[^/]*$/,'');
+      link=base+'tenant.html?k='+k;
+      document.getElementById('out').textContent=link;
+      document.getElementById('cp').style.display='';
+    }).catch(function(){document.getElementById('out').textContent='生成失败，刷新一下再试'});
+  };
+  document.getElementById('cp').onclick=function(){
+    if(!link)return;
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(function(){
+      document.getElementById('cp').textContent='已复制';
+      setTimeout(function(){document.getElementById('cp').textContent='复制链接'},1500);
+    });
+    else window.prompt('长按复制：',link);
+  };
+})();
+</script>
+</body>
+</html>
