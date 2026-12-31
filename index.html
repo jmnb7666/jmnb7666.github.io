@@ -1569,8 +1569,7 @@ body::before{display:none!important}
   .shell{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px)}
 }
 </style>
-<script id="jm-v5-js">
-(function(){
+<script id="jm-v5-js">(function(){
   function hex2rgb(h){
     h=String(h||'').trim();
     if(!/^#?[0-9a-fA-F]{6}$/.test(h))return null;
@@ -1609,10 +1608,22 @@ body::before{display:none!important}
   // 兜底：数据脚本可能在上面执行之前就绪
   window.addEventListener('load',function(){
     try{ applyBg((window.__JM_P||{}).theme); }catch(e){}
+    pullTheme();
   },{once:true});
+  // 直接读 data.json 取 theme（原加载器会丢掉 theme 字段，这里自行补齐）
+  var tried=0;
+  function pullTheme(){
+    tried++;
+    fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+      var t=d&&d.theme;
+      if(t&&t.bgColor){ applyBg(t); document.documentElement.setAttribute('data-jmbg','1'); }
+      if(!t){ if(tried<3) setTimeout(pullTheme,800); }
+    }).catch(function(){ if(tried<3) setTimeout(pullTheme,900); });
+  }
+  pullTheme();
+
   window.__jmBg=applyBg;
 })();
-
 </script>
 </body>
 </html>
