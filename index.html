@@ -1153,6 +1153,162 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
 !function(){function t(){if(!document.getElementById("jmTenantBoot")){var t=document.createElement("div");t.id="jmTenantBoot",t.textContent="正在进入俱乐部子站…",(document.body||document.documentElement).appendChild(t)}}/[?&]t=/.test(String(location.search||""))&&(document.body?t():document.addEventListener("DOMContentLoaded",t),setTimeout(t,0))}();</script>
 </head>
 <body>
+<!-- ===== 开屏科技加载动画 · 玖米网络科技 JM ===== -->
+<div id="jmSplash">
+  <div class="jm-grid"></div>
+  <div class="jm-halo"></div>
+  <div class="jm-wrap">
+    <div class="jm-badge">
+      <div class="jm-ring-spin"></div>
+      <div class="jm-ring-dash"></div>
+      <svg class="jm-svg" viewBox="0 0 240 240" aria-hidden="true">
+        <defs>
+          <linearGradient id="jmArc" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#22E0C8" stop-opacity="0"/>
+            <stop offset="55%" stop-color="#22E0C8"/>
+            <stop offset="100%" stop-color="#3B82F6"/>
+          </linearGradient>
+        </defs>
+        <circle cx="120" cy="120" r="104" fill="none" stroke="rgba(120,190,255,.16)" stroke-width="1"/>
+        <circle cx="120" cy="120" r="104" fill="none" stroke="rgba(120,190,255,.22)" stroke-width="1"
+                stroke-dasharray="2 7" class="jm-ticks"/>
+        <circle cx="120" cy="120" r="86" fill="none" stroke="rgba(34,224,200,.30)" stroke-width="1"
+                stroke-dasharray="70 160" class="jm-arc"/>
+        <circle cx="120" cy="120" r="72" fill="none" stroke="rgba(120,190,255,.10)" stroke-width="1"/>
+        <g class="jm-node jm-n1"><circle cx="120" cy="16" r="2.6" fill="#22E0C8"/></g>
+        <g class="jm-node jm-n2"><circle cx="224" cy="120" r="2.4" fill="#3B82F6"/></g>
+        <g class="jm-node jm-n3"><circle cx="120" cy="224" r="2.4" fill="#22E0C8"/></g>
+        <g class="jm-node jm-n4"><circle cx="16" cy="120" r="2.2" fill="#7DD3FC"/></g>
+      </svg>
+      <div class="jm-scan"></div>
+      <div class="jm-glow"></div>
+      <div class="jm-word"><i class="jm-glyph">JM</i></div>
+    </div>
+    <div class="jm-name">玖米网络科技</div>
+    <div class="jm-sub">JIUMI&nbsp;NETWORK&nbsp;TECHNOLOGY</div>
+    <div class="jm-bar"><i id="jmBarFill"></i></div>
+    <div class="jm-hint">TAP&nbsp;TO&nbsp;SKIP</div>
+  </div>
+</div>
+<style>
+#jmSplash{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(120% 90% at 50% 38%,#0C2036 0%,#07111F 46%,#04070D 100%);
+  height:100vh;height:100dvh;width:100%;
+  overflow:hidden;opacity:1;transition:opacity .6s ease,transform .6s ease}
+#jmSplash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#jmSplash .jm-grid{position:absolute;inset:-20%;opacity:.30;
+  background-image:linear-gradient(rgba(56,189,248,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.16) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:radial-gradient(circle at 50% 42%,#000 0%,rgba(0,0,0,.55) 42%,transparent 74%);
+  -webkit-mask-image:radial-gradient(circle at 50% 42%,#000 0%,rgba(0,0,0,.55) 42%,transparent 74%);
+  animation:jmGridDrift 9s linear infinite}
+#jmSplash .jm-halo{position:absolute;width:78vw;height:78vw;max-width:420px;max-height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(30,180,200,.26) 0%,rgba(30,120,220,.12) 42%,transparent 68%);
+  filter:blur(10px);animation:jmHalo 3.4s ease-in-out infinite}
+#jmSplash .jm-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+
+#jmSplash .jm-badge{position:relative;width:186px;height:186px;display:flex;align-items:center;justify-content:center}
+#jmSplash .jm-svg{position:absolute;inset:0;width:100%;height:100%}
+#jmSplash .jm-ticks{transform-origin:120px 120px;animation:jmSpin 26s linear infinite;opacity:.55}
+#jmSplash .jm-arc{transform-origin:120px 120px;animation:jmSpin 2.6s linear infinite;filter:drop-shadow(0 0 6px rgba(34,224,200,.55))}
+#jmSplash .jm-node{transform-origin:120px 120px;animation:jmSpin 6s linear infinite}
+#jmSplash .jm-n2{animation-duration:8s;animation-direction:reverse}
+#jmSplash .jm-n4{animation-duration:10s;animation-direction:reverse}
+#jmSplash .jm-node circle{animation:jmBlink 1.6s ease-in-out infinite}
+#jmSplash .jm-n2 circle{animation-delay:.4s}#jmSplash .jm-n3 circle{animation-delay:.8s}#jmSplash .jm-n4 circle{animation-delay:1.15s}
+
+#jmSplash .jm-ring-spin{position:absolute;inset:9px;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0turn,rgba(34,224,200,0) .52turn,rgba(34,224,200,.85) .74turn,rgba(59,130,246,.9) .86turn,transparent .98turn);
+  -webkit-mask:radial-gradient(circle,transparent 84%,#000 86%,#000 92%,transparent 94%);
+  mask:radial-gradient(circle,transparent 84%,#000 86%,#000 92%,transparent 94%);
+  animation:jmSpin 1.9s cubic-bezier(.5,0,.5,1) infinite;filter:blur(.4px)}
+#jmSplash .jm-ring-dash{position:absolute;inset:22px;border-radius:50%;border:1px dashed rgba(125,211,252,.28);
+  animation:jmSpin 14s linear infinite reverse}
+
+#jmSplash .jm-scan{position:absolute;left:6%;right:6%;height:38%;top:-30%;
+  background:linear-gradient(180deg,transparent 0%,rgba(34,224,200,.10) 55%,rgba(34,224,200,.42) 96%,transparent 100%);
+  border-bottom:1px solid rgba(34,224,200,.55);border-radius:50%/38% 38% 0 0;
+  mix-blend-mode:screen;animation:jmScan 2.2s cubic-bezier(.4,0,.6,1) infinite;pointer-events:none}
+
+#jmSplash .jm-glow{position:absolute;width:158px;height:158px;border-radius:50%;z-index:1;pointer-events:none;
+  background:radial-gradient(circle,rgba(34,224,200,.34) 0%,rgba(59,130,246,.16) 50%,transparent 72%);
+  filter:blur(16px);opacity:0;animation:jmGlowPulse 3.2s .9s ease-in-out infinite}
+#jmSplash .jm-word{position:relative;z-index:3;clip-path:inset(0 100% 0 0);
+  animation:jmReveal .9s .12s cubic-bezier(.2,.8,.2,1) forwards}
+#jmSplash .jm-glyph{display:block;font-style:normal;font-weight:900;font-size:60px;letter-spacing:3px;line-height:1;
+  font-family:"Helvetica Neue",Arial,"PingFang SC",sans-serif;
+  background:linear-gradient(155deg,#FFFFFF 0%,#D6F8FF 40%,#8ED8F8 62%,#22E0C8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+
+#jmSplash .jm-name{margin-top:22px;font-size:15px;letter-spacing:.34em;color:#E8F7FF;font-weight:600;
+  text-indent:.34em;opacity:0;animation:jmUp .7s .62s ease-out forwards}
+#jmSplash .jm-sub{margin-top:7px;font-size:8px;letter-spacing:.30em;color:rgba(125,211,252,.62);
+  text-indent:.30em;opacity:0;animation:jmUp .7s .76s ease-out forwards}
+#jmSplash .jm-bar{margin-top:26px;width:150px;height:2px;border-radius:2px;background:rgba(125,211,252,.18);
+  overflow:hidden;position:relative}
+#jmSplash .jm-bar i{position:absolute;inset:0 auto 0 0;width:0;display:block;border-radius:2px;
+  background:linear-gradient(90deg,#22E0C8,#3B82F6);box-shadow:0 0 8px rgba(34,224,200,.7);transition:width .18s linear}
+#jmSplash .jm-hint{margin-top:14px;font-size:8px;letter-spacing:.26em;color:rgba(200,230,255,.30);
+  animation:jmBlink 2s ease-in-out infinite}
+
+@keyframes jmSpin{to{transform:rotate(360deg)}}
+@keyframes jmBlink{0%,100%{opacity:.28}50%{opacity:1}}
+@keyframes jmGridDrift{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(34px,34px,0)}}
+@keyframes jmHalo{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+@keyframes jmScan{0%{top:-32%;opacity:0}12%{opacity:.9}78%{opacity:.35}100%{top:96%;opacity:0}}
+@keyframes jmReveal{to{clip-path:inset(0 0 0 0)}}
+@keyframes jmGlowPulse{0%,100%{opacity:.55;transform:scale(.95)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes jmUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){
+  #jmSplash .jm-grid,#jmSplash .jm-halo,#jmSplash .jm-ticks,#jmSplash .jm-arc,#jmSplash .jm-node,
+  #jmSplash .jm-node circle,#jmSplash .jm-ring-spin,#jmSplash .jm-ring-dash,#jmSplash .jm-scan{
+    animation:none!important}
+  #jmSplash .jm-word{clip-path:none;animation:none}
+  #jmSplash .jm-glow{opacity:.8;animation:none}
+  #jmSplash .jm-name,#jmSplash .jm-sub{opacity:1;animation:none}
+}
+</style>
+<script>
+(function(){
+  var el=document.getElementById('jmSplash'); if(!el) return;
+  var bar=document.getElementById('jmBarFill');
+  var MIN=1500, t0=Date.now(), closed=false, done=false;
+  var dur=1150, bs=Date.now();
+  (function tick(){
+    var p=Math.min(1,(Date.now()-bs)/dur);
+    var v=p<.85?p*100:(.85+ (1-Math.pow(1-(p-0.85)/0.15,2))*0.15)*100;
+    if(bar) bar.style.width=Math.min(99,v).toFixed(0)+'%';
+    if(p<1&&!done) requestAnimationFrame(tick);
+  })();
+  function finish(){
+    if(done) return; done=true;
+    if(bar) bar.style.width='100%';
+    setTimeout(close, 120);
+  }
+  function close(){
+    if(closed) return; closed=true;
+    var wait=Math.max(0, MIN-(Date.now()-t0));
+    setTimeout(function(){
+      el.classList.add('out');
+      setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 640);
+    }, wait);
+  }
+  // 页面就绪 + 最短展示时间 + 兜底
+  if(document.readyState==='complete') finish();
+  else { window.addEventListener('load', finish, {once:true});
+         document.addEventListener('DOMContentLoaded', function(){ setTimeout(finish, 600); }, {once:true}); }
+  setTimeout(finish, 2200);
+  setTimeout(close, 2800);
+  el.addEventListener('click', function(){
+    if(bar) bar.style.width='100%';
+    el.classList.add('out');
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 560);
+  });
+  try{ if(location.search.indexOf('nosplash=1')>-1) el.remove(); }catch(e){}
+})();
+</script>
+<!-- ===== /开屏动画 ===== -->
+
 <div class="shell" id="app">
   <!-- 顶部 -->
   <header class="topbar">
