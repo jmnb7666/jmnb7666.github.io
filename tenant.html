@@ -1,269 +1,959 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<script>/* 玖米电竞 · 授权程序，请勿转售 */
-!function(){window.__JM_LIC="玖米电竞 · 正版授权 · 禁止转售",document.addEventListener("contextmenu",function(t){var n=t.target;(!n||"INPUT"!==n.tagName&&"TEXTAREA"!==n.tagName)&&t.preventDefault()},!1);try{window.top!==window.self&&(window.top.location.href=window.self.location.href)}catch(t){}}();</script>
-<style>img,video{-webkit-touch-callout:none}body{-webkit-tap-highlight-color:transparent}</style>
-
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="format-detection" content="telephone=no">
-<title>俱乐部后台</title>
-<style>
-:root{--red:#E23A2A;--red-d:#C22A1C;--ink:#171310;--ink2:#4A423C;--bg:#FBF2DE;--card:#fff;
-  --line:#F0E4CB;--muted:#9A8F80;--gold:#F0A32A;--green:#1FA45B;--shadow:0 6px 18px rgba(120,60,20,.10)}
+<meta name="theme-color" content="#FFFFFF">
+<title>子站后台 · 玖米电竞</title>
+<script>/* 玖米电竞 · 授权程序，请勿转售 */
+!function(){window.__JM_LIC="玖米电竞 · 正版授权 · 禁止转售",document.addEventListener("contextmenu",function(t){var n=t.target;(!n||"INPUT"!==n.tagName&&"TEXTAREA"!==n.tagName)&&t.preventDefault()},!1)}();</script>
+<style id="jmAdminShell">
+:root{--red:#2563eb;--dark:#12141a;--line:#e6e9ef;--muted:#8b94a5;--bg:#f5f6f8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:88px}
+body{margin:0;background:var(--bg);color:#1f2937;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 a{color:var(--red);text-decoration:none}
-input,textarea,select,button{font:inherit}
-input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);outline:none}
-input:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(226,58,42,.08)}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 16px;
+  background:linear-gradient(120deg,#1b1d24,#2a1116);color:#fff}
+.top h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.5px}
+.top .sp{flex:1}
+.top .lnk{font-size:12.5px;color:#ffd9e1;border:1px solid rgba(255,255,255,.28);padding:5px 10px;border-radius:999px}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 80px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(17,24,39,.04)}
+.card h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 small{font-weight:400;color:var(--muted);font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.f{flex:1 1 200px;display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.f .row{align-items:center}
+.f .row input{flex:1 1 auto;min-width:0}
+.f .row .btn{flex:0 0 auto;white-space:nowrap}
+.f label{font-size:12.5px;color:#4b5563}
+input,textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:#111;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(225,29,72,.08)}
 textarea{min-height:64px;resize:vertical}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:11px;
-  border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);
+  background:#fff;color:#111;font:inherit;font-weight:600;cursor:pointer}
 .btn:active{transform:translateY(1px)}
 .btn.red{background:var(--red);border-color:var(--red);color:#fff}
-.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
-.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:9px}
-.btn.block{width:100%}
-.btn:disabled{opacity:.55}
-
-/* 登录：浅色背景 + 悬浮小方框 */
-#login{position:fixed;inset:0;z-index:60;padding:16px;
-  background:radial-gradient(60% 50% at 50% 0%,#fff8ee 0%,#fbf3e6 45%,#f4ecdf 100%);
-  display:flex;align-items:center;justify-content:center}
-#login .box{width:100%;max-width:326px;background:rgba(255,255,255,.86);
-  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
-  border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:18px 16px 14px;
-  box-shadow:0 18px 46px rgba(120,70,30,.16),0 2px 8px rgba(120,70,30,.06)}
-#login .hd{display:flex;align-items:center;gap:10px;margin-bottom:15px}
-#login .lg{width:38px;height:38px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,#FFE9D6,#FFD8BC);color:#B4471F;font-size:16px;font-weight:800;overflow:hidden}
-#login .lg img{width:100%;height:100%;object-fit:cover}
-#login h1{font-size:15px;margin:0;line-height:1.25;color:var(--ink)}
-#login .sub{font-size:10.5px;color:#9a8f84;margin-top:3px;line-height:1.4}
-#login .fld{margin-bottom:9px}
-#login .fld>label{display:block;font-size:11px;font-weight:800;color:#8a7f76;margin-bottom:4px}
-#login input{display:block;width:100%;height:39px;border-radius:11px;border:1px solid #e9e2d9;background:#fff;
-  padding:0 11px;font-size:13.5px;font-family:inherit;box-sizing:border-box;letter-spacing:.5px}
-#login input:focus{outline:0;border-color:#9db6f8;box-shadow:0 0 0 3px rgba(59,109,246,.10)}
-#login .pw{position:relative}
-#login .pw input{padding-right:38px}
-#login .pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:13px;color:#a89f96;
-  padding:6px;cursor:pointer;line-height:1}
-#login .vcode{display:flex;align-items:center;gap:8px;height:39px;border-radius:11px;border:1px solid #e9e2d9;
-  background:#faf7f2;padding:0 11px;font-size:12px;color:#8a7f76;cursor:pointer;user-select:none;transition:.16s}
-#login .vcode .sh{width:16px;height:16px;border-radius:50%;border:1.5px solid #d3cabe;display:flex;
-  align-items:center;justify-content:center;font-size:10px;color:transparent;flex:0 0 auto;transition:.16s}
-#login .vcode.ok{border-color:#bbe3c8;background:#f2fbf5;color:#15803d}
-#login .vcode.ok .sh{background:#22c55e;border-color:#22c55e;color:#fff}
-#login .go{width:100%;height:41px;margin-top:12px;border-radius:12px;border:0;
-  background:linear-gradient(135deg,#4b7bf7,#2a54d8);color:#fff;font-size:14px;font-weight:800;letter-spacing:1px;
-  font-family:inherit;box-shadow:0 8px 18px rgba(42,84,216,.22)}
-#login .go:disabled{background:#dfe4ee;color:#9aa4b8;box-shadow:none}
-#login .tip{font-size:11px;color:#be123c;margin-top:8px;min-height:14px;text-align:center;line-height:1.45}
-#login .foot{font-size:10px;color:#a89f96;margin-top:8px;text-align:center;line-height:1.5}
-
-/* 头部 */
-.top{position:sticky;top:0;z-index:40;background:rgba(251,242,222,.96);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
-.top .av{width:34px;height:34px;border-radius:50%;background:#f1e3c9;display:flex;align-items:center;justify-content:center;
-  overflow:hidden;flex:0 0 auto;font-size:15px}
-.top .av img{width:100%;height:100%;object-fit:cover}
-.top .tt{flex:1;min-width:0}
-.top .tt b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .tt span{font-size:11px;color:var(--muted)}
-.top .lk{font-size:11.5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;white-space:nowrap}
-
-.wrap{max-width:600px;margin:0 auto;padding:12px 12px 10px}
-.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
-.card h2{margin:0 0 4px;font-size:14.5px;display:flex;align-items:center;gap:7px}
-.card h2 small{font-weight:400;color:var(--muted);font-size:11.5px}
-.hint{font-size:12px;color:var(--muted);line-height:1.6;margin:6px 0 10px}
-.f{margin-bottom:10px}
-.f label{display:block;font-size:12.5px;color:var(--ink2);margin-bottom:5px}
-.row{display:flex;gap:9px}
-.row>*{flex:1;min-width:0}
-.row .fx{flex:0 0 auto}
-
-.item{border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-bottom:10px;background:#fffdf8}
+.btn.dark{background:var(--dark);border-color:var(--dark);color:#fff}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+.btn.ghost{background:#fafbfc}
+.btn:disabled{opacity:.5;cursor:default}
+@keyframes jmPulse{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.35)}50%{box-shadow:0 0 0 6px rgba(37,99,235,0)}}
+.btn.dirty{animation:jmPulse 1.6s ease-in-out infinite}
+.item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fcfcfd}
 .item .hd{display:flex;align-items:center;gap:8px;cursor:pointer}
-.item .hd .nm{flex:1;min-width:0;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .hd .pr{color:var(--red);font-weight:800;font-size:13px}
-.item .cutb{flex:0 0 auto;font-size:10.5px;color:#b4471f;background:#fff2e6;border:1px solid #f6ddc2;border-radius:999px;padding:2px 6px}
-.item .hd .ar{color:var(--muted);font-size:12px}
+.item .hd .nm{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .hd .pr{color:var(--red);font-weight:800}
 .item .bd{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
 .item.open .bd{display:block}
-.thumb{width:38px;height:38px;border-radius:9px;background:#f3e7d0 center/cover no-repeat;flex:0 0 auto}
-.empty{padding:16px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line);border-radius:12px}
+.thumb{width:44px;height:44px;border-radius:9px;background:#eef0f4 center/cover no-repeat;flex:0 0 auto}
+.hint{font-size:12px;color:var(--muted);line-height:1.6}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:#eef0f4;color:#4b5563}
+.tag.on{background:#eafaf0;color:#16a34a}
+.tag.off{background:#fdecef;color:#be123c}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;z-index:30}
+.bar .hint{flex:1}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:rgba(17,24,39,.92);color:#fff;
+  padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.22s;pointer-events:none;z-index:99;max-width:80vw;text-align:center}
+.toast.on{opacity:1}
+.mask{position:fixed;inset:0;background:rgba(12,14,18,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.login{width:100%;max-width:420px;background:#fff;border-radius:16px;padding:20px}
+.login h3{margin:0 0 6px;font-size:17px}
+.steps{font-size:12.5px;color:#4b5563;line-height:1.9;background:#fafbfc;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.steps code{background:#eef0f4;padding:1px 5px;border-radius:5px;font-size:11.5px}
+.steps .stp{padding:10px 0;border-bottom:1px dashed var(--line)}
+.steps .stp:last-child{border-bottom:0;padding-bottom:0}
+.steps .stp>b{display:block;color:#1f2733;font-size:13px;margin-bottom:4px;line-height:1.6}
+.steps .stp>div{color:#5b6472}
+a.btn{text-decoration:none}
 
-/* 底部保存条 */
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(255,255,255,.97);
-  border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-  display:flex;gap:9px;align-items:center;box-shadow:0 -6px 18px rgba(120,60,20,.06)}
-.bar .st{flex:1;font-size:11.5px;color:var(--muted);line-height:1.35;min-width:0;word-break:break-all}
-.bar .btn{flex:0 0 auto}
+.header{position:sticky;top:0;z-index:20}
+.top{position:static}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:9px 14px;background:#fff;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:#f4f5f7;color:#4b5563;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;white-space:nowrap}
+.tab.active{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 2px 8px rgba(225,29,72,.25)}
+.panel{display:none}
+.panel.active{display:block;animation:pfade .18s ease}
+@keyframes pfade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.phead{margin:4px 2px 12px}
+.phead b{font-size:16px;font-weight:800;display:block}
+.phead span{font-size:12.5px;color:var(--muted)}
 
-#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);z-index:90;background:rgba(23,19,16,.92);
-  color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;max-width:86%;text-align:center;opacity:0;
-  pointer-events:none;transition:.2s}
-#toast.on{opacity:1;transform:translate(-50%,0)}
+/* ===== 顶部工具条 ===== */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;height:52px;padding:0 14px;
+  background:#fff;border-bottom:1px solid var(--line)}
+.topbar #menuBtn{width:34px;height:34px;border:0;background:transparent;font-size:22px;line-height:1;color:#2563eb;cursor:pointer}
+.topbar .ttl{flex:1;text-align:center;font-size:15.5px;font-weight:700;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .lnk{font-size:12.5px;color:#2563eb;border:1px solid #dbeafe;background:#eff6ff;padding:4px 9px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+/* 访问标签（像浏览器标签页，记录逛过的后台页面） */
+.tabbar{position:sticky;top:52px;z-index:29;padding:6px 8px;background:rgba(255,255,255,.94);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #eef0f4}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:1px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:6px;flex:0 0 auto;height:28px;padding:0 5px 0 9px;border-radius:8px;
+  background:#f5f6fa;border:1px solid #eceef4;font-size:12px;color:#5b6472;cursor:pointer;white-space:nowrap;
+  transition:background .14s,border-color .14s,color .14s;user-select:none}
+.tab:hover{background:#eef1f7}
+.tab .dot{width:6px;height:6px;border-radius:50%;background:#cfd5e0;flex:0 0 auto}
+.tab .nm{max-width:132px;overflow:hidden;text-overflow:ellipsis}
+.tab.on{background:#eff4ff;border-color:#c7d7fe;color:#1d4ed8;font-weight:700;box-shadow:0 1px 0 #fff inset}
+.tab.on .dot{background:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.tab .x{width:17px;height:17px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:#a6adba;line-height:1}
+.tab .x:hover{background:#e2e7f0;color:#334155}
+.tab.on .x:hover{background:#dae5ff;color:#1e40af}
+.tab .pin{font-size:10px;color:#b8bfcb}
 
-#frBox{position:fixed;inset:0;z-index:72;background:rgba(23,19,16,.5);
-  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:none;padding:16px;overflow:auto}
-#frBox.on{display:flex;align-items:center;justify-content:center}
-#frBox .box{background:#fff;border-radius:18px;padding:16px;max-width:352px;width:100%;
-  box-shadow:0 20px 50px rgba(0,0,0,.22);max-height:86vh;overflow:auto}
-#frBox .hd{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
-#frBox .hd b{font-size:16px;line-height:1.3;flex:1}
-#frBox .x{width:26px;height:26px;border-radius:50%;background:#f2eeea;color:#6b615a;font-size:15px;
-  display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
-#frBox .ds{font-size:12.5px;color:#6b6259;line-height:1.7;margin-bottom:12px;white-space:pre-wrap}
-#frBox .kv{display:flex;align-items:center;gap:8px;background:#faf7f2;border:1px solid #f0e7d9;
-  border-radius:12px;padding:10px 11px;margin-bottom:8px}
-#frBox .kv .k{font-size:11px;color:#9a8f84;flex:0 0 42px}
-#frBox .kv .v{flex:1;font-size:14px;font-weight:800;color:#2b2320;word-break:break-all}
-#frBox .kv .cp{font-size:11px;border:1px solid #e6dccd;background:#fff;border-radius:8px;
-  padding:5px 9px;color:#b4471f;font-weight:700;cursor:pointer;flex:0 0 auto}
-#frBox .qr{display:block;width:132px;height:132px;object-fit:contain;margin:6px auto 12px;border-radius:12px;background:#faf7f2}
-#frBox ul{margin:0 0 12px;padding-left:18px;font-size:12.5px;color:#5a534b;line-height:1.85}
-#frBox .ft{font-size:12px;color:#8a7f76;background:#fff7ea;border:1px solid #f4e2c4;
-  border-radius:11px;padding:9px 11px;line-height:1.7;margin-bottom:12px;white-space:pre-wrap}
-#frBox .go2{width:100%;height:42px;border-radius:12px;border:0;background:linear-gradient(135deg,#ff6a4d,#e11d48);
-  color:#fff;font-size:14.5px;font-weight:800;font-family:inherit}
-#frBox .go3{width:100%;height:38px;margin-top:8px;border-radius:11px;border:1px solid #e9e2d9;background:#fff;
-  color:#5a534b;font-size:13px;font-family:inherit}
-#codeBox{position:fixed;inset:0;z-index:70;background:rgba(23,19,16,.55);display:none;padding:16px;overflow:auto}
-#codeBox.on{display:flex;align-items:flex-start;justify-content:center}
-#codeBox .box{background:#fff;border-radius:16px;padding:16px;max-width:520px;width:100%;margin-top:8vh}
-#codeBox textarea{min-height:150px;font-size:11.5px;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
-.lockmsg{padding:26px 18px;text-align:center}
-.lockmsg b{display:block;font-size:17px;margin-bottom:8px}
-.lockmsg p{color:var(--ink2);font-size:13px;line-height:1.8;margin:0 0 6px}
-.lockmsg .ct{background:#fff8ec;border:1px solid #f6dfae;border-radius:12px;padding:12px;font-size:13px;line-height:1.9;text-align:left;margin-top:12px}
+/* ===== 抽屉 ===== */
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.35);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;left:0;top:0;bottom:0;width:min(78vw,300px);background:#fff;z-index:50;
+  border-radius:0 20px 20px 0;box-shadow:0 12px 40px rgba(15,23,42,.18);transform:translateX(-102%);transition:transform .24s cubic-bezier(.3,.8,.3,1);
+  display:flex;flex-direction:column;padding:16px 0 12px}
+.drawer.on{transform:none}
+.dhead{display:flex;align-items:center;gap:10px;padding:6px 18px 16px}
+.dhead .logo{width:38px;height:38px;border-radius:11px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.dhead .dn{font-weight:800;font-size:16px;display:flex;flex-direction:column;line-height:1.3}
+.dhead .dn small{font-weight:400;font-size:11.5px;color:var(--muted)}
+.dnav{flex:1;overflow-y:auto;padding:0 10px}
+.ditem{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;color:#374151;font-size:14.5px;cursor:pointer;margin-bottom:2px}
+.ditem i{font-style:normal;width:18px;text-align:center;color:#94a3b8;font-size:15px}
+.ditem.active{background:#eff6ff;color:#1d4ed8;font-weight:700;box-shadow:inset 3px 0 0 #2563eb}
+.ditem.active i{color:#2563eb}
+.ditem.sub{padding-left:34px;font-size:14px}
+.dgt{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;font-size:14.5px;color:#374151;cursor:pointer}
+.dgt em{font-style:normal;color:#cbd5e1;transition:.2s}
+.dgroup.open .dgt em{transform:rotate(90deg)}
+.dgc{display:none;margin-bottom:2px}
+.dgroup.open .dgc{display:block}
+.dfoot{padding:12px 18px 0;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:6px}
+/* ===== 仪表盘 ===== */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(17,24,39,.04)}
+.stat b{display:block;font-size:24px;font-weight:800;color:#111827;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+.stat.hl b{color:#2563eb}
+.kvs{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kv{display:flex;border-bottom:1px solid var(--line);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.kv span{flex:0 0 42%;background:#f8fafc;color:#64748b;padding:10px 12px;border-right:1px solid var(--line)}
+.kv b{flex:1;padding:10px 12px;font-weight:600;color:#111827;word-break:break-all}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.qbtn{border:1px solid #dbeafe;background:#eff6ff;color:#1d4ed8;font:inherit;font-weight:600;padding:12px;border-radius:11px;cursor:pointer}
+
+.chans{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.chans label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;background:#fcfcfd}
+.chans input{width:auto;margin:0}
+.info{background:#eff6ff;border:1px solid #dbeafe;color:#1e3a8a;border-radius:11px;padding:11px 13px;font-size:12.5px;line-height:1.75;margin-top:10px}
+.info b{color:#1d4ed8}
+.ditem .hot{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.4px;background:#2563eb;color:#fff;border-radius:5px;padding:2px 6px;text-transform:lowercase}
+.mod-empty{padding:18px;text-align:center;color:#94a3b8;font-size:13px;border:1px dashed var(--line);border-radius:12px}
+body.ro [data-del],body.ro [data-add],body.ro [data-cat-add],body.ro [data-sub-add],body.ro [data-cat-del],body.ro [data-sub-del],body.ro .quick{display:none}
+
+/* ===== 有序化：侧栏搜索、命令面板、待办卡、迷你柱图、自检 ===== */
+.dsearch{display:flex;align-items:center;gap:6px;margin:10px 12px 8px;background:#f4f6fa;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.dsearch input{border:0;background:transparent;padding:0;font-size:13px}
+.dsearch i{font-style:normal;color:#9aa3b2;font-size:13px}
+.dgt{display:flex;align-items:center;gap:6px}
+.dgt .cnt{margin-left:auto;font-size:10.5px;color:#94a3b8;font-style:normal}
+.cmds{position:fixed;inset:0;z-index:60;background:rgba(17,24,39,.5);display:none;padding:12vh 16px 0;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.cmds.on{display:block}
+.cmdbox{max-width:520px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.cmdbox .ch{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.cmdbox .ch input{border:0;border-radius:0;padding:0;font-size:15px}
+.cmdbox .ch kbd{font:inherit;font-size:11px;color:#94a3b8;border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.cmdlist{max-height:54vh;overflow:auto;padding:6px}
+.cmdit{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:13.5px;color:#1f2937}
+.cmdit .ci{width:20px;text-align:center;color:#9aa3b2}
+.cmdit small{margin-left:auto;color:var(--muted);font-size:11.5px}
+.cmdit.on{background:#eff6ff;color:#1d4ed8;font-weight:700}
+.cmdit.on .ci{color:#1d4ed8}
+.todo{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.todoc{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;cursor:pointer;transition:.15s}
+.todoc:active{transform:scale(.985)}
+.todoc b{display:block;font-size:22px;font-weight:800;line-height:1.2;color:#111827}
+.todoc span{font-size:12px;color:#6b7280}
+.todoc .arw{position:absolute;right:11px;top:11px;color:#cbd5e1;font-size:12px}
+.todoc.warn{border-color:#fed7aa;background:linear-gradient(180deg,#fffaf4,#fff7ed)}
+.todoc.warn b{color:#c2410c}
+.spark{display:flex;align-items:flex-end;gap:7px;padding:8px 2px 0}
+.spark .scol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+.spark .sbar{flex:none;width:100%;max-width:30px;background:linear-gradient(180deg,#93c5fd,#2563eb);border-radius:6px 6px 0 0;min-height:3px}
+.spark .vv,.spark .lb{flex:none}
+.sbar0{background:#e6e9ef!important}
+
+/* ===== 俱乐部代理（子站授权） ===== */
+.tjump{border:1px dashed #bfdbfe;background:#f5f9ff;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.tjump .tl{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.tjump .tl b{font-size:12.5px;color:#1d4ed8}
+.tjump .tl span{font-size:11.5px;color:#475569;word-break:break-all;line-height:1.5}
+.tjump .tb{display:flex;flex-wrap:wrap;gap:6px}
+.tst{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.tst.ok{background:#dcfce7;color:#15803d}
+.tst.warn{background:#fef3c7;color:#b45309}
+.tst.bad{background:#fee2e2;color:#b91c1c}
+.tmoney{font-size:12.5px;color:#475569;margin-top:8px}
+.tmoney b{color:#1d4ed8;font-size:15px}
+.spark .scol.max .sbar{background:linear-gradient(180deg,#fca5a5,#ef4444)}
+.spark .lb{font-size:10.5px;color:#94a3b8;white-space:nowrap}
+.spark .vv{font-size:10px;color:#64748b}
+.hcheck{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.hcheck:last-child{border:0}
+.hcheck i{font-style:normal;width:18px;text-align:center;font-size:14px}
+.hcheck.ok i{color:#16a34a}
+.hcheck.bad i{color:#f59e0b}
+.hcheck b{font-weight:600}
+.hcheck .tag{margin-left:auto;font-size:11.5px;color:#94a3b8}
+.phead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+body.ro #cmdBtn{display:none}
+#cmdBtn{border:1px solid #dbeafe;background:#eff6ff;color:#2563eb;font:inherit;font-size:14px;line-height:1;padding:7px 10px;border-radius:999px;cursor:pointer}
+@media(max-width:420px){.todo{grid-template-columns:1fr 1fr}.todoc b{font-size:20px}}
+
+/* ===== 外观模板 ===== */
+.th-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.th-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.th-tpl{position:relative;border:1px solid #e6eaf0;border-radius:12px;padding:8px;background:#fff;cursor:pointer;
+  transition:box-shadow .16s,border-color .16s}
+.th-tpl:hover{border-color:#c7d2fe;box-shadow:0 6px 16px rgba(37,99,235,.10)}
+.th-tpl.on{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.18)}
+.th-mini{border-radius:8px;padding:7px;border:1px solid rgba(255,255,255,.85)}
+.th-ck{position:absolute;right:6px;top:6px;width:18px;height:18px;border-radius:50%;background:#2563eb;color:#fff;
+  font-style:normal;font-size:11px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(37,99,235,.4)}
+input[type=range]{width:100%;accent-color:#2563eb}
+
+</style>
+<style>
+/* 子站后台 · 自有组件（外壳沿用总店后台，保证「看着差不多」） */
+html,body{background:#f5f6f8}
+#boot{position:fixed;inset:0;z-index:999;background:#f5f6f8;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:12px;font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#6b7280;padding:24px;text-align:center}
+#boot .sp{width:30px;height:30px;border-radius:50%;border:3px solid #e7e9ee;border-top-color:#2563eb;animation:bsp .9s linear infinite}
+@keyframes bsp{to{transform:rotate(360deg)}}
+.rolebar{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#eef6ff;border-bottom:1px solid #dbeafe;
+  font-size:12.5px;color:#1d4ed8;font-weight:600}
+.rolebar em{font-style:normal;margin-left:auto;font-weight:500;color:#64748b}
+.expbar{padding:10px 14px;font-size:12.5px;line-height:1.6;font-weight:600;display:none}
+.expbar.warn{display:block;background:#fff8e8;color:#a8500f;border-bottom:1px solid #ffe2b8}
+.expbar.bad{display:block;background:#fdecec;color:#be123c;border-bottom:1px solid #f7c9c2}
+.pitem{border:1px solid var(--line);border-radius:12px;background:#fcfcfd;padding:10px 12px;margin-bottom:10px}
+.pitem .ph{display:flex;align-items:center;gap:10px;cursor:pointer}
+.pitem .ph .th{width:44px;height:44px;border-radius:9px;background:#eef0f4 center/cover no-repeat;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;color:#9aa3af;font-size:11px}
+.pitem .ph .nm{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitem .ph .pr{color:#2563eb;font-weight:800;font-size:13.5px}
+.pitem .ph .ar{color:#cbd5e1}
+.pitem .pb{display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.pitem.open .pb{display:block}
+.mini{font-size:11.5px;padding:1px 7px;border-radius:6px;background:#eef0f4;color:#4b5563}
+.mini.on{background:#eafaf0;color:#16a34a}
+.mini.off{background:#fdecef;color:#be123c}
+.locked .pitem{background:#fafbfc}
+.locked .pitem .ph{cursor:default}
+.locked .why{font-size:12px;color:#64748b;line-height:1.7;margin-top:6px}
+.ditem .hot{white-space:nowrap}
+.badgemini{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:2px 8px;
+  border-radius:999px;background:#eafaf0;color:#16a34a;border:1px solid #cdece0}
+.badgemini.warn{background:#fff8e8;color:#a8500f;border-color:#ffe2b8}
+.badgemini.bad{background:#fdecec;color:#be123c;border-color:#f7c9c2}
+#mask{position:fixed;inset:0;background:rgba(12,14,18,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:60}
+#mask.on{display:flex}
+#mask .login{max-height:92vh;overflow:auto}
+.fieldx{margin-bottom:10px}
+.fieldx label{display:block;font-size:12.5px;color:#4b5563;margin-bottom:4px}
+.sheet-acts{display:flex;gap:10px;margin-top:12px}
+.sheet-acts .btn{flex:1}
 </style>
 </head>
 <body>
-<input type="file" id="filePick" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
+
+<div id="boot"><div class="sp"></div><div id="bootTx">正在打开子站后台…</div></div>
 
 <!-- 登录 -->
-<div id="login">
-  <div class="box">
-    <div class="hd">
-      <div class="lg" id="loginLogo">玖</div>
-      <div style="min-width:0">
-        <h1 id="loginName">俱乐部管理后台</h1>
-        <div class="sub" id="loginSub">填商户编码和密码，点「进入商户」</div>
-      </div>
+<div id="mask">
+  <div class="login">
+    <h3 id="loginName">子站后台</h3>
+    <div class="hint" id="loginSub">用总店发你的商户编号 + 密码进入</div>
+    <div class="fieldx" style="margin-top:14px"><label>商户编号</label><input id="inCode" placeholder="例如 t1001" autocomplete="username"></div>
+    <div class="fieldx"><label>密码</label><input id="inPwd" type="password" placeholder="登录密码" autocomplete="current-password"></div>
+    <div class="fieldx"><label>安全验证</label>
+      <button type="button" class="btn ghost" id="vcode" style="width:100%;justify-content:flex-start">○ 点击进行安全验证</button>
     </div>
-    <div class="fld"><label>商户编码</label>
-      <input id="code" placeholder="例如 t1001" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-    <div class="fld"><label>密码</label>
-      <div class="pw"><input id="pwd" type="password" placeholder="登录密码" autocomplete="current-password"><span class="eye" id="eye">👁</span></div></div>
-    <div class="fld"><label>安全验证</label>
-      <div class="vcode" id="vcode"><span class="sh">✓</span><span id="vcodeTxt">点击进行安全验证</span></div></div>
-    <button class="go" id="loginBtn">进入商户</button>
-    <div class="tip" id="loginTip"></div>
-    <div class="foot">商户编码和密码由总代理发放 · 忘了找总代理重置</div>
+    <button type="button" class="btn red" id="btnLogin" style="width:100%">进入后台</button>
+    <div class="hint" id="loginTip" style="margin-top:8px;min-height:18px"></div>
+    <div class="info">这里只能管<b>你自己这家店</b>：店铺资料、商品、打手。平台价格、轮播、公告模板、账号与令牌都属于总店，不在你这边。</div>
   </div>
 </div>
 
-<!-- 主体 -->
-<div id="app" style="display:none">
-  <div class="top">
-    <div class="av" id="topAv">玖</div>
-    <div class="tt"><b id="topName">我的店</b><span id="topMeta">授权中</span></div>
-    <a class="lk" id="goSite" target="_blank" rel="noopener" style="background:#fffaf2;border-color:#f0dcc2;color:#b4471f;text-decoration:none">进入前台</a>
+<div class="wrap" id="app" style="display:none">
+  <div class="topbar">
+    <button type="button" id="menuBtn" aria-label="菜单">≡</button>
+    <div class="ttl" id="pageTitle">控制台</div>
+    <a class="lnk" id="viewSite" target="_blank" rel="noopener">看前台</a>
+    <a class="lnk" id="logout" style="background:#fff1f2;border-color:#fecdd3;color:#be123c">退出</a>
   </div>
 
-  <div class="wrap">
-    <div class="card" id="cardShop">
-      <h2>店铺信息 <small>客人一进来先看到这些</small></h2>
-      <div class="hint">改完点底部「保存并上线」，约 1 分钟客人那边就能看到。</div>
-      <div class="row">
-        <div class="f"><label>店名</label><input id="siteName" data-f="siteName" placeholder="星河电竞俱乐部"></div>
-      </div>
-      <div class="f"><label>店铺头像 / LOGO</label>
-        <div class="row">
-          <input data-f="avatar" id="avatarInput" placeholder="图片网址，或点右边选图上传">
-          <button class="btn sm fx" type="button" id="pickAvatar">选图</button>
-        </div>
-        <div class="hint" id="avatarHint">建议正方形、小于 1MB。上传的图会压到很小，只做头像足够。</div>
-      </div>
-      <div class="row">
-        <div class="f"><label>客服微信</label><input data-f="kefuNotice" placeholder="客服微信：xxx，加好友备注订单"></div>
-      </div>
-      <div class="row">
-        <div class="f"><label>客服二维码图片（可选）</label>
-          <div class="row"><input data-f="kefuQr" placeholder="图片网址"><button class="btn sm fx" type="button" id="pickQr">选图</button></div>
+  <div class="rolebar">经营者视角 · <b id="rbSite">我的店</b><em id="rbId">—</em></div>
+  <div class="expbar" id="expBar"></div>
+
+  <div class="tabbar"><div class="tabs" id="tabs"></div></div>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer">
+    <div class="dhead"><span class="logo">玖</span><span class="dn" id="dzName">子站后台<small>经营者视角</small></span></div>
+    <div class="dsearch"><i>⌕</i><input id="dnavSearch" placeholder="搜菜单…" autocomplete="off"></div>
+    <nav class="dnav" id="dnav">
+      <a class="ditem active" data-tab="dash"><i>▦</i>控制台</a>
+      <div class="dgroup open" data-group="biz">
+        <div class="dgt">我的经营 <em>›</em><span class="cnt">3</span></div>
+        <div class="dgc">
+          <a class="ditem sub" data-tab="goods">商品管理</a>
+          <a class="ditem sub" data-tab="players">打手管理</a>
+          <a class="ditem sub" data-tab="base">店铺与公告</a>
         </div>
       </div>
-      <div class="f"><label>首页公告</label><textarea data-f="noticeText" placeholder="例如：新店开张，全场首单 8 折"></textarea></div>
-    </div>
-
-    <div class="card">
-      <h2>我的单子（商品） <small id="prodCount"></small></h2>
-      <div class="hint">这里就是客人下单看到的东西，价格、图片都自己填。总店的东西不会拿过来。</div>
-      <div id="products"></div>
-      <button class="btn dark block" type="button" id="addProduct">+ 新增一个单子</button>
-    </div>
-
-    <div class="card">
-      <h2>我的打手 <small id="playerCount"></small></h2>
-      <div class="hint">不填也行，客人下单后你自己安排人。</div>
-      <div id="players"></div>
-      <button class="btn block" type="button" id="addPlayer">+ 新增一位打手</button>
-    </div>
-
-    <div class="card">
-      <h2>账号</h2>
-      <div class="row" style="flex-wrap:wrap;gap:8px">
-        <button class="btn sm" type="button" id="logoutBtn">退出登录</button>
-        <button class="btn sm" type="button" id="reqBtn">申请开通「点保存就上线」</button>
-        <button class="btn sm" type="button" id="codeBtn">生成上架码（发给总代理）</button>
-        <button class="btn sm" type="button" id="frBtn" style="color:#b4471f;border-color:#f0dcc2;background:#fffaf2">做同款 · 开一个自己的站</button>
+      <div class="dgroup open" data-group="acc">
+        <div class="dgt">账号 <em>›</em><span class="cnt">2</span></div>
+        <div class="dgc">
+          <a class="ditem sub" data-tab="auth">授权与续费</a>
+          <a class="ditem sub" data-tab="locked">未开放权限<i class="hot" style="background:#fef3c7;color:#b45309">受限</i></a>
+        </div>
       </div>
-      <div class="hint" id="saveModeHint"></div>
+    </nav>
+    <div class="dfoot">改完点底部「保存并上线」，前台刷新就能看到</div>
+  </aside>
+
+  <!-- 控制台 -->
+  <section class="panel active" data-panel="dash">
+    <div class="phead"><b>控制台</b><span>这家店的商品、打手、授权状态，一眼看完</span></div>
+    <div class="stats" id="dashStats"></div>
+    <div class="card"><h2>授权状态 <small>到期前 7 天会在这里提醒</small></h2>
+      <div id="authBox"></div>
     </div>
-  </div>
-
-  <div class="bar">
-    <div class="st" id="status">已读取店铺数据</div>
-    <button class="btn red" type="button" id="saveBtn">保存并上线</button>
-  </div>
-</div>
-
-<div id="toast"></div>
-
-<div id="frBox">
-  <div class="box">
-    <div class="hd"><b id="frTitle">做同款 · 开自己的接单站</b><span class="x" id="frClose">✕</span></div>
-    <div class="ds" id="frDesc">想自己当一个俱乐部老板？把同样的程序装到你名下，客人下单钱进你口袋。</div>
-    <div class="kv"><span class="k">微信</span><span class="v" id="frWx">—</span><button class="cp" type="button" data-cpf="wx">复制</button></div>
-    <div class="kv" id="frPhoneRow" style="display:none"><span class="k">手机</span><span class="v" id="frPhone">—</span><button class="cp" type="button" data-cpf="phone">复制</button></div>
-    <img class="qr" id="frQr" alt="二维码" style="display:none">
-    <ul id="frPoints" style="display:none"></ul>
-    <div class="ft" id="frFoot" style="display:none"></div>
-    <button class="go2" type="button" id="frCopyAll">复制联系方式发给我</button>
-    <a class="go3" href="https://jmnb7666.github.io/" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">看看总站长什么样</a>
-  </div>
-</div>
-
-<div id="codeBox">
-  <div class="box">
-    <h2 style="margin:0 0 6px;font-size:15px">上架码</h2>
-    <div class="hint">你的后台暂时没有接「直接上线」的服务。把下面这串发给总代理，他粘到后台就能帮你上线（只有你和他能看到内容）。</div>
-    <textarea id="codeOut" readonly></textarea>
-    <div class="row" style="margin-top:10px">
-      <button class="btn red" type="button" id="copyCode">复制上架码</button>
-      <button class="btn" type="button" id="closeCode">关掉</button>
+    <div class="card"><h2>上架自检 <small>⚠ 的建议补一下，不影响保存</small></h2>
+      <div id="dashCheck"></div>
     </div>
-  </div>
+    <div class="card"><h2>快捷入口</h2>
+      <div class="quick">
+        <button type="button" class="qbtn" data-jump="goods">+ 新增商品</button>
+        <button type="button" class="qbtn" data-jump="players">+ 新增打手</button>
+        <button type="button" class="qbtn" data-jump="base">改店名 / 公告</button>
+        <button type="button" class="qbtn" data-jump="auth">看授权到期</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 商品 -->
+  <section class="panel" data-panel="goods">
+    <div class="phead"><b>商品管理</b><span>自己上架、自己改价，不用等总店审核</span></div>
+    <div class="card">
+      <h2>我的商品 <small id="gCount"></small></h2>
+      <div id="gList"></div>
+      <button type="button" class="btn ghost" id="gAdd" style="width:100%">+ 新增一个商品</button>
+      <div class="hint" style="margin-top:8px">价格、库存、图片、上下架都归你；<b>分类</b>用的是总店统一的游戏栏目，只能选、不能改。</div>
+    </div>
+  </section>
+
+  <!-- 打手 -->
+  <section class="panel" data-panel="players">
+    <div class="phead"><b>打手管理</b><span>昵称、头像、礼物起步价由你定；等级门槛按总店规则自动算</span></div>
+    <div class="card">
+      <h2>我的打手 <small id="pCount"></small></h2>
+      <div id="pList"></div>
+      <button type="button" class="btn ghost" id="pAdd" style="width:100%">+ 新增一位打手</button>
+      <div class="hint" style="margin-top:8px">等级（新星 → 王者）的总单量门槛是总店定的，你这边只决定谁在你这接单、礼物多少钱起。</div>
+    </div>
+  </section>
+
+  <!-- 店铺 -->
+  <section class="panel" data-panel="base">
+    <div class="phead"><b>店铺与公告</b><span>客人进店第一眼看到的东西</span></div>
+    <div class="card">
+      <h2>店铺信息 <small>改完点底部保存</small></h2>
+      <div class="f"><label>店铺名称</label><input id="fSite" placeholder="例如 玖米电竞 · 安康店"></div>
+      <div class="row">
+        <div class="f"><label>店铺头像 / LOGO</label>
+          <div class="row"><input id="fAvatar" placeholder="图片网址，或点右边选图"><button type="button" class="btn sm" data-pick="avatar">选图</button></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="f"><label>客服微信</label><input id="fWx" placeholder="例如 jiumi888"></div>
+        <div class="f"><label>营业时段</label><input id="fTime" placeholder="每日 10:00 - 24:00"></div>
+      </div>
+      <div class="f"><label>客服二维码</label>
+        <div class="row"><input id="fQr" placeholder="图片网址，或点右边选图"><button type="button" class="btn sm" data-pick="qr">选图</button></div>
+      </div>
+      <div class="f"><label>本店公告（显示在店铺顶部）</label><textarea id="fNotice" placeholder="例如：本店客服 10:00-24:00 在线，急单请留言"></textarea></div>
+      <div class="info">店名、头像、公告、客服信息都是<b>你这家的</b>，不会动到总店；总店的平台公告和轮播你也改不了。</div>
+    </div>
+  </section>
+
+  <!-- 授权 -->
+  <section class="panel" data-panel="auth">
+    <div class="phead"><b>授权与续费</b><span>到期时间、剩余天数，只有查看权限</span></div>
+    <div class="card"><h2>授权信息</h2><div class="kvs" id="authKvs"></div></div>
+    <div class="card"><h2>续费</h2>
+      <div id="renewBox"></div>
+      <button type="button" class="btn red" id="btnRenew" style="width:100%;margin-top:10px">复制续费话术</button>
+      <div class="hint" style="margin-top:8px">续费只能总店那边操作；到期当天前台会自动锁屏，续上即刻恢复，商品数据不会丢。</div>
+    </div>
+  </section>
+
+  <!-- 未开放 -->
+  <section class="panel" data-panel="locked">
+    <div class="phead"><b>未开放权限</b><span>这些是总店自己的，避免互相改坏，下面写清了原因</span></div>
+    <div class="card locked">
+      <div id="lockList"></div>
+      <div class="info">想开某一项，直接跟总店说，让他给你开；现在这套是「各管各店」，不会出现两家互相覆盖。</div>
+    </div>
+  </section>
 </div>
 
-<script>/* 玖米电竞 · 授权程序，请勿转售 */
-!function(){"use strict";var $=function(t){return document.querySelector(t)};function t(t){return String(null==t?"":t).replace(/[&<>"]/g,function(t){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[t]})}function e(t){var n=$("#toast");n.textContent=t,n.classList.add("on"),clearTimeout(e._t),e._t=setTimeout(function(){n.classList.remove("on")},2400)}function n(){var t=new Date,e=function(t){return("0"+t).slice(-2)};return t.getFullYear()+"-"+e(t.getMonth()+1)+"-"+e(t.getDate())+" "+e(t.getHours())+":"+e(t.getMinutes())}var a="",i={tenants:[],tenantData:{},tenantApi:"",proxy:{},siteName:"玖米电竞"},r=null,o=null,l="",c="code",d=[],s=[],u="jm_t_pwd_"+a,v=!1;function p(){return fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(function(t){return t.ok?t.json():null}).then(function(t){if(!t)throw new Error("读取失败");return(i=t).ranks=i.ranks||[],c=t.tenantApi?"cloud":"direct",t})}function f(t){var e=String(t||"").trim();return e&&(i.tenants||[]).filter(function(t){return t&&String(t.id).toLowerCase()===e.toLowerCase()})[0]||null}function m(e){r=e,a=String(e.id),o=i.tenantData&&i.tenantData[a]||null,u="jm_t_pwd_"+a,$("#loginName").textContent=e.name||"俱乐部管理后台",e.avatar&&($("#loginLogo").innerHTML='<img src="'+t(e.avatar)+'" alt="" onerror="this.parentNode.textContent=\''+t(String(e.name||"玖").slice(0,1))+"'\">");var n=b(e);$("#loginSub").textContent=n.bad?"这家俱乐部当前"+n.text+"，联系总代理续费":"编号 "+a+" · 填密码就能进"}function b(t){if("停用"===(t.status||"生效"))return{bad:!0,text:"已停用",left:null};var e=String(t.endDate||"").slice(0,10),n=new Date;n.setHours(0,0,0,0);if(!/^\d{4}-\d{2}-\d{2}$/.test(e))return{bad:!1,text:"授权中 · 到期日未设",left:null};var d=new Date(e+"T00:00:00"),L=Math.round((d-n)/864e5);return L<0?{bad:!0,text:"授权已到期",left:L}:{bad:!1,left:L,warn:L<=7,text:"授权中 · 至 "+e+(L<=7?"（只剩 "+L+" 天）":"（还剩 "+L+" 天）")}}function g(){var t=$("#loginTip"),e=String($("#code").value||"").trim(),n=String($("#pwd").value||"").trim();return e?n?void(v?(t.textContent="正在验证…",p().then(function(){var a=f(e);if(a){var i=b(a);if(!i.bad)return m(a),function(t){return e="jm-tenant:"+t,n=(new TextEncoder).encode(e),crypto.subtle.digest("SHA-256",n).then(function(t){return Array.prototype.map.call(new Uint8Array(t),function(t){return("0"+t.toString(16)).slice(-2)}).join("")});var e,n}(n).then(function(e){if(String(a.pwdHash||"")!==e)return t.textContent="密码不对，再想想或找总代理重置",$("#pwd").value="",void $("#pwd").focus();l=e,localStorage.setItem(u,e),t.textContent="",h()});t.textContent="这家俱乐部"+i.text+"，联系总代理续费"}else t.textContent="没有「"+e+"」这个商户编码，问总代理确认"}).catch(function(){t.textContent="数据读取失败，检查网络后重试"})):t.textContent="先点一下「安全验证」"):(t.textContent="再填密码",void $("#pwd").focus()):(t.textContent="先填商户编码",void $("#code").focus())}function ZX(t){try{var m=document.getElementById("jmExpBar");if(!m){m=document.createElement("div");m.id="jmExpBar";var app=document.getElementById("app");app&&app.insertBefore(m,app.firstChild)}var st=b(t),L=st.left;if(L===null||L===undefined){m.style.display="none";return}m.style.display="";m.style.cssText="margin:8px 12px 0;padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.55;font-weight:600;box-sizing:border-box";if(L<0){m.style.cssText+=";background:#fdecea;color:#c22a1c;border:1px solid #f7c9c2";m.innerHTML="授权已到期 · 前台店铺已被锁屏，续费后立即恢复（编号 "+a+"）"}else if(L<=7){m.style.cssText+=";background:#fff7e6;color:#a8500f;border:1px solid #ffdfb8";m.innerHTML="⚠ 授权只剩 <b>"+L+"</b> 天（"+String(t.endDate||"").slice(0,10)+" 到期）· 到期当天前台自动锁屏，记得找总代理续费"}else{m.style.display="none"}}catch(e){}}
-function h(){try{a&&location.search.indexOf("t="+a)<0&&history.replaceState(null,"","tenant.html?t="+encodeURIComponent(a))}catch(i){}$("#login").style.display="none",$("#app").style.display="",o?(d=Array.isArray(o.products)?JSON.parse(JSON.stringify(o.products)):[],s=Array.isArray(o.players)?JSON.parse(JSON.stringify(o.players)):[]):(d=[],s=[]),$("#siteName").value=o&&o.siteName||r.name||"",N("avatar",o&&o.avatar||r.avatar||""),N("kefuNotice",o&&o.kefu&&o.kefu.notice||""),N("kefuQr",o&&o.kefu&&o.kefu.qr||""),N("noticeText",o&&o.notice&&o.notice.content||""),$("#topName").textContent=o&&o.siteName||r.name||"我的店",$("#topMeta").textContent=b(r).text+" · "+a,ZX(r),r.avatar&&($("#topAv").innerHTML='<img src="'+t(r.avatar)+'" alt="">'),$("#goSite").href="https://jmnb7666.github.io/?t="+encodeURIComponent(a);var e="cloud"===c;$("#saveModeHint").innerHTML=e?"保存后 <b>自动上线</b>，约 1 分钟客人就能看到。":"点保存 <b>直接上线</b>，不用发上架码、不用总代理审核；前台刷新就能看到。";var n=$("#reqBtn");n&&(n.style.display=e?"none":""),$("#status").textContent=o?"上次保存 "+(o.updatedAt||"—"):"还没上架过任何东西（空壳）",C(),A(),k(),j()}function y(t,n){navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(function(){e(n||"已复制")}).catch(function(){window.prompt("长按复制：",t)}):window.prompt("长按复制：",t)}function k(){var e=i&&i.proxy||{},n=e.wx||"",l=e.phone||"",c=e.qr||"";e.title&&($("#frTitle").textContent=e.title),e.desc&&($("#frDesc").textContent=e.desc),$("#frWx").textContent=n||"（总代理还没填微信）",$("#frWx").parentNode.setAttribute("data-cpv",n),l&&($("#frPhoneRow").style.display="",$("#frPhone").textContent=l,$("#frPhone").parentNode.setAttribute("data-cpv",l)),c&&($("#frQr").style.display="",$("#frQr").src=c,$("#frQr").onerror=function(){this.style.display="none"});var d=Array.isArray(e.points)?e.points.filter(Boolean):[];d.length&&($("#frPoints").style.display="",$("#frPoints").innerHTML=d.map(function(e){return"<li>"+t(e)+"</li>"}).join("")),e.foot&&($("#frFoot").style.display="",$("#frFoot").textContent=e.foot),$("#frCopyAll").onclick=function(){var t=["【做同款 / 开自己的接单站】"];e.title&&t.push(e.title),e.desc&&t.push(e.desc),n&&t.push("微信："+n),l&&t.push("手机："+l),d.length&&t.push(d.map(function(t){return"· "+t}).join("\n")),e.foot&&t.push(e.foot),t.push("我的俱乐部编号："+a+"（"+(o&&o.siteName||r.name||"")+"）"),y(t.join("\n"),"联系方式已复制，直接发给总代理")}}function x(){$("#frBox").classList.remove("on")}function N(t,e){document.querySelectorAll('[data-f="'+t+'"]').forEach(function(t){t.value=e||""})}function w(t){var e=document.querySelector('[data-f="'+t+'"]');return e?e.value.trim():""}function C(){var e=$("#products");$("#prodCount").textContent=d.length?d.length+" 个":"",d.length?e.innerHTML=d.map(function(e,n){return'<div class="item" data-p="'+n+'"><div class="hd" data-toggle><div class="thumb" style="background-image:url(\''+t(e.img||"")+'\')"></div><div class="nm">'+t(e.name||"未命名单子")+'</div><div class="pr">¥'+(Number(e.price)||0)+"</div>"+((Number(e.cut)||0)>0?'<span class="cutb">抽 '+(Number(e.cut)||0)+"%</span>":"")+'<span class="ar">›</span></div><div class="bd"><div class="f"><label>单子名称</label><input data-pf="name" value="'+t(e.name||"")+'" placeholder="例如：三角洲 · 精密护航 3 局"></div><div class="row"><div class="f"><label>价格 ¥</label><input data-pf="price" type="number" inputmode="decimal" value="'+(Number(e.price)||0)+'"></div><div class="f"><label>原价 ¥（划线价，可不填）</label><input data-pf="oldPrice" type="number" inputmode="decimal" value="'+(Number(e.oldPrice)||0)+'"></div></div><div class="row"><div class="f"><label>你抽成 %（这单你拿多少）</label><input data-pf="cut" type="number" min="0" max="100" inputmode="numeric" value="'+(Number(e.cut)||0)+'"></div><div class="f"><label>打手到手（自动算）</label><input class="cutout" value="¥'+Math.max(0,(Number(e.price)||0)*(1-(Number(e.cut)||0)/100)).toFixed(2).replace(/\.00$/,"")+'" readonly tabindex="-1" style="background:#f7f4ef"></div></div><div class="hint" style="margin:-4px 0 10px">填 20 就是这单你拿 20%，打手拿 80%。填 0 表示不抽，整单都给打手。打手端会直接显示「到手多少钱」。</div><div class="f"><label>图片</label><div class="row"><input data-pf="img" value="'+t(e.img||"")+'" placeholder="图片网址，或点右边上传"><button class="btn sm fx" type="button" data-pickimg="'+n+'">选图</button></div></div><div class="f"><label>卡片上那行小字</label><input data-pf="desc" value="'+t(e.desc||"")+'" placeholder="专业打手 · 安全服务"></div><div class="f"><label>详情（客人点开看到的）</label><textarea data-pf="detail">'+t(e.detail||"")+'</textarea></div><div class="row"><div class="f"><label>状态</label><select data-pf="status"><option value="on"'+("off"!==e.status?" selected":"")+'>上架卖</option><option value="off"'+("off"===e.status?" selected":"")+'>暂时下架</option></select></div><div class="f"><label>已接单数（可不填）</label><input data-pf="sales" type="number" value="'+(Number(e.sales)||0)+'"></div></div><div style="display:flex;gap:8px;margin-top:4px"><button class="btn sm" type="button" data-pdel="'+n+'">删除这个单子</button></div></div></div>'}).join(""):e.innerHTML='<div class="empty">还没有单子。点下面「新增一个单子」，填个名字和价格就能卖。</div>'}function S(){var t=(i.ranks||[]).slice().sort(function(t,e){return(Number(t.need)||0)-(Number(e.need)||0)});return t.length||(t=[{id:"rk1",name:"新星",need:0},{id:"rk2",name:"铜牌",need:50},{id:"rk3",name:"银牌",need:150},{id:"rk4",name:"金牌",need:400},{id:"rk5",name:"王者",need:900}]),t}function L(t){if(!t)return"";if(t.rankName)return t.rankName;var e=S(),n=null;if("手动指定"===t.rankMode&&t.rankId){var a=e.filter(function(e){return e.id===t.rankId})[0];if(a)return a.name}var i=Number(t.orders)||0;return e.forEach(function(t){i>=(Number(t.need)||0)&&(n=t)}),(n||e[0]).name}function A(){var e=$("#players");$("#playerCount").textContent=s.length?s.length+" 位":"",s.length?e.innerHTML=s.map(function(e,n){return'<div class="item" data-pl="'+n+'"><div class="hd" data-toggle><div class="thumb" style="background-image:url(\''+t(e.avatar||"")+'\')"></div><div class="nm">'+t(e.nickname||"未命名打手")+(L(e)?' <span style="font-size:11px;color:#B8862E">'+t(L(e))+"</span>":"")+(e.online?' <span style="color:#1FA45B;font-size:11px">在线</span>':"")+'</div><span class="ar">›</span></div><div class="bd"><div class="row"><div class="f"><label>昵称</label><input data-plf="nickname" value="'+t(e.nickname||"")+'" placeholder="夜枭"></div><div class="f"><label>性别</label><select data-plf="gender"><option value="男"'+("女"!==e.gender?" selected":"")+'>男</option><option value="女"'+("女"===e.gender?" selected":"")+'>女</option></select></div></div><div class="f"><label>头像</label><div class="row"><input data-plf="avatar" value="'+t(e.avatar||"")+'" placeholder="图片网址，或点右边上传"><button class="btn sm fx" type="button" data-pickav="'+n+'">选图</button></div></div><div class="row"><div class="f"><label>等级来源</label><select data-plf="rankMode"><option value="自动按单量"'+("手动指定"===e.rankMode?"":" selected")+'>自动按单量</option><option value="手动指定"'+("手动指定"===e.rankMode?" selected":"")+'>手动指定</option></select></div><div class="f"><label>档位（手动时生效）</label><select data-plf="rankId"><option value=""'+(e.rankId?"":" selected")+">—</option>"+S().map(function(n){return'<option value="'+t(n.id)+'"'+(e.rankId===n.id?" selected":"")+">"+t(n.name)+"（满 "+(n.need||0)+" 单）</option>"}).join("")+'</select></div></div><div class="hint" style="margin:-2px 0 8px">当前显示：'+(L(e)||"无")+" · 已接 "+(Number(e.orders)||0)+' 单（总店定的门槛，够单数自动升）</div><div class="f"><label>自我介绍</label><input data-plf="intro" value="'+t(e.intro||"")+'" placeholder="擅长什么、什么时候在"></div><div class="row"><div class="f"><label>礼物起步价 ¥</label><input data-plf="giftPrice" type="number" value="'+(Number(e.giftPrice)||0)+'"></div><div class="f"><label>状态</label><select data-plf="online"><option value="1"'+(e.online?" selected":"")+'>在线接单</option><option value="0"'+(e.online?"":" selected")+'>休息</option></select></div></div><div><button class="btn sm" type="button" data-pldel="'+n+'">删除这位打手</button></div></div></div>'}).join(""):e.innerHTML='<div class="empty">还没有打手。不填也能接单，填了客人可以指定。</div>'}function E(){document.querySelectorAll("#products [data-p]").forEach(function(t,e){var n=d[e]||{};t.querySelectorAll("[data-pf]").forEach(function(t){var e=t.getAttribute("data-pf");n[e]="price"===e||"oldPrice"===e||"sales"===e||"cut"===e?Number(t.value)||0:t.value}),d[e]=n})}function q(){document.querySelectorAll("#players [data-pl]").forEach(function(t,e){var n=s[e]||{};t.querySelectorAll("[data-plf]").forEach(function(t){var e=t.getAttribute("data-plf");"online"===e?n.online="1"===t.value:"giftPrice"===e?n.giftPrice=Number(t.value)||0:n[e]=t.value}),s[e]=n})}function T(){E(),q();var t=d.map(function(t,e){var n=Object.assign({},t);return n.id=n.id||"p"+(e+1),n.price=Number(n.price)||0,n.oldPrice=Number(n.oldPrice)||0,n.sales=Number(n.sales)||0,n.stock=Number(n.stock)||99,n.status="off"===n.status?"off":"on",n.categoryId=n.categoryId||"c1",n.subCategoryId=n.subCategoryId||"c1s1",n}),e=s.map(function(t,e){var n=Object.assign({},t);return n.id=n.id||"pl"+(e+1),n.nickname=n.nickname||"打手"+(e+1),n.giftPrice=Number(n.giftPrice)||0,n.rating=Number(n.rating)||5,n.orders=Number(n.orders)||0,n.online=!!n.online,n}),a=w("noticeText");return{schema:1,siteName:w("siteName")||r.name||"我的店",avatar:w("avatar")||"",prefix:"",kefu:{notice:w("kefuNotice"),qr:w("kefuQr"),workTime:o&&o.kefu&&o.kefu.workTime||"每日 10:00 - 24:00"},notice:{enabled:!!a,title:"本店公告",content:a},banners:[],products:t,players:e,updatedAt:n()}}function M(t){var e="JM1:"+btoa(unescape(encodeURIComponent(JSON.stringify({t:a,data:t}))));$("#codeOut").value=e,$("#codeBox").classList.add("on"),$("#status").textContent="上架码已生成 · "+n()}function KVS(t){var u="https://kvdb.io/ERZeUmBSQRfqiz6JXFs5yA/jm_t_"+encodeURIComponent(a);return fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify(t),cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return!0})}function I(){var t=T(),r=$("#saveBtn");r.disabled=!0;var o=$("#status");if("direct"===c){o.textContent="正在保存…";var rr=$("#saveBtn");return void KVS(t).then(function(){o.textContent="已上线 · "+n()+" · 立即生效";e("已保存并上线，前台刷新就能看到");$("#topName").textContent=t.siteName;rr.disabled=!1}).catch(function(){rr.disabled=!1;M(t)})}if("cloud"===c)return o.textContent="正在上传…",void fetch(i.tenantApi,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({t:a,pwdHash:l,data:t})}).then(function(t){return t.json()}).then(function(a){a&&a.ok?(o.textContent="已上线 · "+n()+" · 约 1 分钟生效",e("已保存并上线，1 分钟后客人就能看到"),$("#topName").textContent=t.siteName):(e("没保存成功："+(a&&a.msg||"未知错误")+"，已给你生成上架码"),M(t))}).catch(function(){e("网络没通，已给你生成上架码"),M(t)}).then(function(){r.disabled=!1});var d="JM1:"+btoa(unescape(encodeURIComponent(JSON.stringify({t:a,data:t}))));$("#codeOut").value=d,$("#codeBox").classList.add("on"),$("#status").textContent="上架码已生成 · "+n(),r.disabled=!1}document.querySelectorAll("#frBox .cp").forEach(function(t){t.addEventListener("click",function(){var n=t.parentNode,a=n.getAttribute("data-cpv")||n.querySelector(".v").textContent;!a||a.indexOf("还没填")>-1?e("总代理还没填，先看下面的联系方式"):y(a,"已复制，去微信搜这个号")})}),$("#frBtn").addEventListener("click",function(){k(),$("#frBox").classList.add("on")}),$("#frClose").addEventListener("click",x),$("#frBox").addEventListener("click",function(t){t.target===this&&x()});var P=null;function B(t){P=t,$("#filePick").value="",$("#filePick").click()}function j(){j.done||(j.done=!0,$("#addProduct").addEventListener("click",function(){E(),d.push({id:"p"+Date.now().toString(36),name:"",price:0,oldPrice:0,img:"",desc:"",detail:"",status:"on",sales:0,stock:99,cut:0,categoryId:"c1",subCategoryId:"c1s1"}),C();var t=document.querySelector("#products .item:last-child");t&&(t.classList.add("open"),t.scrollIntoView({behavior:"smooth",block:"center"}))}),$("#addPlayer").addEventListener("click",function(){q(),s.push({id:"pl"+Date.now().toString(36),nickname:"",gender:"男",avatar:"",intro:"",giftPrice:0,rating:5,orders:0,online:!0,rankMode:"自动按单量",rankId:"",rankName:""}),A();var t=document.querySelector("#players .item:last-child");t&&(t.classList.add("open"),t.scrollIntoView({behavior:"smooth",block:"center"}))}),document.addEventListener("click",function(t){var e=t.target.closest?t.target.closest("[data-toggle]"):null;if(e)e.parentNode.classList.toggle("open");else{var n=t.target.closest?t.target.closest("[data-pdel]"):null;if(n){var a=Number(n.getAttribute("data-pdel"));if(E(),!confirm("删掉「"+(d[a]&&d[a].name||"这个单子")+"」？"))return;return d.splice(a,1),void C()}var i=t.target.closest?t.target.closest("[data-pldel]"):null;if(i){var r=Number(i.getAttribute("data-pldel"));if(q(),!confirm("删掉这位打手？"))return;return s.splice(r,1),void A()}var o=t.target.closest?t.target.closest("[data-pickimg]"):null;if(o)B({kind:"product",i:Number(o.getAttribute("data-pickimg"))});else{var l=t.target.closest?t.target.closest("[data-pickav]"):null;l&&B({kind:"player",i:Number(l.getAttribute("data-pickav"))})}}}),document.addEventListener("input",function(t){var e=t.target;if(e&&e.getAttribute){var n=e.getAttribute("data-pf");if(n){var a=e.closest("[data-p]");if(a){if("name"===n){var i=a.querySelector(".hd .nm");i&&(i.textContent=e.value||"未命名单子")}if("price"===n){var r=a.querySelector(".hd .pr");r&&(r.textContent="¥"+(Number(e.value)||0))}if("price"===n||"cut"===n){var o=a.querySelector('[data-pf="cut"]'),l=a.querySelector('[data-pf="price"]'),c=Math.min(100,Math.max(0,Number(o&&o.value)||0)),d=a.querySelector(".cutout");if(d){var s=Math.max(0,(Number(l&&l.value)||0)*(1-c/100));d.value="¥"+Math.round(100*s)/100}var u=a.querySelector(".cutb");if(c>0){if(!u){(u=document.createElement("span")).className="cutb";var v=a.querySelector(".hd .pr");v&&v.parentNode.insertBefore(u,v.nextSibling)}u.textContent="抽 "+c+"%"}else u&&u.parentNode.removeChild(u)}if("img"===n){var p=a.querySelector(".hd .thumb");p&&(p.style.backgroundImage="url('"+e.value+"')")}}}}},!0),$("#filePick").addEventListener("change",function(){var t=this.files&&this.files[0];if(t&&P){var n=P;P=null;var a,i,r,o="avatar"===n.kind;(a=t,i=o?420:760,r=o?.8:.72,new Promise(function(t,e){var n=new FileReader;n.onload=function(){var a=new Image;a.onload=function(){var e=a.width,n=a.height;e>i&&(n=Math.round(n*i/e),e=i);var o=document.createElement("canvas");o.width=e,o.height=n,o.getContext("2d").drawImage(a,0,0,e,n),t(o.toDataURL("image/jpeg",r||.72))},a.onerror=e,a.src=n.result},n.onerror=e,n.readAsDataURL(a)})).then(function(t){if("avatar"===n.kind)N("avatar",t),$("#topAv").innerHTML='<img src="'+t+'" alt="">',e("头像已选好，记得保存");else if("qr"===n.kind)N("kefuQr",t),e("二维码已选好，记得保存");else if("product"===n.kind){E(),d[n.i].img=t,C();var a=document.querySelector('#products [data-p="'+n.i+'"]');a&&a.classList.add("open"),e("图片已放好，记得保存")}else if("player"===n.kind){q(),s[n.i].avatar=t,A();var i=document.querySelector('#players [data-pl="'+n.i+'"]');i&&i.classList.add("open"),e("头像已放好，记得保存")}}).catch(function(){e("这张图读不出来，换一张试试")})}}),$("#pickAvatar").addEventListener("click",function(){B({kind:"avatar"})}),$("#pickQr").addEventListener("click",function(){B({kind:"qr"})}),$("#saveBtn").addEventListener("click",I),$("#reqBtn").addEventListener("click",function(){var t="【申请开通「点保存就上线」】\n我的店："+(r&&r.name||"")+"\n我的编号："+a+"\n请在我的俱乐部卡片里配好「子站保存服务地址」，开通后我在自己后台点保存就能直接上线，不用每次发上架码给你。";navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(function(){e("已复制，发给总代理就行")}).catch(function(){window.prompt("长按复制这段发给总代理：",t)}):window.prompt("长按复制这段发给总代理：",t)}),$("#codeBtn").addEventListener("click",function(){var t=T();$("#codeOut").value="JM1:"+btoa(unescape(encodeURIComponent(JSON.stringify({t:a,data:t})))),$("#codeBox").classList.add("on")}),$("#closeCode").addEventListener("click",function(){$("#codeBox").classList.remove("on")}),$("#copyCode").addEventListener("click",function(){var t=$("#codeOut");t.select(),t.setSelectionRange(0,t.value.length);var n=!1;try{n=document.execCommand("copy")}catch(a){}!n&&navigator.clipboard&&(navigator.clipboard.writeText(t.value),n=!0),e(n?"已复制，发给总代理就行":"长按上面的字全选复制")}),$("#logoutBtn").addEventListener("click",function(){localStorage.removeItem(u),location.reload()}))}!function(){a=String((location.search.match(/[?&]t=([^&]+)/)||[])[1]||"");try{a=decodeURIComponent(a)}catch(e){}a&&($("#code").value=a);var t=$("#vcode");t.addEventListener("click",function(){v=!v,t.classList.toggle("ok",v),$("#vcodeTxt").textContent=v?"安全验证通过":"点击进行安全验证",v&&($("#loginTip").textContent="")}),$("#eye").addEventListener("click",function(){var t=$("#pwd"),e="password"===t.type;t.type=e?"text":"password",this.textContent=e?"🙈":"👁"}),$("#code").addEventListener("keydown",function(t){"Enter"===t.key&&$("#pwd").focus()}),$("#pwd").addEventListener("keydown",function(t){"Enter"===t.key&&g()}),$("#loginBtn").addEventListener("click",g),p().then(function(){var t=f(a);t?m(t):a&&($("#loginTip").textContent="没有「"+a+"」这个编码，检查一下或问总代理");var e=f($("#code").value);if(e){var n=localStorage.getItem("jm_t_pwd_"+String(e.id));n&&String(e.pwdHash||"")===n&&!b(e).bad&&(m(e),l=n,h())}}).catch(function(){$("#loginSub").textContent="数据读取失败，检查网络后刷新"})}()}();</script>
+<div class="bar" id="bar" style="display:none">
+  <div class="hint" id="barHint">改完记得保存</div>
+  <button type="button" class="btn red" id="btnSave">保存并上线</button>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="filePick" accept="image/*" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
+
+<div id="maskEdit"></div>
+
+<script>
+(function(){
+  'use strict';
+  var KV='https://kvdb.io/ERZeUmBSQRfqiz6JXFs5yA/';
+  var SKEY='jm_tenant_sess';
+  var D=null,T=null,K=null,dirty=false,panel='dash',pickTarget=null,editIdx=null,editKind=null;
+
+  function $(s,r){return (r||document).querySelector(s)}
+  function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+  function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('on')},2200)}
+  function nowStr(){var d=new Date(),p=function(n){return('0'+n).slice(-2)};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+  function today(){var d=new Date();d.setHours(0,0,0,0);return d}
+  function sha256(s){
+    if(window.crypto&&crypto.subtle&&window.TextEncoder)
+      return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){
+        return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('');
+      });
+    return Promise.resolve('');
+  }
+  function fetchJSON(u){
+    return fetch(u+(u.indexOf('?')>-1?'&':'?')+'cb='+Date.now(),{cache:'no-store'}).then(function(r){
+      if(!r.ok)throw new Error('http '+r.status);return r.json();
+    });
+  }
+
+  // ---------- 启动 ----------
+  fetchJSON('data.json').then(function(d){
+    D=d;
+    $('#boot').style.display='none';
+    var q=(location.search.match(/[?&]t=([^&]+)/)||[])[1];
+    try{q=decodeURIComponent(q||'')}catch(e){}
+    if(q)$('#inCode').value=q;
+    var sess=null; try{sess=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
+    var t=findTenant(q||(sess&&sess.id));
+    if(t){
+      $('#loginName').textContent=t.name||'子站后台';
+      var st=exp(t);
+      $('#loginSub').textContent=st.bad?('这家店当前'+st.text+'，联系总店续费'):('编号 '+t.id+' · 填密码就能进');
+    }
+    if(sess&&sess.id&&sess.hash){
+      var tt=findTenant(sess.id);
+      if(tt&&String(tt.pwdHash||'')===sess.hash){enter(tt,sess.hash);return}
+    }
+    $('#mask').classList.add('on');
+  }).catch(function(){
+    $('#bootTx').textContent='数据读取失败，检查网络后刷新';
+  });
+
+  function findTenant(id){
+    if(!id)return null;
+    var list=(D&&D.tenants)||[];
+    for(var i=0;i<list.length;i++){if(String(list[i].id).toLowerCase()===String(id).toLowerCase())return list[i]}
+    return null;
+  }
+  function exp(t){
+    if(String(t.status||'生效')==='停用')return{bad:true,text:'已停用',left:null};
+    var e=String(t.endDate||'').slice(0,10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(e))return{bad:false,left:null,text:'到期日未设置'};
+    var left=Math.round((new Date(e+'T00:00:00')-today())/864e5);
+    return left<0?{bad:true,left:left,end:e,text:'授权已到期'}
+      :{bad:false,left:left,end:e,warn:left<=7,text:'授权中 · 至 '+e+(left<=7?'（只剩 '+left+' 天）':'（还剩 '+left+' 天）')};
+  }
+
+  // ---------- 登录 ----------
+  var verified=false;
+  $('#vcode').onclick=function(){
+    verified=!verified;
+    this.innerHTML=(verified?'✓ ':'○ ')+(verified?'安全验证通过':'点击进行安全验证');
+    this.style.borderColor=verified?'#cdece0':'';
+    this.style.color=verified?'#16a34a':'';
+    if(verified)$('#loginTip').textContent='';
+  };
+  $('#btnLogin').onclick=function(){
+    var code=$('#inCode').value.trim(),pwd=$('#inPwd').value,tip=$('#loginTip');
+    if(!code){tip.textContent='先填商户编号';$('#inCode').focus();return}
+    if(!pwd){tip.textContent='再填密码';$('#inPwd').focus();return}
+    if(!verified){tip.textContent='先点一下「安全验证」';return}
+    var t=findTenant(code);
+    if(!t){tip.textContent='没有「'+code+'」这个编号，问总店确认';return}
+    var st=exp(t);
+    if(st.bad){tip.textContent='这家店'+st.text+'，联系总店续费后再进';return}
+    var btn=this;btn.disabled=true;btn.textContent='验证中…';tip.textContent='';
+    sha256('jm-tenant:'+pwd).then(function(h){
+      btn.disabled=false;btn.textContent='进入后台';
+      if(!h||String(t.pwdHash||'')!==h){tip.textContent='密码不对，再想想或找总店重置';$('#inPwd').value='';return}
+      try{localStorage.setItem(SKEY,JSON.stringify({id:t.id,hash:h,at:Date.now()}))}catch(e){}
+      enter(t,h);
+    });
+  };
+  $('#inPwd').addEventListener('keydown',function(e){if(e.key==='Enter')$('#btnLogin').click()});
+  $('#logout').onclick=function(){
+    if(dirty&&!confirm('还有改动没保存，确定退出？'))return;
+    try{localStorage.removeItem(SKEY)}catch(e){}
+    location.reload();
+  };
+
+  // ---------- 进入 ----------
+  function enter(t,hash){
+    T=t;
+    $('#mask').classList.remove('on');
+    $('#app').style.display='';
+    $('#bar').style.display='';
+    var base=(D.tenantData&&D.tenantData[t.id])||{};
+    var draft={schema:1,siteName:base.siteName||t.name||'我的店',avatar:base.avatar||'',prefix:base.prefix||'',
+      kefu:{notice:(base.kefu&&base.kefu.notice)||'',qr:(base.kefu&&base.kefu.qr)||'',workTime:(base.kefu&&base.kefu.workTime)||'每日 10:00 - 24:00'},
+      notice:base.notice||{enabled:false,title:'本店公告',content:''},
+      banners:base.banners||[],products:(base.products||[]).map(function(x){return JSON.parse(JSON.stringify(x))}),
+      players:(base.players||[]).map(function(x){return JSON.parse(JSON.stringify(x))}),
+      updatedAt:base.updatedAt||''};
+    fetch(KV+'jm_t_'+encodeURIComponent(t.id)+'?_='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null}).catch(function(){return null})
+      .then(function(k){
+        if(k&&typeof k==='object'){
+          if(Array.isArray(k.products))draft.products=k.products;
+          if(Array.isArray(k.players))draft.players=k.players;
+          if(k.siteName)draft.siteName=k.siteName;
+          if(k.avatar)draft.avatar=k.avatar;
+          if(k.kefu&&typeof k.kefu==='object')for(var a in k.kefu)if(k.kefu[a])draft.kefu[a]=k.kefu[a];
+          if(k.notice&&typeof k.notice==='object')draft.notice=k.notice;
+          if(k.updatedAt)draft.updatedAt=k.updatedAt;
+        }
+        K=draft;
+        renderAll();
+      });
+    $('#viewSite').href='./?t='+encodeURIComponent(t.id);
+  }
+
+  // ---------- 渲染 ----------
+  var TABS=[{id:'dash',t:'控制台'},{id:'goods',t:'商品'},{id:'players',t:'打手'},{id:'base',t:'店铺'},{id:'auth',t:'授权'}];
+  var TITLES={dash:'控制台',goods:'商品管理',players:'打手管理',base:'店铺与公告',auth:'授权与续费',locked:'未开放权限'};
+  function titleOf(id){return TITLES[id]||'控制台'}
+  function renderAll(){
+    $('#tabs').innerHTML=TABS.map(function(x){
+      return '<button type="button" class="tab'+(panel===x.id?' active':'')+'" data-tab="'+x.id+'">'+x.t+'</button>';
+    }).join('');
+    $('#dzName').innerHTML=esc(T.name||'子站后台')+'<small>经营者视角</small>';
+    $('#rbSite').textContent=K.siteName||T.name||'我的店';
+    $('#rbId').textContent=T.id;
+    $('#pageTitle').textContent=titleOf(panel);
+    renderExp();
+    renderDash();
+    renderGoods();
+    renderPlayers();
+    renderBase();
+    renderAuth();
+    renderLocked();
+    go(panel);
+    markDirty(false);
+  }
+
+  function renderExp(){
+    var st=exp(T),bar=$('#expBar');
+    if(st.left===null||st.left===undefined){bar.className='expbar';bar.textContent='';}
+    else if(st.left<0){bar.className='expbar bad';bar.innerHTML='授权已到期 · 前台已锁屏，续费后立即恢复（还剩 '+(-st.left)+' 天前到期）';}
+    else if(st.left<=7){bar.className='expbar warn';bar.innerHTML='⚠ 授权只剩 <b>'+st.left+'</b> 天（'+st.end+' 到期）· 到期当天前台自动锁屏，记得找总店续费';}
+    else{bar.className='expbar';bar.textContent='';
+      bar.innerHTML='';}
+  }
+
+  function renderDash(){
+    var on=(K.products||[]).filter(function(p){return String(p.status||'on')!=='off'}).length;
+    var st=exp(T);
+    var leftTxt=(st.left===null?'—':(st.left<0?'已过期':st.left+' 天'));
+    $('#dashStats').innerHTML=[
+      ['在售商品',on+' / '+(K.products||[]).length],
+      ['打手人数',(K.players||[]).length],
+      ['授权剩余',leftTxt],
+      ['上次保存',fmtSaved(K.updatedAt)]
+    ].map(function(x){return '<div class="stat"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>'}).join('');
+
+    var cls=st.left===null?'':'badgemini'+(st.left<0?' bad':(st.left<=7?' warn':''));
+    $('#authBox').innerHTML='<div class="kvs">'
+      +'<div class="kv"><span>商户编号</span><b>'+esc(T.id)+'</b></div>'
+      +'<div class="kv"><span>套餐</span><b>'+esc((T.plan||'—')+(T.price?(' · ￥'+T.price):''))+'</b></div>'
+      +'<div class="kv"><span>授权开始</span><b>'+esc(String(T.startDate||'—').slice(0,10))+'</b></div>'
+      +'<div class="kv"><span>授权到期</span><b>'+esc(String(T.endDate||'—').slice(0,10))+'</b></div>'
+      +'<div class="kv"><span>当前状态</span><b><span class="'+cls+'">'+esc(st.text)+'</span></b></div>'
+      +'</div>';
+
+    var chk=[];
+    (K.products||[]).forEach(function(p,i){
+      var miss=[];
+      if(!p.img)miss.push('没图片');
+      if(!Number(p.price))miss.push('没价格');
+      if(!p.desc)miss.push('没简介');
+      if(miss.length)chk.push('「'+esc(p.name||('商品'+(i+1)))+'」'+miss.join('、'));
+    });
+    if(!(K.products||[]).length)chk.push('还没有商品，点「商品管理」上第一单');
+    if(!(K.players||[]).length)chk.push('还没填打手，客人就不能指定人');
+    $('#dashCheck').innerHTML=chk.length?chk.map(function(s){return '<div class="item" style="cursor:default"><div class="hd" style="cursor:default">⚠ <span class="nm">'+s+'</span></div></div>'}).join(''):'<div class="mod-empty">都齐了，可以卖单了</div>';
+  }
+
+  function fmtSaved(v){
+    if(!v)return '还没保存过';
+    var str=String(v), d=new Date(), p=function(n){return('0'+n).slice(-2)};
+    var tdy=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+    return str.indexOf(tdy)===0?('今天 '+str.slice(11,16)):str.slice(0,16);
+  }
+  function catOpts(){
+    var cats=(D&&D.categories)||[],out='';
+    cats.forEach(function(c){
+      out+='<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>';
+      (c.children||[]).forEach(function(s){out+='<option value="'+esc(s.id)+'">&nbsp;&nbsp;'+esc(c.name)+' / '+esc(s.name)+'</option>'});
+    });
+    return out;
+  }
+  function catName(id){
+    var cats=(D&&D.categories)||[];
+    for(var i=0;i<cats.length;i++){
+      if(String(cats[i].id)===String(id))return cats[i].name;
+      var ks=cats[i].children||[];
+      for(var j=0;j<ks.length;j++)if(String(ks[j].id)===String(id))return cats[i].name+'/'+ks[j].name;
+    }
+    return '未分类';
+  }
+
+  function renderGoods(){
+    var arr=K.products||[];
+    $('#gCount').textContent=arr.length?arr.length+' 个':'';
+    if(!arr.length){
+      $('#gList').innerHTML='<div class="mod-empty">还没有商品。点下面「新增一个商品」，填名字和价格就能卖。</div>';
+      return;
+    }
+    $('#gList').innerHTML=arr.map(function(p,i){
+      var on=String(p.status||'on')!=='off';
+      var th=p.img?'<div class="th" style="background-image:url(\''+esc(p.img)+'\')"></div>':'<div class="th">无图</div>';
+      return '<div class="pitem" data-g="'+i+'">'
+        +'<div class="ph" data-toggle="'+i+'">'+th
+        +'<div class="nm">'+esc(p.name||'未命名商品')+' <span class="mini'+(on?' on':' off')+'">'+(on?'上架中':'已下架')+'</span></div>'
+        +'<div class="pr">￥'+esc(Number(p.price)||0)+'</div><div class="ar">›</div></div>'
+        +'<div class="pb">'
+        +'<div class="f"><label>名称</label><input data-pf="name" value="'+esc(p.name||'')+'"></div>'
+        +'<div class="row"><div class="f"><label>价格 ￥</label><input data-pf="price" type="number" min="0" step="0.01" value="'+esc(Number(p.price)||0)+'"></div>'
+        +'<div class="f"><label>划线价 ￥</label><input data-pf="oldPrice" type="number" min="0" step="0.01" value="'+esc(Number(p.oldPrice)||0)+'"></div></div>'
+        +'<div class="row"><div class="f"><label>库存</label><input data-pf="stock" type="number" min="0" step="1" value="'+esc(Number(p.stock)||0)+'"></div>'
+        +'<div class="f"><label>分类（总店统一）</label><select data-pf="cat">'+catOpts()+'</select></div></div>'
+        +'<div class="f"><label>图片</label><div class="row"><input data-pf="img" value="'+esc(p.img||'')+'" placeholder="图片网址，或点右边选图"><button type="button" class="btn sm" data-pickg="'+i+'">选图</button></div></div>'
+        +'<div class="f"><label>卡片小字</label><input data-pf="desc" value="'+esc(p.desc||'')+'" placeholder="专业打手 · 安全服务"></div>'
+        +'<div class="f"><label>详情</label><textarea data-pf="detail">'+esc(p.detail||'')+'</textarea></div>'
+        +'<div class="row"><div class="f"><label>状态</label><select data-pf="status"><option value="on"'+(on?' selected':'')+'>上架卖</option><option value="off"'+(on?'':' selected')+'>暂时下架</option></select></div></div>'
+        +'<div style="display:flex;gap:8px"><button type="button" class="btn sm" data-gdel="'+i+'">删除这个商品</button></div>'
+        +'</div></div>';
+    }).join('');
+    $$('#gList [data-pf="cat"]').forEach(function(sel,i){
+      var p=arr[i];sel.value=String(p.subCategoryId||p.categoryId||'');
+    });
+  }
+
+  function renderPlayers(){
+    var arr=K.players||[];
+    $('#pCount').textContent=arr.length?arr.length+' 位':'';
+    if(!arr.length){
+      $('#pList').innerHTML='<div class="mod-empty">还没有打手。不填也能接单，填了客人可以指定。</div>';
+      return;
+    }
+    $('#pList').innerHTML=arr.map(function(p,i){
+      var th=p.avatar?'<div class="th" style="background-image:url(\''+esc(p.avatar)+'\')"></div>':'<div class="th">无图</div>';
+      return '<div class="pitem" data-p="'+i+'">'
+        +'<div class="ph" data-ptoggle="'+i+'">'+th
+        +'<div class="nm">'+esc(p.nickname||'未命名打手')+' <span class="mini'+(p.online?' on':' off')+'">'+(p.online?'在线':'休息')+'</span></div>'
+        +'<div class="pr" style="color:#64748b;font-weight:600">'+(p.rankName||'—')+'</div><div class="ar">›</div></div>'
+        +'<div class="pb">'
+        +'<div class="row"><div class="f"><label>昵称</label><input data-pl="nickname" value="'+esc(p.nickname||'')+'"></div>'
+        +'<div class="f"><label>性别</label><select data-pl="gender"><option value="男"'+('女'!==p.gender?' selected':'')+'>男</option><option value="女"'+('女'===p.gender?' selected':'')+'>女</option></select></div></div>'
+        +'<div class="f"><label>头像</label><div class="row"><input data-pl="avatar" value="'+esc(p.avatar||'')+'" placeholder="图片网址，或点右边选图"><button type="button" class="btn sm" data-pickp="'+i+'">选图</button></div></div>'
+        +'<div class="row"><div class="f"><label>礼物起步价 ￥</label><input data-pl="giftPrice" type="number" min="0" value="'+esc(Number(p.giftPrice)||0)+'"></div>'
+        +'<div class="f"><label>接单状态</label><select data-pl="online"><option value="1"'+(p.online?' selected':'')+'>在线接单</option><option value="0"'+(p.online?'':' selected')+'>休息</option></select></div></div>'
+        +'<div class="f"><label>自我介绍</label><input data-pl="intro" value="'+esc(p.intro||'')+'" placeholder="擅长什么、什么时候在"></div>'
+        +'<div class="hint" style="margin:-2px 0 10px">等级（'+(p.rankName||'按总店规则自动算')+'）由总店门槛决定，你这儿改不了；已接 '+esc(Number(p.orders)||0)+' 单。</div>'
+        +'<div><button type="button" class="btn sm" data-pdel="'+i+'">删除这位打手</button></div>'
+        +'</div></div>';
+    }).join('');
+  }
+
+  function renderBase(){
+    $('#fSite').value=K.siteName||'';
+    $('#fAvatar').value=K.avatar||'';
+    $('#fWx').value=(K.kefu&&K.kefu.notice)||'';
+    $('#fTime').value=(K.kefu&&K.kefu.workTime)||'';
+    $('#fQr').value=(K.kefu&&K.kefu.qr)||'';
+    $('#fNotice').value=(K.notice&&K.notice.content)||'';
+  }
+
+  function renderAuth(){
+    var st=exp(T);
+    $('#authKvs').innerHTML=''
+      +'<div class="kv"><span>商户编号</span><b>'+esc(T.id)+'</b></div>'
+      +'<div class="kv"><span>店铺名称</span><b>'+esc(K.siteName||T.name||'—')+'</b></div>'
+      +'<div class="kv"><span>套餐</span><b>'+esc((T.plan||'—')+(T.price?(' · ￥'+T.price):''))+'</b></div>'
+      +'<div class="kv"><span>开始日期</span><b>'+esc(String(T.startDate||'—').slice(0,10))+'</b></div>'
+      +'<div class="kv"><span>到期日期</span><b>'+esc(String(T.endDate||'—').slice(0,10))+'</b></div>'
+      +'<div class="kv"><span>剩余天数</span><b>'+(st.left===null?'—':(st.left<0?'已过期 '+(-st.left)+' 天':st.left+' 天'))+'</b></div>'
+      +'<div class="kv"><span>账号状态</span><b>'+esc(String(T.status||'生效'))+'</b></div>';
+    var px=(D&&D.proxy)||{};
+    $('#renewBox').innerHTML='<div class="info">续费找总店：'
+      +(px.wx?'微信 <b>'+esc(px.wx)+'</b>':'')+(px.phone?' · 电话 <b>'+esc(px.phone)+'</b>':'')
+      +'；报编号 <b>'+esc(T.id)+'</b> 说话就行。</div>';
+    $('#btnRenew').onclick=function(){
+      var txt='【续费】\n店铺：'+(K.siteName||T.name||'')+'\n编号：'+T.id+'\n当前到期：'+String(T.endDate||'').slice(0,10)+'\n请帮我续一下。';
+      copy(txt,'续费话术已复制，发给总店就行');
+    };
+  }
+
+  function renderLocked(){
+    var items=[
+      ['平台价格与抽成规则','商品的抽成比例、打手到手价算法是总店统一口径，各店自己改会出现同一单两个价。'],
+      ['打手等级门槛','新星到王者的单量门槛由总店定，避免各家随便改等级挖人。'],
+      ['首页轮播 / 四宫格 / 进店弹窗','属于总店品牌主视觉，子站只显示自己的商品和公告。'],
+      ['平台公告与模板','总店发全站公告用的，子站只能写「本店公告」。'],
+      ['支付通道 / 提现','钱走的是总店通道，子站不能改支付参数，也不能自己放款。'],
+      ['账号、令牌与数据发布','GitHub 令牌、数据备份恢复、发布权限只在总店，避免误操作把线上弄挂。']
+    ];
+    $('#lockList').innerHTML=items.map(function(x){
+      return '<div class="pitem"><div class="ph"><div class="th" style="background:#f1f5f9;color:#94a3b8">🔒</div>'
+        +'<div class="nm">'+esc(x[0])+'</div></div><div class="why">'+esc(x[1])+'</div></div>';
+    }).join('');
+  }
+
+  // ---------- 切面板 ----------
+  function go(id){
+    panel=id;
+    $$('.panel').forEach(function(p){p.classList.toggle('active',p.getAttribute('data-panel')===id)});
+    $$('#tabs .tab').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===id)});
+    $$('#dnav .ditem').forEach(function(a){
+      a.classList.toggle('active',a.getAttribute('data-tab')===id);
+      if(a.getAttribute('data-tab')===id&&a.classList.contains('sub')){
+        var g=a.closest('.dgroup');if(g)g.classList.add('open');
+      }
+    });
+    $('#pageTitle').textContent=titleOf(id);
+    closeDrawer();
+    window.scrollTo({top:0,behavior:'auto'});
+  }
+  $('#tabs').addEventListener('click',function(e){
+    var b=e.target.closest('.tab');if(b)go(b.getAttribute('data-tab'));
+  });
+  $('#dnav').addEventListener('click',function(e){
+    var g=e.target.closest('.dgt');
+    if(g){g.parentNode.classList.toggle('open');return}
+    var a=e.target.closest('.ditem');
+    if(a&&a.getAttribute('data-tab'))go(a.getAttribute('data-tab'));
+  });
+  $$('[data-jump]').forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute('data-jump');go(id);
+      if(id==='goods')$('#gAdd').click();
+      else if(id==='players')$('#pAdd').click();
+    };
+  });
+  function openDrawer(){$('#drawer').style.transform='translateX(0)';$('#scrim').classList.add('on')}
+  function closeDrawer(){$('#drawer').style.transform='';$('#scrim').classList.remove('on')}
+  $('#menuBtn').onclick=openDrawer;
+  $('#scrim').onclick=closeDrawer;
+  $('#dnavSearch').addEventListener('input',function(){
+    var q=this.value.trim();
+    $$('#dnav .ditem').forEach(function(a){
+      if(a.classList.contains('sub'))a.style.display=(!q||a.textContent.indexOf(q)>-1)?'':'none';
+    });
+    $$('#dnav .dgroup').forEach(function(g){if(q)g.classList.add('open')});
+  });
+
+  // ---------- 商品/打手交互 ----------
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    var tg=t.closest('[data-toggle]');
+    if(tg){var it=tg.closest('.pitem');it.classList.toggle('open');return}
+    var pt=t.closest('[data-ptoggle]');
+    if(pt){pt.closest('.pitem').classList.toggle('open');return}
+    var gd=t.closest('[data-gdel]');
+    if(gd){
+      var i=Number(gd.getAttribute('data-gdel'));
+      if(!confirm('删掉「'+((K.products[i]&&K.products[i].name)||'这个商品')+'」？'))return;
+      collectGoods();K.products.splice(i,1);renderGoods();markDirty(true);return;
+    }
+    var pd=t.closest('[data-pdel]');
+    if(pd){
+      var j=Number(pd.getAttribute('data-pdel'));
+      if(!confirm('删掉这位打手？'))return;
+      collectPlayers();K.players.splice(j,1);renderPlayers();markDirty(true);return;
+    }
+    var pg=t.closest('[data-pickg]');
+    if(pg){pickTarget={kind:'goods',i:Number(pg.getAttribute('data-pickg'))};$('#filePick').value='';$('#filePick').click();return}
+    var pp=t.closest('[data-pickp]');
+    if(pp){pickTarget={kind:'player',i:Number(pp.getAttribute('data-pickp'))};$('#filePick').value='';$('#filePick').click();return}
+    var pb=t.closest('[data-pick]');
+    if(pb){pickTarget={kind:pb.getAttribute('data-pick')};$('#filePick').value='';$('#filePick').click();return}
+  });
+
+  $('#gAdd').onclick=function(){
+    collectGoods();
+    K.products.push({id:'p'+Date.now().toString(36),name:'',price:0,oldPrice:0,img:'',desc:'',detail:'',status:'on',sales:0,stock:99,cut:0,categoryId:'c1',subCategoryId:'c1s1'});
+    renderGoods();markDirty(true);
+    var last=$('#gList .pitem:last-child');
+    if(last){last.classList.add('open');last.scrollIntoView({behavior:'smooth',block:'center'})}
+  };
+  $('#pAdd').onclick=function(){
+    collectPlayers();
+    K.players.push({id:'pl'+Date.now().toString(36),nickname:'',gender:'男',avatar:'',intro:'',giftPrice:0,rating:5,orders:0,online:true});
+    renderPlayers();markDirty(true);
+    var last=$('#pList .pitem:last-child');
+    if(last){last.classList.add('open');last.scrollIntoView({behavior:'smooth',block:'center'})}
+  };
+
+  function collectGoods(){
+    $$('#gList .pitem').forEach(function(item,i){
+      var p=K.products[i];if(!p)return;
+      item.querySelectorAll('[data-pf]').forEach(function(el){
+        var f=el.getAttribute('data-pf');
+        if(f==='price'||f==='oldPrice'||f==='stock')p[f]=Number(el.value)||0;
+        else if(f==='cat'){
+          var v=el.value;p.subCategoryId=v;p.categoryId=v;
+          var cats=(D&&D.categories)||[];
+          cats.forEach(function(c){
+            if(String(c.id)===String(v)){p.categoryId=c.id;p.subCategoryId=''}
+            (c.children||[]).forEach(function(s){if(String(s.id)===String(v)){p.categoryId=c.id;p.subCategoryId=s.id}});
+          });
+        }
+        else p[f]=el.value;
+      });
+    });
+  }
+  function collectPlayers(){
+    $$('#pList .pitem').forEach(function(item,i){
+      var p=K.players[i];if(!p)return;
+      item.querySelectorAll('[data-pl]').forEach(function(el){
+        var f=el.getAttribute('data-pl');
+        if(f==='online')p.online='1'===el.value;
+        else if(f==='giftPrice')p.giftPrice=Number(el.value)||0;
+        else p[f]=el.value;
+      });
+    });
+  }
+
+  // 输入即时标记 dirty
+  document.addEventListener('input',function(e){
+    var el=e.target;
+    if(el&&el.closest&&(el.closest('#gList')||el.closest('#pList')||el.closest('[data-panel="base"]')))markDirty(true);
+  },true);
+  document.addEventListener('change',function(e){
+    var el=e.target;
+    if(el&&el.closest&&(el.closest('#gList')||el.closest('#pList')))markDirty(true);
+  },true);
+
+  function markDirty(v){
+    dirty=!!v;
+    var b=$('#btnSave');b.classList.toggle('dirty',dirty);
+    $('#barHint').textContent=dirty?'有改动没保存':'已保存';
+    $('#barHint').textContent=dirty?'有改动没保存 · 点右边上线':'改了会提示，记得保存';
+  }
+
+  // ---------- 图片 ----------
+  $('#filePick').addEventListener('change',function(){
+    var f=this.files&&this.files[0];if(!f||!pickTarget)return;
+    var target=pickTarget;pickTarget=null;
+    var max=target.kind==='player'||target.kind==='avatar'?420:700;
+    var q=target.kind==='player'||target.kind==='avatar'?0.8:0.72;
+    var rd=new FileReader();
+    rd.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var w=img.width,h=img.height;
+        if(w>max){h=Math.round(h*max/w);w=max}
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        var data=c.toDataURL('image/jpeg',q);
+        if(target.kind==='goods'){collectGoods();K.products[target.i].img=data;renderGoods();var it=$('#gList .pitem[data-g="'+target.i+'"]');if(it)it.classList.add('open')}
+        else if(target.kind==='player'){collectPlayers();K.players[target.i].avatar=data;renderPlayers();var it2=$('#pList .pitem[data-p="'+target.i+'"]');if(it2)it2.classList.add('open')}
+        else if(target.kind==='avatar'){K.avatar=data;$('#fAvatar').value=data}
+        else if(target.kind==='qr'){K.kefu.qr=data;$('#fQr').value=data}
+        markDirty(true);toast('图片已放好，记得保存');
+      };
+      img.onerror=function(){toast('这张图读不出来，换一张')};
+      img.src=rd.result;
+    };
+    rd.onerror=function(){toast('这张图读不出来，换一张')};
+    rd.readAsDataURL(f);
+  });
+
+  // ---------- 保存 ----------
+  function buildPayload(){
+    collectGoods();collectPlayers();
+    K.siteName=$('#fSite').value.trim()||K.siteName||T.name||'我的店';
+    K.avatar=$('#fAvatar').value.trim();
+    K.kefu=K.kefu||{};
+    K.kefu.notice=$('#fWx').value.trim();
+    K.kefu.qr=$('#fQr').value.trim();
+    K.kefu.workTime=$('#fTime').value.trim();
+    var txt=$('#fNotice').value.trim();
+    K.notice={enabled:!!txt,title:'本店公告',content:txt};
+    K.schema=1;K.banners=K.banners||[];
+    K.products=(K.products||[]).map(function(p,i){
+      var o=JSON.parse(JSON.stringify(p));
+      o.id=o.id||('p'+(i+1));o.price=Number(o.price)||0;o.oldPrice=Number(o.oldPrice)||0;
+      o.stock=o.stock===0?0:(Number(o.stock)||99);o.sales=Number(o.sales)||0;
+      o.status='off'===o.status?'off':'on';o.categoryId=o.categoryId||'c1';o.subCategoryId=o.subCategoryId||'';
+      return o;
+    });
+    K.players=(K.players||[]).map(function(p,i){
+      var o=JSON.parse(JSON.stringify(p));
+      o.id=o.id||('pl'+(i+1));o.nickname=o.nickname||('打手'+(i+1));o.giftPrice=Number(o.giftPrice)||0;
+      o.rating=Number(o.rating)||5;o.orders=Number(o.orders)||0;o.online=!!o.online;
+      return o;
+    });
+    K.updatedAt=nowStr();
+    return K;
+  }
+
+  $('#btnSave').onclick=function(){
+    var btn=this;btn.disabled=true;var old=btn.textContent;btn.textContent='保存中…';
+    var payload=buildPayload();
+    fetch(KV+'jm_t_'+encodeURIComponent(T.id),{
+      method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},
+      body:JSON.stringify(payload),cache:'no-store'
+    }).then(function(r){
+      if(!r.ok)throw new Error('http '+r.status);
+      markDirty(false);
+      toast('已上线，前台刷新就能看到');
+      $('#dashStats')&&renderDash();
+      btn.disabled=false;btn.textContent=old;
+    }).catch(function(){
+      btn.disabled=false;btn.textContent=old;
+      toast('保存失败，换个网络再点一次');
+    });
+  };
+
+  window.addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue=''}});
+
+  function copy(txt,okMsg){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){toast(okMsg)}).catch(function(){window.prompt('长按复制：',txt)});
+    }else window.prompt('长按复制：',txt);
+  }
+})();
+</script>
 </body>
 </html>
