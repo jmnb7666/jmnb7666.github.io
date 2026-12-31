@@ -2,9 +2,9 @@
    策略：页面/data 走「网络优先 + 2.6 秒超时回退缓存」；
    503/502 这类上游错误响应一律当作「没取到」（之前把 503 当成正常响应直接给了用户，
    所以会看到一段 upstream connect error 的死页面、点不动）。取不到时用缓存，没缓存则自动重试 3 次。 */
-const CACHE = 'jiumi-shell-v5';
+const CACHE = 'jiumi-shell-v6';
 const SHELL = ['./', './index.html', './admin.html', './tenant.html', './manifest.webmanifest', './app-icon.svg'];
-const NET_TIMEOUT = 1200;
+const NET_TIMEOUT = 6000;
 
 function keyOf(url) { return new Request(url.origin + url.pathname); }
 function timeout(ms) { return new Promise((res) => setTimeout(() => res(null), ms)); }
@@ -59,10 +59,13 @@ self.addEventListener('fetch', (e) => {
         return null;
       }).catch(() => null);
 
-      /* 只等网络真返回；真失败才回退缓存（不再因为"慢"给旧版） */
-      const r2 = await netP;
+      /* 网络优先，但只等 6 秒（data 4.5 秒）：超时且手里有缓存就先给缓存，
+         避免弱网下"一直转圈/白屏"；有缓存才允许超时回退，没缓存就继续等真结果。 */
+      const r2 = await Promise.race([netP, timeout(isDoc ? 6000 : 4500)]);
       if (r2) return r2;
       if (cached) return cached;
+      const r3 = await Promise.race([netP, timeout(15000)]);
+      if (r3) return r3;
       if (isDoc) return new Response(RETRY_HTML, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
       return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
     })());
