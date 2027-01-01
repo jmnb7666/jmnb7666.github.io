@@ -3797,6 +3797,7 @@ input:focus,textarea:focus,select:focus{
 .mempty{padding:26px 12px;text-align:center;color:#A9AEB8;font-size:13px;border-bottom:1px solid #F2F3F5}
 .mst{font-size:12px;background:#F2F3F5;color:#86909C;border-radius:4px;padding:2px 7px;white-space:nowrap}
 .mst.ok{background:#E8FFEA;color:#00A02B}
+.mst.bad{background:#FFECE8;color:#F53F3F}
 .mnote{color:#86909C}
 #mmMod .mcard{margin-bottom:16px}
 
@@ -4275,8 +4276,15 @@ input:focus,textarea:focus,select:focus{
     if(v===undefined||v===null||v==='') return '—';
     if(MONEY[k]===1) return money(v);
     if(k==='status'||k==='verify'||k==='seckillOn'||k==='top'){
-      var t=String(v), on=/^(on|正常|在售|已通过|已支付|已打款|启用|是|已认证|true)$/.test(t);
-      return '<span class="mst '+(on?'ok':'')+'">'+esc(t)+'</span>';
+      var t=String(v);
+      var CN={'approved':'已通过','pending':'待审核','rejected':'已拒绝','on':'在售','off':'下架',
+        'paid':'已支付','refunded':'已退款','normal':'正常','disabled':'已停用','active':'启用',
+        'done':'已完成','wait':'待处理','unpaid':'未打款','paidout':'已打款','verify':'已认证',
+        'verified':'已认证','unverified':'未认证','true':'是','false':'否','1':'是','0':'否'};
+      var txt=CN[t]||t;
+      var ok=/^(on|正常|在售|已通过|已支付|已打款|启用|已认证|已完成|是)$/.test(txt);
+      var bad=/^(已拒绝|已停用|下架|未认证|否|已退款)$/.test(txt);
+      return '<span class="mst '+(ok?'ok':(bad?'bad':''))+'">'+esc(txt)+'</span>';
     }
     if(k==='time'||k==='date'||k==='createdAt'||k==='verifiedAt'||k==='seckillEnd'||k==='last')
       return esc(String(v).slice(0,16));
