@@ -1,8 +1,8 @@
-/* 玖米电竞 · 桌面版（PWA）离线壳 v4
+/* 玖米电竞 · 桌面版（PWA）离线壳 v5
    策略：页面/data 走「网络优先 + 2.6 秒超时回退缓存」；
    503/502 这类上游错误响应一律当作「没取到」（之前把 503 当成正常响应直接给了用户，
    所以会看到一段 upstream connect error 的死页面、点不动）。取不到时用缓存，没缓存则自动重试 3 次。 */
-const CACHE = 'jiumi-shell-v23';
+const CACHE = 'jiumi-shell-v24';
 const SHELL = ['./', './index.html', './admin.html', './tenant.html', './manifest.webmanifest', './app-icon.svg'];
 const NET_TIMEOUT = 6000;
 
@@ -59,8 +59,6 @@ self.addEventListener('fetch', (e) => {
         return null;
       }).catch(() => null);
 
-      /* 网络优先，但只等 6 秒（data 4.5 秒）：超时且手里有缓存就先给缓存，
-         避免弱网下"一直转圈/白屏"；有缓存才允许超时回退，没缓存就继续等真结果。 */
       const r2 = await Promise.race([netP, timeout(isDoc ? 6000 : 4500)]);
       if (r2) return r2;
       if (cached) return cached;
@@ -75,7 +73,6 @@ self.addEventListener('fetch', (e) => {
   const isUpload = /\/img\/uploads\//.test(url.pathname);
 
   if (isUpload) {
-    /* 后台上传的图可能被同名覆盖，走网络优先，失败再用缓存 */
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const hit = await cache.match(keyOf(url));
