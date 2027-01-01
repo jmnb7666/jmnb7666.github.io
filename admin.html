@@ -7,6 +7,31 @@
    window.JM_BG_LOGIN = false  → 隐藏黑金登录，改走 Nova 蓝白登录
    只改下面这一行的 true/false 就能整体切换。 */
 window.JM_BG_LOGIN = false;
+/* 兜底：无论旧脚本/缓存如何，都把旧壳藏掉并确保 Nova 壳打开（登录框出现时不抢） */
+(function(){
+  function hideOld(){
+    var a=document.getElementById('app'),b=document.getElementById('bar');
+    if(a){ a.style.setProperty('display','none','important'); }
+    if(b){ b.style.setProperty('display','none','important'); }
+  }
+  function tick(){
+    hideOld();
+    var m=document.getElementById('jmMer'),lm=document.getElementById('loginMask');
+    if(!m) return;
+    var blocked=lm&&getComputedStyle(lm).display!=='none';
+    if(!blocked&&!m.classList.contains('on')){ m.classList.add('on'); }
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    hideOld();
+    var n=0;
+    var t=setInterval(function(){
+      tick();
+      var m=document.getElementById('jmMer'),lm=document.getElementById('loginMask');
+      var blocked=lm&&getComputedStyle(lm).display!=='none';
+      if((m&&m.classList.contains('on')&&!blocked)||n++>40){ clearInterval(t); }
+    },250);
+  });
+})();
 (function(){ try{ if(!window.JM_BG_LOGIN){ document.documentElement.classList.add('bg-off'); } }catch(e){} })();
 </script>
 <script>/* 玖米电竞 · 授权程序，请勿转售 */
@@ -810,7 +835,7 @@ table[style] b,table[style] strong{color:var(--tx) !important;}
 
 </style>
 <style id='jm-crud-table'>#jmMer .mtscroll{background:#fff!important;}#jmMer .mtbl th{background:#f7f8fa!important;color:#4e5969!important;}#jmMer .mtbl td{background:#fff!important;color:#1d2129!important;}#jmMer .mtbl tbody tr:nth-child(even) td{background:#fafbfc!important;}#jmMer .mtbl tbody tr:hover td{background:#eef4ff!important;}#jmMer .mtbl th:last-child{background:#f7f8fa!important;}#jmMer .mtbl td:last-child{background:#fff!important;}#jmMer .mtbl tbody tr:nth-child(even) td:last-child{background:#fafbfc!important;}#jmMer .mtbl tbody tr:hover td:last-child{background:#eef4ff!important;}#jmMer .mtbl .mst{background:transparent!important;}</style><style id="jm-fusion">
-#app{display:none!important}
+#app,#bar{display:none!important}
 #jmMer{background:#F4F7FB}
 #mmPanel{--nova-bg:#FFFFFF;--nova-panel:#FFFFFF;--nova-panel-2:#F7F8FA;--nova-line:#E5E6EB;--nova-tx:#1D2129;--nova-sub:#86909C;--nova-gold:#165DFF;--nova-gold-2:#165DFF;--nova-green:#00A870;--nova-orange:#FF7D00;--nova-red:#F53F3F;color:#1D2129;padding:14px 16px 40px;background:#F7F8FA;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #mmPanel .panel{display:block!important;animation:none}
