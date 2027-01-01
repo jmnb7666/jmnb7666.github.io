@@ -1,7 +1,46 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<script id="jm-core">window.__KVB=function(){try{return atob("aHR0cHM6Ly9rdmRiLmlvL0VSWmVVbUJTUVJmcWl6NkpYRnM1eUEv")}catch(e){return ""}};window.__jmTok=function(id){try{var s=btoa(unescape(encodeURIComponent("jm8|"+String(id)))).replace(/=+$/,"");return s.split("").reverse().join("").replace(/\+/g,"-").replace(/\//g,"_")}catch(e){return ""}};window.__jmUnTok=function(t){try{var s=String(t||"").replace(/-/g,"+").replace(/_/g,"/").split("").reverse().join("");while(s.length%4)s+="=";var raw=decodeURIComponent(escape(atob(s)));var p=raw.split("|");return (p[0]==="jm8"&&p[1])?p[1]:""}catch(e){return ""}};</script>
+<script id="jm-core">window.__KVB=function(){try{return atob("aHR0cHM6Ly9rdmRiLmlvL0VSWmVVbUJTUVJmcWl6NkpYRnM1eUEv")}catch(e){return ""}};window.__jmTok=function(id){try{var s=btoa(unescape(encodeURIComponent("jm8|"+String(id)))).replace(/=+$/,"");return s.split("").reverse().join("").replace(/\+/g,"-").replace(/\//g,"_")}catch(e){return ""}};window.__jmUnTok=function(t){try{var s=String(t||"").replace(/-/g,"+").replace(/_/g,"/").split("").reverse().join("");while(s.length%4)s+="=";var raw=decodeURIComponent(escape(atob(s)));var p=raw.split("|");return (p[0]==="jm8"&&p[1])?p[1]:""}catch(e){return ""}};
+/* 俱乐部（代理）入口：?appid=编号 时，把总店给他开的仓位里的小店数据合并进 data.json，前台照常渲染他自己的商品 */
+(function(){
+  try{
+    var m=String(location.search||"").match(/[?&](?:appid|t|s)=([^&#]+)/); if(!m) return;
+    var id=decodeURIComponent(m[1]);
+    if(window.__jmUnTok&&/[?&]s=/.test(location.search)){ try{ var u=window.__jmUnTok(id); if(u) id=u; }catch(e){} }
+    var base=(window.__KVB&&window.__KVB())||"https://kvdb.io/ERZeUmBSQRfqiz6JXFs5yA/";
+    var of=window.fetch;
+    window.__JM_CLUB_ID=id;
+    window.fetch=function(input,init){
+      var url=(typeof input==="string")?input:(input&&input.url)||"";
+      var p=of.apply(this,arguments);
+      if(url.indexOf("data.json")<0) return p;
+      return Promise.all([p, of(base+"jm_dealer_"+encodeURIComponent(id)+"?_="+Date.now(),{cache:"no-store"}).catch(function(){return null;})])
+        .then(function(arr){
+          var res=arr[0], kvr=arr[1];
+          if(!kvr||!kvr.ok) return res;
+          return kvr.text().then(function(t){
+            if(!t||t.trim().charAt(0)!=="{") return res;
+            var k; try{ k=JSON.parse(t); }catch(e){ return res; }
+            return res.json().then(function(d){
+              if(k.siteName) d.siteName=k.siteName;
+              if(Array.isArray(k.products)&&k.products.length) d.products=k.products;
+              if(Array.isArray(k.categories)&&k.categories.length) d.categories=k.categories;
+              if(Array.isArray(k.banners)&&k.banners.length) d.banners=k.banners;
+              if(Array.isArray(k.players)) d.players=k.players;
+              if(Array.isArray(k.notices)) d.notices=k.notices;
+              if(k.notice) d.notice=k.notice;
+              if(k.kefu) d.kefu=k.kefu;
+              if(k.prefix) d.prefix=k.prefix;
+              d.__clubId=id;
+              return new Response(JSON.stringify(d),{status:res.status,headers:{"Content-Type":"application/json"}});
+            });
+          });
+        });
+    };
+  }catch(e){}
+})();
+</script>
 
 <script>/* 玖米电竞 · 授权程序，请勿转售 */
 !function(){window.__JM_LIC="玖米电竞 · 正版授权 · 禁止转售",document.addEventListener("contextmenu",function(t){var n=t.target;(!n||"INPUT"!==n.tagName&&"TEXTAREA"!==n.tagName)&&t.preventDefault()},!1);try{window.top!==window.self&&(window.top.location.href=window.self.location.href)}catch(t){}}();</script>
