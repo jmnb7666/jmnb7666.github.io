@@ -1972,5 +1972,16 @@ window.__jmTenantKv = function (r, id) {
   document.addEventListener("visibilitychange",function(){if(!document.hidden)run();});
 })();
 </script>
+
+<style id="jm-v8-navblue">
+/* 电脑端左侧菜单：选中/点击态改蓝（手机端底部栏不动） */
+@media (min-width:900px) and (orientation:landscape){
+  .tabbar .ti.on{background:rgba(37,99,235,.12)!important;color:#2563EB!important;font-weight:800!important}
+  .tabbar .ti.on svg{color:#2563EB!important;stroke:currentColor!important}
+  .tabbar .ti.on::before{background:linear-gradient(90deg,#3B82F6,#60A5FA)!important;box-shadow:0 0 12px rgba(37,99,235,.55)!important}
+  .tabbar .ti:active{background:rgba(37,99,235,.16)!important;color:#1D4ED8!important}
+  .tabbar .ti:active svg{color:#1D4ED8!important;stroke:currentColor!important}
+}
+</style>
 </body>
 </html>
