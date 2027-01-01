@@ -1,0 +1,45 @@
+name: apply-admin
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/apply-admin.trigger'
+concurrency:
+  group: jm-apply-admin
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: fetch admin from trigger url
+        run: |
+          URL=$(head -n1 scripts/apply-admin.trigger | tr -d '\r\n ')
+          case "$URL" in http*) ;; *) echo "bad url: $URL"; exit 1;; esac
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o admin.html.tmp "$URL"
+          test -s admin.html.tmp
+          test $(wc -c < admin.html.tmp) -gt 200000
+          head -c 200 admin.html.tmp | grep -qi '<!doctype'
+          grep -q 'nova-refined' admin.html.tmp
+          mv admin.html.tmp admin.html
+          ls -l admin.html
+      - name: bump sw cache
+        run: |
+          sed -i -E 's/jiumi-shell-v[0-9]+/jiumi-shell-v9/g' sw.js
+          grep -m1 'const CACHE' sw.js
+      - name: commit
+        run: |
+          git config user.name "jiumi"
+          git config user.email "jiumi@users.noreply.github.com"
+          git add -A admin.html sw.js
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "后台换用 NOVA 融合界面（玖米龙形头像 + 精修视觉）"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push && break || sleep 3
+          done
