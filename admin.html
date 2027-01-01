@@ -4463,6 +4463,7 @@ input:focus,textarea:focus,select:focus{
     if(d<=7) return {k:'soon',label:'还剩 '+d+' 天',cls:'warn',days:d};
     return {k:'active',label:'生效中 · 还剩 '+d+' 天',cls:'ok',days:d};
   }
+  function jmDLPwd(){ var p=''; for(var i=0;i<6;i++) p+=String(Math.floor(Math.random()*10)); return p; }
   function jmDLUrl(t){ return 'https://jmnb7666.github.io/dealer.html?d='+encodeURIComponent((t&&t.id)||''); }
   function jmDLYmd(dt){function p(n){return String(n).padStart(2,'0');}return dt.getFullYear()+'-'+p(dt.getMonth()+1)+'-'+p(dt.getDate());}
   function jmDLAddMonth(base,n){
@@ -4514,10 +4515,15 @@ input:focus,textarea:focus,select:focus{
         +'<div class="hint">期限：'+esc(String(t.startDate||'—').slice(0,10))+' → <b style="color:#1D2129">'+esc(String(t.endDate||'未设置').slice(0,10))+'</b> · 剩余 '+left+' · 售价 '+esc(t.price?('¥'+t.price):'—')+'</div>'
         +'</div></div>'
         +'<div style="margin-top:10px;background:#F7F8FA;border:1px solid #E5E6EB;border-radius:8px;padding:8px 10px;font-size:12px;color:#4E5969;word-break:break-all">'+esc(url)+'</div>'
+        +'<div style="margin-top:8px;background:#F2F7FF;border:1px solid #D6E4FF;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#1D2129">'
+        +'登录商户编号：<b>'+esc(t.id||'—')+'</b> &nbsp; 密码：<b>'+esc(t.pwd||'（未设，点下面「重置密码」）')+'</b>'
+        +'<div class="hint" style="margin-top:3px">他打开链接后用这两样登录，数据存在总店给他开的独立仓位，总店看不到他的订单。</div></div>'
         +'<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px">'
         +'<button class="mm-back" data-dlact="copyurl" data-i="'+i+'" style="margin:0">复制他的后台链接</button>'
         +'<button class="mm-back" data-dlact="open" data-i="'+i+'" style="margin:0">打开看看</button>'
         +'<button class="mm-back" data-dlact="copytxt" data-i="'+i+'" style="margin:0">复制交付文案</button>'
+        +'<button class="mm-back" data-dlact="copyacc" data-i="'+i+'" style="margin:0">复制登录信息</button>'
+        +'<button class="mm-back" data-dlact="newpwd" data-i="'+i+'" style="margin:0">重置密码</button>'
         +'<button class="mm-back" data-dlact="renew1" data-i="'+i+'" style="margin:0">续 1 个月</button>'
         +'<button class="mm-back" data-dlact="renew12" data-i="'+i+'" style="margin:0">续 1 年</button>'
         +'<button class="mm-back" data-dlact="toggle" data-i="'+i+'" style="margin:0">'+(String(t.status||'生效')==='停用'?'恢复启用':'手动停用')+'</button>'
@@ -4548,7 +4554,7 @@ input:focus,textarea:focus,select:focus{
       if(el.id==='dlAdd'){
         var now=new Date(); now.setHours(0,0,0,0);
         var end=jmDLAddMonth(now,1);
-        arr().unshift({id:'DL'+String(Date.now()).slice(-6),name:'新代理',clubName:'',contact:'',phone:'',
+        arr().unshift({id:'DL'+String(Date.now()).slice(-6),pwd:jmDLPwd(),name:'新代理',clubName:'',contact:'',phone:'',
           startDate:jmDLYmd(now),endDate:jmDLYmd(end),price:'',status:'生效',note:''});
         if(typeof markDirty==='function') markDirty();
         goMod('代理卖程序');
@@ -4558,10 +4564,12 @@ input:focus,textarea:focus,select:focus{
       var i=Number(el.getAttribute('data-i')); var t=arr()[i]; if(!t) return;
       var act=el.getAttribute('data-dlact');
       if(act==='copyurl'){ copyPlain(jmDLUrl(t),'他的后台链接已复制'); }
+      else if(act==='copyacc'){ copyPlain('商户编号：'+(t.id||'')+'\n登录密码：'+(t.pwd||'(还没设，点「重置密码」生成)')+'\n后台地址：'+jmDLUrl(t),'登录信息已复制'); }
+      else if(act==='newpwd'){ t.pwd=jmDLPwd(); if(typeof markDirty==='function') markDirty(); goMod('代理卖程序'); toast('新密码 '+t.pwd+'，记得保存并发布后再发给他'); }
       else if(act==='open'){ window.open(jmDLUrl(t),'_blank'); }
       else if(act==='copytxt'){
         var st=jmDLStatus(t);
-        copyPlain('【玖米网络科技 · 代理版程序交付】\n代理商编号：'+(t.id||'')+'\n客户：'+(t.name||'')+'\n俱乐部：'+(t.clubName||'（他自定）')+'\n后台地址：'+jmDLUrl(t)+'\n授权期限：'+String(t.startDate||'').slice(0,10)+' 至 '+String(t.endDate||'').slice(0,10)+'\n\n说明：\n1. 这个后台跟总店一模一样，菜单齐全，商品、打手、订单、资金都归他自己管；\n2. 期限之内他的俱乐部与总店没有任何关系，总店不碰他的数据；\n3. 他上架商品、招打手都不需要总店审核；\n4. 到期后他的俱乐部会自动下架，前台显示已下架，续费后他点一下就重新上架；\n5. 他的后台没有「代理卖程序」入口，所以不能转卖程序。','交付文案已复制');
+        copyPlain('【玖米网络科技 · 代理版程序交付】\n商户编号：'+(t.id||'')+'\n登录密码：'+(t.pwd||'')+'\n客户：'+(t.name||'')+'\n俱乐部：'+(t.clubName||'（他自定）')+'\n后台地址：'+jmDLUrl(t)+'\n授权期限：'+String(t.startDate||'').slice(0,10)+' 至 '+String(t.endDate||'').slice(0,10)+'\n\n说明：\n1. 这个后台跟总店一模一样，菜单齐全，商品、打手、订单、资金都归他自己管；\n2. 期限之内他的俱乐部与总店没有任何关系，总店不碰他的数据；\n3. 他上架商品、招打手都不需要总店审核；\n4. 到期后他的俱乐部会自动下架，前台显示已下架，续费后他点一下就重新上架；\n5. 他的后台没有「代理卖程序」入口，所以不能转卖程序。','交付文案已复制');
       }
       else if(act==='renew1'||act==='renew12'){
         var nx=jmDLRenew(t, act==='renew1'?1:12);
