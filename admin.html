@@ -3081,6 +3081,20 @@ html.bg-off .mask#loginMask .login .btn.ghost{background:#fff!important;border:1
 
 #jmMer .mm-ava{overflow:hidden;padding:0!important}
 #jmMer .mm-ava img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+
+#jmUpUrl,.mup input{background:#fff!important;color:#1D2129!important;border:1px solid #E5E6EB!important;box-shadow:none!important}
+#jmUpUrl{font-family:ui-monospace,Menlo,monospace!important}
+
+#mmPanel .stat,#mmPanel .stat.hl{background-image:none!important;background:#fff!important;border:1px solid #E5E6EB!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(22,93,255,.06)!important}
+#mmPanel .stat.hl{border-color:#BFD4FF!important;background:#F7FAFF!important}
+#mmPanel .stat .l,#mmPanel .stat.hl .l{color:#86909C!important}
+#mmPanel .stat .v,#mmPanel .stat.hl .v{color:#1D2129!important}
+#mmPanel .stat.hl .v{color:#165DFF!important}
+
+#mmPanel .stat b,#mmPanel .a6 b,#mmPanel .kpi b{color:#1D2129!important}
+#mmPanel .stat.hl b{color:#165DFF!important}
+#mmPanel .stat span,#mmPanel .a6 span,#mmPanel .kpi span{color:#86909C!important}
+#mmPanel .stats,#mmPanel .ana6{gap:10px!important}
 </style>
 
 <style id="nova-refined">
@@ -4345,7 +4359,7 @@ input:focus,textarea:focus,select:focus{
   '切片投稿':{a:'videos',tab:'videos',d:'切片视频投稿与审核',cols:[['标题','title'],['作者','author'],['状态','status']]},
   '操作日志':{a:null,tab:'data',d:'员工操作日志在后台数据页查看'},
   'API 请求统计':{a:null,tab:'data',d:'接口调用与请求量统计在后台数据页'},
-  'OSS图片':{a:null,tab:'base',d:'图片上传与图床配置在后台设置里'},
+  'OSS图片':{a:null,tab:null,custom:'upload',d:'图片直接传到仓库 img/ 目录，返回可用链接，可复制到轮播、二维码、头像等任意位置'},
   '菜单配置':{a:'meicons',tab:'meicons',d:'我的页面图标与菜单',cols:[['键','key'],['名称','name']]},
   '权限管理':{a:'roles',tab:'roles',d:'角色权限矩阵',cols:[['角色','name'],['人数','count'],['说明','desc']]},
   '角色管理':{a:'roles',tab:'roles',d:'角色与权限编排',cols:[['角色','name'],['人数','count'],['说明','desc']]},
@@ -4478,6 +4492,66 @@ input:focus,textarea:focus,select:focus{
     var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=jmCtx.name+'.csv';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
   }
+
+  function jmUploadHtml(){
+    return '<section class="mcard"><div class="mcard-h"><i class="hi">+</i>图片上传</div>'
+      +'<div class="mcard-desc">选一张图片，上传到仓库 img/ 目录，马上给你一个能用的链接。'
+      +'链接可以粘到轮播图、客服二维码、头像、商品图这些地方。</div>'
+      +'<div class="mup" id="jmUp" style="border:1px dashed #C9CDD4;border-radius:10px;padding:18px;text-align:center;background:#F7F8FA">'
+      +'<input type="file" id="jmUpFile" accept="image/*" style="display:none">'
+      +'<button class="mbtn primary" id="jmUpPick">选择图片</button>'
+      +'<div style="font-size:12px;color:#86909C;margin-top:8px">建议先压缩到 500KB 以内，传大图会慢</div></div>'
+      +'<div id="jmUpPrev" style="display:none;margin-top:12px;display:none"><img style="max-width:100%;border-radius:10px;border:1px solid #E5E6EB" alt="预览"></div>'
+      +'<div id="jmUpOut" style="display:none;margin-top:12px">'
+      +'<div style="font-size:12px;color:#86909C;margin-bottom:6px">图片链接（点一下全选，可直接复制）</div>'
+      +'<input id="jmUpUrl" class="jin" readonly style="width:100%;padding:10px;border:1px solid #E5E6EB;border-radius:8px;background:#fff;font-size:13px">'
+      +'<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'
+      +'<button class="mbtn primary" id="jmUpCopy">复制链接</button>'
+      +'<button class="mbtn" id="jmUpOpen">打开看看</button>'
+      +'<button class="mbtn" id="jmUpAgain">再传一张</button></div></div>'
+      +'<div class="mnote" style="margin-top:12px">传上去的图会出现在仓库 img/ 里，文件名带时间戳，不会覆盖你原来的图。删图去 GitHub 里删就行。</div>'
+      +'</section>';
+  }
+  function jmBindUpload(){
+    var pick=document.getElementById('jmUpPick'),fi=document.getElementById('jmUpFile');
+    if(!pick||!fi) return;
+    pick.addEventListener('click',function(){ fi.click(); });
+    fi.addEventListener('change',function(){
+      var f=fi.files&&fi.files[0]; if(!f) return;
+      if(f.size>8*1024*1024){ toast('图片太大（超过 8MB），先压一下'); return; }
+      var fr=new FileReader();
+      fr.onload=function(){
+        var prev=document.getElementById('jmUpPrev');
+        prev.style.display='block'; prev.innerHTML='<img src="'+fr.result+'" style="max-width:100%;border-radius:10px;border:1px solid #E5E6EB" alt="预览">';
+        var tk=jmToken(); if(!tk){ toast('请先在主后台粘贴访问令牌'); return; }
+        var ext=(f.name.split('.').pop()||'png').toLowerCase(); if(['jpg','jpeg','png','gif','webp','svg'].indexOf(ext)<0) ext='png';
+        var name='img/u'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+'.'+ext;
+        var base64=String(fr.result).split(',')[1]||'';
+        pick.disabled=true; pick.textContent='上传中…';
+        var got=function(url){
+          pick.disabled=false; pick.textContent='选择图片';
+          var out=document.getElementById('jmUpOut'), inp=document.getElementById('jmUpUrl');
+          out.style.display='block'; inp.value=url; inp.select();
+          toast('已上传，链接已就绪');
+        };
+        var api='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+name;
+        fetch(api,{method:'PUT',headers:{Authorization:'Bearer '+tk,Accept:'application/vnd.github+json','Content-Type':'application/json'},
+          body:JSON.stringify({message:'upload image '+name,content:base64,branch:BRANCH})})
+        .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,status:r.status,j:j}; }); })
+        .then(function(x){
+          if(x.ok&&x.j&&x.j.content){ got(x.j.content.download_url||('https://'+OWNER+'.github.io/'+name)); return; }
+          if(x.status===422){ toast('同名文件已存在，换个文件名再传'); }
+          else { toast('上传失败：'+((x.j&&x.j.message)||x.status)); }
+          pick.disabled=false; pick.textContent='选择图片';
+        }).catch(function(e){ toast('上传失败：'+e.message); pick.disabled=false; pick.textContent='选择图片'; });
+      };
+      fr.readAsDataURL(f);
+    });
+    var c=document.getElementById('jmUpCopy');
+    if(c) c.addEventListener('click',function(){ var i=document.getElementById('jmUpUrl'); i.select(); if(navigator.clipboard) navigator.clipboard.writeText(i.value); toast('已复制'); });
+    var o=document.getElementById('jmUpOpen'); if(o) o.addEventListener('click',function(){ window.open(document.getElementById('jmUpUrl').value,'_blank'); });
+    var a=document.getElementById('jmUpAgain'); if(a) a.addEventListener('click',function(){ document.getElementById('jmUpOut').style.display='none'; document.getElementById('jmUpFile').value=''; });
+  }
   function jmToken(){return (typeof token!=='undefined'&&token&&token.length>20)?token:(localStorage.getItem('jm_admin_token')||'');}
   function jmCommit(){
     var tk=jmToken();
@@ -4503,6 +4577,26 @@ input:focus,textarea:focus,select:focus{
       if(btn){btn.disabled=false;btn.textContent='保存并发布';}
     });
   }
+  function jmUnDark(root){
+    if(!root||!root.querySelectorAll) return;
+    root.querySelectorAll('*').forEach(function(e){
+      try{
+        var cs=getComputedStyle(e), bi=cs.backgroundImage||'';
+        if(bi.indexOf('gradient')<0) return;
+        var m=bi.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+        if(!m) return;
+        var r=+m[1],g=+m[2],b=+m[3];
+        if(r<70&&g<70&&b<80){
+          e.style.backgroundImage='none';
+          if(!e.style.backgroundColor||getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)') e.style.backgroundColor='#fff';
+          e.style.color=e.style.color||'#1D2129';
+        }
+      }catch(x){}
+    });
+  }
+  function mmStash(boxEl){ if(!boxEl) return; var st=document.getElementById('mmStash');
+    if(!st){ st=document.createElement('div'); st.id='mmStash'; st.style.display='none'; document.body.appendChild(st); }
+    while(boxEl.firstChild){ st.appendChild(boxEl.firstChild); } }
   function goMod(name){
     var home=document.getElementById('mmHome'),mod=document.getElementById('mmMod');
     var c=box.querySelector('.mm-content');if(c)c.scrollTop=0;
@@ -4511,13 +4605,19 @@ input:focus,textarea:focus,select:focus{
     var m=MODS[name];
     if(!name||name==='商户工作台'||m===undefined||m===null){
       home.style.display='';mod.style.display='none';mod.innerHTML='';
-      var pc0=document.getElementById('mmPanel');if(pc0){pc0.style.display='none';pc0.innerHTML='';}
+      var pc0=document.getElementById('mmPanel');if(pc0){pc0.style.display='none';mmStash(pc0);}
       return;
     }
     home.style.display='none';mod.style.display='';
     if(!D){
       mod.innerHTML='<section class="mcard"><div class="mempty" style="border:1px dashed #E5E6EB;border-radius:8px">正在读取数据…</div></section>';
       loadData().then(function(){if(document.getElementById('mmMod').style.display!=='none')goMod(name);});
+      return;
+    }
+    if(m.custom==='upload'){
+      var pcu=document.getElementById('mmPanel'); if(pcu){ pcu.style.display='none'; mmStash(pcu); }
+      mod.innerHTML=jmUploadHtml();
+      jmBindUpload();
       return;
     }
     var arr=(m.a&&D&&Array.isArray(D[m.a]))?D[m.a]:[];
@@ -4528,11 +4628,11 @@ input:focus,textarea:focus,select:focus{
     if(pel&&m.settings!==0){
       home.style.display='none';mod.style.display='none';mod.innerHTML='';
       if(typeof window.__go==='function'){try{window.__go(m.tab);}catch(e){}}
-      pc.style.display='';pc.innerHTML='';pc.appendChild(pel);
+      pc.style.display='';mmStash(pc);pc.appendChild(pel);jmUnDark(pel);
       pel.classList.add('active');pel.style.display='block';
       pc.scrollTop=0;return;
     }
-    if(pc){pc.style.display='none';pc.innerHTML='';}
+    if(pc){pc.style.display='none';mmStash(pc);}
     var h='<section class="mcard"><div class="mcard-h"><i class="hi">'+ICO_DOC+'</i>'+esc(name)+'</div>'
       +'<div class="mcard-desc">'+esc(m.d||'')+(m.a?'':'<br><span class="mnote">该模块的表单与开关在你自己的后台里，点下方按钮直达。</span>')+'</div>';
     if(m.a&&m.cols){
