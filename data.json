@@ -838,7 +838,7 @@
     "img": "img/uploads/jm-pop.jpg",
     "btn": "确认",
     "link": "",
-    "updatedAt": 1798761134002
+    "updatedAt": 1798821153690
   },
   "categories": [
     {
@@ -913,5 +913,20 @@
   "staffBills": [],
   "feedback": [],
   "inbox": [],
-  "replies": []
+  "replies": [],
+  "dealers": [
+    {
+      "id": "DL150693",
+      "pwd": "861081",
+      "name": "新代理",
+      "clubName": "",
+      "contact": "",
+      "phone": "",
+      "startDate": "2027-01-02",
+      "endDate": "2027-02-02",
+      "price": "",
+      "status": "生效",
+      "note": ""
+    }
+  ]
 }
