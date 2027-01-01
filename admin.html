@@ -801,7 +801,41 @@ table[style] b,table[style] strong{color:var(--tx) !important;}
 }
 
 </style>
-<style id='jm-crud-table'>#jmMer .mtscroll{background:#fff!important;}#jmMer .mtbl th{background:#f7f8fa!important;color:#4e5969!important;}#jmMer .mtbl td{background:#fff!important;color:#1d2129!important;}#jmMer .mtbl tbody tr:nth-child(even) td{background:#fafbfc!important;}#jmMer .mtbl tbody tr:hover td{background:#eef4ff!important;}#jmMer .mtbl th:last-child{background:#f7f8fa!important;}#jmMer .mtbl td:last-child{background:#fff!important;}#jmMer .mtbl tbody tr:nth-child(even) td:last-child{background:#fafbfc!important;}#jmMer .mtbl tbody tr:hover td:last-child{background:#eef4ff!important;}#jmMer .mtbl .mst{background:transparent!important;}</style></head>
+<style id='jm-crud-table'>#jmMer .mtscroll{background:#fff!important;}#jmMer .mtbl th{background:#f7f8fa!important;color:#4e5969!important;}#jmMer .mtbl td{background:#fff!important;color:#1d2129!important;}#jmMer .mtbl tbody tr:nth-child(even) td{background:#fafbfc!important;}#jmMer .mtbl tbody tr:hover td{background:#eef4ff!important;}#jmMer .mtbl th:last-child{background:#f7f8fa!important;}#jmMer .mtbl td:last-child{background:#fff!important;}#jmMer .mtbl tbody tr:nth-child(even) td:last-child{background:#fafbfc!important;}#jmMer .mtbl tbody tr:hover td:last-child{background:#eef4ff!important;}#jmMer .mtbl .mst{background:transparent!important;}</style><style id="jm-fusion">
+#app{display:none!important}
+#jmMer{background:#F4F7FB}
+#mmPanel{--nova-bg:#FFFFFF;--nova-panel:#FFFFFF;--nova-panel-2:#F7F8FA;--nova-line:#E5E6EB;--nova-tx:#1D2129;--nova-sub:#86909C;--nova-gold:#165DFF;--nova-gold-2:#165DFF;--nova-green:#00A870;--nova-orange:#FF7D00;--nova-red:#F53F3F;color:#1D2129;padding:14px 16px 40px;background:#F7F8FA;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#mmPanel .panel{display:block!important;animation:none}
+#mmPanel .item{background-image:none!important;background:#fff!important;border:1px solid #E5E6EB!important;border-radius:10px!important}
+#mmPanel .item .hd{background-image:none!important;background:#F7F8FA!important;border-radius:8px!important}
+#mmPanel .kvs,#mmPanel .kv,#mmPanel .card,#mmPanel .bd,#mmPanel .row,#mmPanel .mc{background-image:none!important}
+#mmPanel .kvs{background:#fff!important;border:1px solid #E5E6EB!important;border-radius:10px!important}
+#mmPanel .kv{border-color:#E5E6EB!important}
+#mmPanel .phead b{color:#1D2129!important;font-size:17px!important}
+#mmPanel .phead span{color:#86909C!important}
+#mmPanel .card{background:#fff!important;border:1px solid #E5E6EB!important;border-radius:12px!important;
+  box-shadow:0 1px 2px rgba(17,24,39,.04)!important;color:#1D2129!important;padding:16px!important;margin-bottom:12px!important}
+#mmPanel .card h2{color:#1D2129!important;font-size:15px!important;font-weight:700!important}
+#mmPanel .hint,#mmPanel p,#mmPanel .f label{color:#86909C!important}
+#mmPanel .f label{font-size:12.5px!important}
+#mmPanel input,#mmPanel textarea,#mmPanel select{background:#fff!important;color:#1D2129!important;
+  border:1px solid #E5E6EB!important;border-radius:8px!important}
+#mmPanel input::placeholder,#mmPanel textarea::placeholder{color:#A9AEB8!important}
+#mmPanel .btn{background:#fff!important;border:1px solid #E5E6EB!important;color:#4E5969!important;border-radius:8px!important}
+#mmPanel .btn:hover{border-color:#C9CDD4!important}
+#mmPanel .btn.red,#mmPanel .btn.primary,#mmPanel .btn.blue{background:#165DFF!important;border-color:#165DFF!important;color:#fff!important}
+#mmPanel .btn.ghost{background:#F7F8FA!important;color:#4E5969!important}
+#mmPanel table th{background:#F7F8FA!important;color:#4E5969!important;font-weight:600!important}
+#mmPanel table td{background:#fff!important;color:#1D2129!important}
+#mmPanel .kvs,.mm-sec{border-color:#E5E6EB!important}
+#mmPanel .kv{border-color:#E5E6EB!important}
+#mmPanel .kv span{color:#86909C!important}
+#mmPanel .kv b{color:#1D2129!important}
+#mmPanel a{color:#165DFF!important}
+#mmPanel code,#mmPanel .kbd{background:#F2F3F5!important;color:#4E5969!important}
+#mmPanel .mask{position:fixed}
+@media(max-width:900px){#mmPanel{padding:12px 12px 32px}}
+</style></head>
 <body>
 <div id="boot" style="position:fixed;inset:0;z-index:999;background:#f7f8fb;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;font:14px/1.7 -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif;color:#6b7280;padding:24px;text-align:center">
   <div style="width:30px;height:30px;border-radius:50%;border:3px solid #e7e9ee;border-top-color:#E23A2A;animation:bsp 1s linear infinite"></div>
@@ -3868,7 +3902,7 @@ input:focus,textarea:focus,select:focus{
             <div><div class="nm">玖米电竞</div><div class="sb">店主</div></div>
             <div style="color:#86909C;font-size:11px">▾</div>
           </div>
-          <button class="mm-back" id="mmExit">返回后台</button>
+          <button class="mm-back" id="mmSave" style="background:#165DFF;border-color:#165DFF;color:#fff;font-weight:700">保存并发布</button>
         </div>
       </div>
       <div class="mm-tabs">
@@ -4035,6 +4069,7 @@ input:focus,textarea:focus,select:focus{
 
       </div>
       <div id="mmMod" style="display:none"></div>
+      <div id="mmPanel" style="display:none"></div>
     </main>
   </div>
 </div>
@@ -4050,13 +4085,33 @@ input:focus,textarea:focus,select:focus{
     var c=box.querySelector('.mm-content'); if(c) c.scrollTop=0; }
   function close(){ box.classList.remove('on'); document.body.style.overflow=''; }
   window.__jmMerOpen=open; window.__jmMerClose=close;
+  (function(){
+    function enter(){ try{ if(!box.classList.contains('on')) open(); }catch(e){} }
+    var app=document.getElementById('app');
+    if(app&&window.MutationObserver){
+      new MutationObserver(function(){
+        var lm=document.getElementById('loginMask');
+        var blocked=lm&&getComputedStyle(lm).display!=='none';
+        if(app.style.display!=='none'&&!blocked) enter();
+      }).observe(app,{attributes:true,attributeFilter:['style']});
+    }
+    setTimeout(function(){
+      var lm=document.getElementById('loginMask');
+      var blocked=lm&&getComputedStyle(lm).display!=='none';
+      if(!blocked) enter();
+    },900);
+  })();
 
   document.addEventListener('click',function(e){
     var a=e.target.closest&&e.target.closest('.ditem[data-tab="merchant"]');
     if(a){ e.preventDefault(); e.stopPropagation(); open(); }
   },true);
 
-  box.querySelector('#mmExit').addEventListener('click',close);
+  var mmSave=box.querySelector('#mmSave');
+  if(mmSave)mmSave.addEventListener('click',function(){
+    try{ if(typeof save==='function'){ save(); mmSave.textContent='发布中…'; setTimeout(function(){mmSave.textContent='保存并发布';},1600);} }
+    catch(e){ toast('保存失败：'+(e.message||e)); }
+  });
   box.querySelector('#mmBurger').addEventListener('click',function(){
     if(window.matchMedia('(max-width:900px)').matches) box.classList.toggle('mside');
     else { var s=box.querySelector('.mm-side'); s.style.display = s.style.display==='none'?'':'none'; }
@@ -4431,7 +4486,9 @@ input:focus,textarea:focus,select:focus{
     if(window.matchMedia('(max-width:900px)').matches)box.classList.remove('mside');
     var m=MODS[name];
     if(!name||name==='商户工作台'||m===undefined||m===null){
-      home.style.display='';mod.style.display='none';mod.innerHTML='';return;
+      home.style.display='';mod.style.display='none';mod.innerHTML='';
+      var pc0=document.getElementById('mmPanel');if(pc0){pc0.style.display='none';pc0.innerHTML='';}
+      return;
     }
     home.style.display='none';mod.style.display='';
     if(!D){
@@ -4442,6 +4499,16 @@ input:focus,textarea:focus,select:focus{
     var arr=(m.a&&D&&Array.isArray(D[m.a]))?D[m.a]:[];
     if(m.onlyRefund)arr=arr.filter(isRefund);
     jmCtx={name:name,m:m,arr:arr,kw:''};
+    var pc=document.getElementById('mmPanel');
+    var pel=m.tab?document.querySelector('[data-panel="'+m.tab+'"]'):null;
+    if(pel&&m.settings!==0){
+      home.style.display='none';mod.style.display='none';mod.innerHTML='';
+      if(typeof window.__go==='function'){try{window.__go(m.tab);}catch(e){}}
+      pc.style.display='';pc.innerHTML='';pc.appendChild(pel);
+      pel.classList.add('active');pel.style.display='block';
+      pc.scrollTop=0;return;
+    }
+    if(pc){pc.style.display='none';pc.innerHTML='';}
     var h='<section class="mcard"><div class="mcard-h"><i class="hi">'+ICO_DOC+'</i>'+esc(name)+'</div>'
       +'<div class="mcard-desc">'+esc(m.d||'')+(m.a?'':'<br><span class="mnote">该模块的表单与开关在你自己的后台里，点下方按钮直达。</span>')+'</div>';
     if(m.a&&m.cols){
