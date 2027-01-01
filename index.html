@@ -2127,5 +2127,99 @@ window.__jmTenantKv = function (r, id) {
   window.__jmSyncSideUser=sync;
 })();
 </script>
+<style id="jm-v11-blueclick">
+/* ================= v11：所有可点/切换控件 → 蓝色交互态 ================= */
+:root{--jmb:#2563EB;--jmb-d:#1D4ED8;--jmb-l:#3B82F6;--jmb-soft:rgba(37,99,235,.10);--jmb-line:rgba(37,99,235,.45)}
+
+/* ---------- 1. 切换类：选中态统一蓝色实心 ---------- */
+.tabs .tab.on,
+.chip.on,
+.cat-rail .ri.on,
+.paych.on,
+.tag.on,
+.pfc.on,
+.pko.on,
+.sortrow .chip.on,
+.filterbar .chip.on,
+.quick .chip.on,
+[aria-selected="true"]{
+  background:linear-gradient(135deg,#3B82F6 0%,#1D4ED8 100%)!important;
+  color:#fff!important;
+  border-color:rgba(147,197,253,.55)!important;
+  box-shadow:0 6px 16px rgba(37,99,235,.28),inset 0 1px 0 rgba(255,255,255,.32)!important;
+  font-weight:700!important;
+}
+.cat-rail .ri.on::before{background:linear-gradient(180deg,#3B82F6,#1D4ED8)!important;box-shadow:0 0 10px rgba(37,99,235,.45)!important}
+.cat-rail .ri.on svg,.chip.on svg,.tabs .tab.on svg{color:#fff!important;stroke:currentColor!important}
+
+/* ---------- 2. 底部/侧边导航选中 ---------- */
+.tabbar .ti.on{color:#1D4ED8!important;font-weight:800!important;background:rgba(37,99,235,.10)!important}
+.tabbar .ti.on .em,.tabbar .ti.on img{filter:none!important}
+.tabbar .ti.on::before{background:linear-gradient(90deg,#3B82F6,#1D4ED8)!important;box-shadow:0 0 12px rgba(37,99,235,.5)!important}
+
+/* ---------- 3. 开关 / 单选 / 复选 ---------- */
+.switch input:checked+span{background:linear-gradient(135deg,#3B82F6,#1D4ED8)!important}
+input[type=radio],input[type=checkbox]{accent-color:#2563EB!important}
+.paych input{accent-color:#2563EB!important}
+
+/* ---------- 4. 输入焦点 ---------- */
+input:focus,textarea:focus,select:focus{border-color:#3B82F6!important;outline-color:#3B82F6!important}
+:focus-visible{outline-color:#3B82F6!important}
+
+/* ---------- 5. 所有可点元素：按下瞬间变蓝 ---------- */
+button:active,a:active,
+.btn:active,.chip:active,.tab:active,.ti:active,.ri:active,.paych:active,.tag:active,
+.mli:active,.go:active,.switch span:active,.quick:active [class]:active,
+[role=button]:active,.sortrow .chip:active{
+  background:rgba(37,99,235,.16)!important;
+  color:#1D4ED8!important;
+  border-color:var(--jmb-line)!important;
+  transition:background .06s linear,color .06s linear!important;
+}
+/* 实心主按钮按下 → 蓝渐变实心，保持白字可读 */
+.btn.red:active,.btn.gold:active,.btn.on:active,.btn.block:active,
+.tabs .tab.on:active,.chip.on:active,.cat-rail .ri.on:active,.paych.on:active{
+  background:linear-gradient(135deg,#3B82F6,#1D4ED8)!important;
+  color:#fff!important;
+  border-color:rgba(147,197,253,.6)!important;
+  box-shadow:0 4px 14px rgba(37,99,235,.35)!important;
+}
+.btn:active svg,.ti:active svg,.chip:active svg{color:#1D4ED8!important;stroke:currentColor!important}
+/* JS 兜底按压态（触屏/动态元素） */
+.jm-bluetap{
+  background:rgba(37,99,235,.16)!important;
+  color:#1D4ED8!important;
+  border-color:var(--jmb-line)!important;
+}
+.jm-bluetap.btn,.jm-bluetap.red,.jm-bluetap.gold{
+  background:linear-gradient(135deg,#3B82F6,#1D4ED8)!important;color:#fff!important;
+}
+button,a,.btn,.chip,.tab,.ti,.ri,.paych,.tag,.mli,.go{-webkit-tap-highlight-color:rgba(37,99,235,.18)}
+</style>
+<script id="jm-v11-blueclick-js">
+/* 所有可点元素：按下即蓝（覆盖 div 卡片等无 :active 的元素） */
+(function(){
+  try{
+    document.addEventListener('touchstart',function(){},{passive:true}); /* 让 iOS 的 :active 生效 */
+    var SEL='button,a,.btn,.chip,.tab,.ti,.ri,.paych,.tag,.mli,.go,.switch span,[role=button],[data-go],[data-tab],[data-act],.product,.order,.cat-main .ct .chip';
+    var keep=new WeakMap();
+    function tap(el){
+      if(!el||!el.classList) return;
+      el.classList.add('jm-bluetap');
+      clearTimeout(keep.get(el));
+      keep.set(el,setTimeout(function(){el.classList.remove('jm-bluetap');},240));
+    }
+    document.addEventListener('pointerdown',function(e){
+      var el=e.target&&e.target.closest?e.target.closest(SEL):null;
+      if(el) tap(el);
+    },{passive:true,capture:true});
+    document.addEventListener('touchstart',function(e){
+      var t=e.target; var el=t&&t.closest?t.closest(SEL):null;
+      if(el) tap(el);
+    },{passive:true,capture:true});
+  }catch(err){}
+})();
+</script>
+
 </body>
 </html>
