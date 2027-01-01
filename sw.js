@@ -2,7 +2,7 @@
    策略：页面/data 走「网络优先 + 2.6 秒超时回退缓存」；
    503/502 这类上游错误响应一律当作「没取到」（之前把 503 当成正常响应直接给了用户，
    所以会看到一段 upstream connect error 的死页面、点不动）。取不到时用缓存，没缓存则自动重试 3 次。 */
-const CACHE = 'jiumi-shell-v21';
+const CACHE = 'jiumi-shell-v22';
 const SHELL = ['./', './index.html', './admin.html', './tenant.html', './manifest.webmanifest', './app-icon.svg'];
 const NET_TIMEOUT = 6000;
 
