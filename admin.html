@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<script>
+/* ===== 黑金登录开关（可回退）=====
+   window.JM_BG_LOGIN = true   → 恢复原「黑金色」登录页
+   window.JM_BG_LOGIN = false  → 隐藏黑金登录，改走 Nova 蓝白登录
+   只改下面这一行的 true/false 就能整体切换。 */
+window.JM_BG_LOGIN = false;
+(function(){ try{ if(!window.JM_BG_LOGIN){ document.documentElement.classList.add('bg-off'); } }catch(e){} })();
+</script>
 <script>/* 玖米电竞 · 授权程序，请勿转售 */
 !function(){window.__JM_LIC="玖米电竞 · 正版授权 · 禁止转售",document.addEventListener("contextmenu",function(t){var n=t.target;(!n||"INPUT"!==n.tagName&&"TEXTAREA"!==n.tagName)&&t.preventDefault()},!1);try{window.top!==window.self&&(window.top.location.href=window.self.location.href)}catch(t){}}();</script>
 <style>img,video{-webkit-touch-callout:none}body{-webkit-tap-highlight-color:transparent}</style>
@@ -3058,6 +3066,18 @@ html,body{touch-action:pan-x pan-y;height:100%;overflow:hidden;}
   #toEdit{padding:5px 9px!important;}
   .who{margin-left:0!important;padding-left:4px!important;}
 }
+
+/* ===== 黑金登录隐藏：html.bg-off 时登录页改成 Nova 蓝白 ===== */
+html.bg-off .mask#loginMask{background:rgba(240,243,248,.88)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}
+html.bg-off .mask#loginMask .login{background:#fff!important;border:1px solid #E5E6EB!important;border-radius:18px!important;box-shadow:0 24px 64px rgba(22,93,255,.13)!important;color:#1D2129!important}
+html.bg-off .mask#loginMask .login h3{color:#1D2129!important;font-size:17px!important}
+html.bg-off .mask#loginMask .login p,html.bg-off .mask#loginMask .login label,html.bg-off .mask#loginMask .login .hint{color:#86909C!important}
+html.bg-off .mask#loginMask .login b{color:#1D2129!important}
+html.bg-off .mask#loginMask .login code{background:#F2F3F5!important;color:#165DFF!important;border-radius:5px!important;padding:1px 5px!important}
+html.bg-off .mask#loginMask .login input{background:#F7F8FA!important;border:1px solid #E5E6EB!important;color:#1D2129!important;border-radius:10px!important;box-shadow:none!important}
+html.bg-off .mask#loginMask .login .btn{border-radius:10px!important;box-shadow:none!important;font-weight:600!important}
+html.bg-off .mask#loginMask .login .btn.red{background:#165DFF!important;border:1px solid #165DFF!important;color:#fff!important}
+html.bg-off .mask#loginMask .login .btn.ghost{background:#fff!important;border:1px solid #E5E6EB!important;color:#1D2129!important}
 </style>
 
 <style id="nova-refined">
