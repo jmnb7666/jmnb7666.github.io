@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- jm-dealer -->
-<html lang="zh-CN">
+<html lang="zh-CN" class="bg-off">
 <head>
 <script>
 /* ===== 代理版后台（卖出去的副本）=====
@@ -483,7 +483,8 @@ input,textarea,select{border-color:#e3e7ee;border-radius:7px;font-size:13px}
   .tab{border-radius:6px;padding:5px 8px;font-size:12px}
 }
 </style>
-<meta name="theme-color" content="#07090E">
+<meta name="theme-color" content="#F4F7FB">
+<style>html,body{background:#F4F7FB!important}html,html body{color:#1D2129}</style>
 <style id="nova-fused-theme">
 /* =========================================================
    NOVA 深色金调融合主题
@@ -517,9 +518,9 @@ input,textarea,select{border-color:#e3e7ee;border-radius:7px;font-size:13px}
 html,body{background:var(--bg);color:var(--tx);}
 body{
   background:
-    radial-gradient(circle at 82% -12%, rgba(227,193,139,.10), transparent 34%),
-    radial-gradient(circle at -10% 18%, rgba(92,225,230,.05), transparent 30%),
-    #07090E !important;
+    radial-gradient(circle at 82% -12%, rgba(22,93,255,.06), transparent 34%),
+    radial-gradient(circle at -10% 18%, rgba(22,93,255,.04), transparent 30%),
+    #F4F7FB !important;
   font-variant-numeric:tabular-nums;
 }
 body::before{
@@ -4093,7 +4094,7 @@ input:focus,textarea:focus,select:focus{
 
       <section class="mcard mrel">
         <div class="mcard-h"><i class="hi"><svg viewBox="0 0 48 48"><rect x="8" y="10" width="32" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="3.2"/><path d="M16 18h16M16 26h10" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></i>我的俱乐部入口</div>
-        <div class="mcard-desc">老板扫码或打开链接后直接进入本俱乐部前台，入口用的是你现在的站点地址。</div>
+        <div class="mcard-desc">老板扫码或打开这个链接，进的是一套只属于你这家店的前台（shop.html），跟总店前台互不相干。</div>
         <div class="mkv">
           <div class="k">俱乐部编码<b id="cl-code">—</b></div>
           <div class="k">入口来源<b>站点直连入口</b></div>
@@ -4684,26 +4685,19 @@ input:focus,textarea:focus,select:focus{
   }
   function jmSaveAvatar(url){
     url=String(url||'').trim();
-    var tk=jmToken(); if(!tk){ toast('请先在主后台粘贴访问密钥'); return; }
-    var base='https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+FILE;
+    var id=(window.__DL_SESS&&window.__DL_SESS.id)||window.__DL_ID||"";
+    if(!id){ toast('没有商户编号，改不了头像'); return; }
+    if(!data){ toast('数据还没读完，等一下再点'); return; }
+    data.theme=data.theme||{}; data.theme.brand=url;
+    try{ localStorage.setItem('jm_admin_avatar_v2',url); }catch(e){}
     var btn=document.getElementById('jmAvaSave'); if(btn){ btn.disabled=true; btn.textContent='保存中…'; }
-    fetch(base+'?ref='+BRANCH,{headers:{Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'}})
-      .then(function(r){ return r.json(); })
-      .then(function(j){
-        var latest=JSON.parse(unb64(j.content));
-        latest.theme=latest.theme||{}; latest.theme.brand=url;
-        return fetch(base,{method:'PUT',headers:{Authorization:'Bearer '+tk,Accept:'application/vnd.github+json','Content-Type':'application/json'},
-          body:JSON.stringify({message:'brand avatar',content:b64(JSON.stringify(latest,null,2)),branch:BRANCH,sha:j.sha})});
-      })
-      .then(function(r){
-        if(!r.ok) throw new Error('HTTP '+r.status);
-        try{ localStorage.setItem('jm_admin_avatar_v2',url); }catch(e){}
-        if(D){ D.theme=D.theme||{}; D.theme.brand=url; }
+    fetch(window.__KV_DL_BASE+encodeURIComponent(id),{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(data)})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status);
         jmApplyAvatar();
         var pv=document.getElementById('jmAvaPrev'); if(pv) pv.src=url||JM_AVA_DEF;
-        toast('头像已更新');
+        toast('头像已保存，刷新即生效');
       })
-      .catch(function(e){ toast('保存失败：'+e.message); })
+      .catch(function(e){ toast('保存失败：'+e.message+'（可先粘一个图片链接再保存）'); })
       .then(function(){ if(btn){ btn.disabled=false; btn.textContent='保存为后台头像'; } });
   }
   function jmBindAvatar(){
@@ -4717,26 +4711,24 @@ input:focus,textarea:focus,select:focus{
       fi.addEventListener('change',function(){
         var f=fi.files&&fi.files[0]; if(!f) return;
         if(f.size>8*1024*1024){ toast('图片太大，先压到 8MB 以内'); return; }
-        var tk=jmToken(); if(!tk){ toast('请先粘贴访问密钥'); return; }
         var fr=new FileReader();
         fr.onload=function(){
-          var ext=(f.name.split('.').pop()||'png').toLowerCase(); if(['jpg','jpeg','png','gif','webp','svg'].indexOf(ext)<0) ext='png';
-          var name='img/ava'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+'.'+ext;
-          var data=String(fr.result).split(',')[1]||'';
-          pk.disabled=true; pk.textContent='上传中…';
-          fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+name,{method:'PUT',
-            headers:{Authorization:'Bearer '+tk,Accept:'application/vnd.github+json','Content-Type':'application/json'},
-            body:JSON.stringify({message:'avatar upload '+name,content:data,branch:BRANCH})})
-          .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
-          .then(function(x){
-            pk.disabled=false; pk.textContent='上传一张';
-            if(x.ok&&x.j&&x.j.content){
-              var url=x.j.content.download_url||('https://'+OWNER+'.github.io/'+name);
-              document.getElementById('jmAvaUrl').value=url; jmAvaPreview();
-              toast('已上传，正在保存为头像…'); jmSaveAvatar(url);
-            } else { toast('上传失败：'+((x.j&&x.j.message)||'未知')); }
-          })
-          .catch(function(e){ pk.disabled=false; pk.textContent='上传一张'; toast('上传失败：'+e.message); });
+          pk.disabled=true; pk.textContent='处理中…';
+          var img=new Image();
+          img.onload=function(){
+            try{
+              var mx=320, w=img.width, h=img.height;
+              if(w>h&&w>mx){ h=Math.round(h*mx/w); w=mx; } else if(h>=w&&h>mx){ w=Math.round(w*mx/h); h=mx; }
+              var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+              cv.getContext('2d').drawImage(img,0,0,w,h);
+              var out=cv.toDataURL('image/jpeg',0.82);
+              document.getElementById('jmAvaUrl').value=out; jmAvaPreview();
+              pk.disabled=false; pk.textContent='上传一张';
+              jmSaveAvatar(out);
+            }catch(e){ pk.disabled=false; pk.textContent='上传一张'; toast('这张图处理不了，换个格式或直接粘链接'); }
+          };
+          img.onerror=function(){ pk.disabled=false; pk.textContent='上传一张'; toast('图片打不开，换个格式试试'); };
+          img.src=String(fr.result);
         };
         fr.readAsDataURL(f);
       });
@@ -4961,7 +4953,7 @@ function gotoBack(tab){
 
   (function(){
     var code=(window.__DL_SESS&&window.__DL_SESS.id)||window.__DL_ID||'玖梦NB666';
-    var u=document.getElementById('cl-url'); if(u) u.textContent=location.origin+'/#/?appid='+code;
+    var u=document.getElementById('cl-url'); if(u) u.textContent=location.origin+'/shop.html?d='+encodeURIComponent(code);
     var a=document.getElementById('mp-appid'); if(a) a.textContent='appid='+code;
     var sc=document.getElementById('mp-scene'); if(sc) sc.textContent=code;
   })();
