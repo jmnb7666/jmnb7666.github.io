@@ -820,7 +820,7 @@
   ],
   "theme": {
     "tpl": "ocean",
-    "brand": "",
+    "brand": "https://raw.githubusercontent.com/jmnb7666/jmnb7666.github.io/main/img/ava1798815780397-wh6q.png",
     "card": 0.62,
     "blur": 16,
     "rad": 14,
