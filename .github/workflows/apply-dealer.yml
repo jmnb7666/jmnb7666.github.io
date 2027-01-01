@@ -1,0 +1,41 @@
+name: apply-dealer
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/apply-dealer.trigger'
+concurrency:
+  group: jm-apply-dealer
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: fetch dealer from trigger url
+        run: |
+          URL=$(head -n1 scripts/apply-dealer.trigger | tr -d '\r\n ')
+          case "$URL" in http*) ;; *) echo "bad url: $URL"; exit 1;; esac
+          curl -fL --connect-timeout 20 --max-time 300 --retry 5 --retry-delay 5 --retry-all-errors -o dealer.html.tmp "$URL"
+          test -s dealer.html.tmp
+          test $(wc -c < dealer.html.tmp) -gt 200000
+          head -c 200 dealer.html.tmp | grep -qi '<!doctype'
+          grep -q 'jm-dealer' dealer.html.tmp
+          mv dealer.html.tmp dealer.html
+          ls -l dealer.html
+      - name: commit
+        run: |
+          git config user.name "jiumi"
+          git config user.email "jiumi@users.noreply.github.com"
+          git add -A dealer.html
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "代理版后台更新"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push && break || sleep 3
+          done
