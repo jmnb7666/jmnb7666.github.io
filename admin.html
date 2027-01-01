@@ -4104,6 +4104,11 @@ input:focus,textarea:focus,select:focus{
   }
 
   function payText(){
+    if(!D){
+      var dot=document.getElementById('pay-dot'); if(dot) dot.className='mdot off';
+      var st=document.getElementById('pay-state'); if(st) st.textContent='数据没读出来，点右上角刷新重试';
+      return;
+    }
     var p=(D&&D.pay)||{}, on = p.enabled!==false;
     document.getElementById('pay-dot').className='mdot'+(on?'':' off');
     document.getElementById('pay-state').textContent = on
@@ -4301,6 +4306,11 @@ input:focus,textarea:focus,select:focus{
       home.style.display=''; mod.style.display='none'; mod.innerHTML=''; return;
     }
     home.style.display='none'; mod.style.display='';
+    if(!D){
+      mod.innerHTML='<section class="mcard"><div class="mempty" style="border:1px dashed #E5E6EB;border-radius:8px">正在读取数据…</div></section>';
+      loadData().then(function(){ if(document.getElementById('mmMod').style.display!=='none') goMod(name); });
+      return;
+    }
     var arr=(m.a && D && Array.isArray(D[m.a]))?D[m.a]:[];
     if(m.onlyRefund) arr=arr.filter(isRefund);
     var h='<section class="mcard"><div class="mcard-h"><i class="hi">'+ICO_DOC+'</i>'+esc(name)+'</div>'
@@ -4332,14 +4342,24 @@ input:focus,textarea:focus,select:focus{
     else if(window.toast){ try{ toast('后台里没有这个模块入口'); }catch(e){} }
   }
 
+  var PEND=null;
   function loadData(){
-    return fetch('data.json?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
-      D=d; payText(); render();
-      var mod=document.getElementById('mmMod');
-      if(mod && mod.style.display!=='none'){
-        var t=box.querySelector('.mm-title').textContent; if(MODS[t]) goMod(t);
-      }
-    });
+    if(PEND) return PEND;
+    function get(){
+      return fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
+        if(!r.ok) throw new Error('HTTP '+r.status); return r.json();
+      });
+    }
+    PEND=get().catch(function(){ return new Promise(function(res){setTimeout(res,900)}).then(get); })
+      .then(function(d){
+        D=d; payText(); render();
+        var mod=document.getElementById('mmMod');
+        if(mod && mod.style.display!=='none'){
+          var t=box.querySelector('.mm-title').textContent; if(MODS[t]) goMod(t);
+        }
+      });
+    PEND.then(function(){PEND=null},function(){PEND=null});
+    return PEND.catch(function(){ payText(); });
   }
   box.querySelectorAll('#fl-seg b').forEach(function(b){
     b.addEventListener('click',function(){
@@ -4419,7 +4439,7 @@ input:focus,textarea:focus,select:focus{
     });
   });
 
-  loadData().catch(function(){ payText(); render(); });
+  loadData().then(function(){}, function(){ payText(); render(); });
 })();
 </script>
 
