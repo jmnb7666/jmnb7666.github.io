@@ -28,11 +28,20 @@ window.JM_BG_LOGIN = false;
       tick();
       var m=document.getElementById('jmMer'),lm=document.getElementById('loginMask');
       var blocked=lm&&getComputedStyle(lm).display!=='none';
-      if((m&&m.classList.contains('on')&&!blocked)||n++>40){ clearInterval(t); }
+      if((m&&m.classList.contains('on')&&!blocked)||n++>120){ clearInterval(t); }
     },250);
   });
 })();
 (function(){ try{ if(!window.JM_BG_LOGIN){ document.documentElement.classList.add('bg-off'); } }catch(e){} })();
+/* 防卡死：加载遮罩最多停留 3.5s；window.load 后再强制藏旧壳、补开新壳 */
+setTimeout(function(){var b=document.getElementById('boot');if(b){b.style.setProperty('display','none','important');}},3500);
+window.addEventListener('load',function(){setTimeout(function(){
+  var a=document.getElementById('app'),b=document.getElementById('bar');
+  if(a)a.style.setProperty('display','none','important');
+  if(b)b.style.setProperty('display','none','important');
+  var m=document.getElementById('jmMer'),lm=document.getElementById('loginMask');
+  if(m&&(!lm||getComputedStyle(lm).display==='none'))m.classList.add('on');
+},300);});
 </script>
 <script>/* 玖米电竞 · 授权程序，请勿转售 */
 !function(){window.__JM_LIC="玖米电竞 · 正版授权 · 禁止转售",document.addEventListener("contextmenu",function(t){var n=t.target;(!n||"INPUT"!==n.tagName&&"TEXTAREA"!==n.tagName)&&t.preventDefault()},!1);try{window.top!==window.self&&(window.top.location.href=window.self.location.href)}catch(t){}}();</script>
@@ -868,7 +877,26 @@ table[style] b,table[style] strong{color:var(--tx) !important;}
 #mmPanel code,#mmPanel .kbd{background:#F2F3F5!important;color:#4E5969!important}
 #mmPanel .mask{position:fixed}
 @media(max-width:900px){#mmPanel{padding:12px 12px 32px}}
-</style></head>
+</style><style id="jm-light-force">
+/* 强制浅色：彻底压掉黑金主题（仅 html.bg-off 时生效）。需要恢复黑金可删除本块。 */
+html.bg-off:root{
+  --bg:#F4F7FB!important;--skin-bg:#F4F7FB!important;--skin-line:#E5E6EB!important;
+  --skin-ink:#1D2129!important;--skin-sub:#86909C!important;--skin-blue:#165DFF!important;
+  --line:#E5E6EB!important;--muted:#86909C!important;--red:#165DFF!important;
+  --gold:#165DFF!important;--gold-2:#165DFF!important;--gold-dim:#86909C!important;
+  --s1:#FFFFFF!important;--s2:#F7F8FA!important;--s3:#F2F3F5!important;
+  --tx:#1D2129!important;--sub:#86909C!important;
+  --green:#00A870!important;--orange:#FF7D00!important;--cyan:#165DFF!important;--danger:#F53F3F!important;
+  color-scheme:light!important;
+}
+html.bg-off,html.bg-off body{background:#F4F7FB!important;color:#1D2129!important;}
+html.bg-off body::before{display:none!important;}
+html.bg-off #boot{background:#F7F8FB!important;color:#6B7280!important;}
+html.bg-off #boot .spinner,html.bg-off #boot [class*="spinner"]{border-color:#E5E6EB!important;border-top-color:#165DFF!important;}
+html.bg-off .mask#loginMask{background:rgba(240,243,248,.92)!important;}
+html.bg-off #app,html.bg-off #bar{display:none!important;}
+</style>
+</head>
 <body>
 <div id="boot" style="position:fixed;inset:0;z-index:999;background:#f7f8fb;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;font:14px/1.7 -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif;color:#6b7280;padding:24px;text-align:center">
   <div style="width:30px;height:30px;border-radius:50%;border:3px solid #e7e9ee;border-top-color:#E23A2A;animation:bsp 1s linear infinite"></div>
