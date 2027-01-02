@@ -2352,5 +2352,41 @@ body.jm-hidden *,body.jm-hidden *::before,body.jm-hidden *::after{animation-play
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",check); else check();
 })();
 </script>
+
+<style id="jm-front-scroll-fix">
+/* ===== 主前台：整页滚动 + 所有滚动条不画（与后台一致） ===== */
+/* 1) 任何位置都不出现滚动条 */
+html,body,*{
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{
+  width:0!important;height:0!important;display:none!important;background:transparent!important;
+}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,*::-webkit-scrollbar-thumb{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html::-webkit-scrollbar-track,body::-webkit-scrollbar-track,*::-webkit-scrollbar-track{
+  background:transparent!important;border:0!important;
+}
+html::-webkit-scrollbar-corner,body::-webkit-scrollbar-corner,*::-webkit-scrollbar-corner{
+  background:transparent!important;
+}
+
+/* 2) 只有 html 这一层在滚，页面高度随内容自然增长 */
+html{
+  height:auto!important;min-height:100%!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+}
+body{
+  height:auto!important;min-height:100%!important;
+  overflow:visible!important;
+  overscroll-behavior-y:none;
+  touch-action:pan-y;
+}
+/* 外壳跟着内容走，不再锁一屏 */
+.shell{min-height:100%!important}
+</style>
 </body>
 </html>
