@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>俱乐部管理后台 · 商户端</title>
+<style>
+:root{
+  --blue:#165DFF; --blue-d:#0E42D2; --blue-l:#E8F3FF;
+  --bg:#F4F7FB; --card:#fff; --line:#E5E6EB; --line2:#F2F3F5;
+  --tx:#1D2129; --tx2:#4E5969; --tx3:#86909C;
+  --ok:#00B42A; --warn:#FF7D00; --err:#F53F3F;
+  --r:6px; --sh:0 2px 8px rgba(29,33,41,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:auto;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;background:transparent!important}
+html::-webkit-scrollbar-thumb,*::-webkit-scrollbar-thumb{background:transparent!important}
+body{margin:0;height:auto;overflow:visible;background:var(--bg);color:var(--tx);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  touch-action:pan-y;overscroll-behavior-y:none}
+button{font-family:inherit}
+#app{display:flex;min-height:100vh;align-items:flex-start}
+
+/* ===== 侧栏 ===== */
+#side{width:236px;flex:0 0 236px;background:#fff;border-right:1px solid var(--line);
+  position:sticky;top:0;height:100vh;overflow-y:auto;padding-bottom:16px;z-index:40}
+.side-brand{display:flex;align-items:center;gap:10px;padding:16px 16px 14px;border-bottom:1px solid var(--line2)}
+.side-brand img{width:36px;height:36px;border-radius:8px;object-fit:cover;background:var(--line2)}
+.side-brand .bn{font-size:15px;font-weight:700;line-height:1.25}
+.side-brand .bs{font-size:12px;color:var(--tx3);line-height:1.3}
+.sgrp{margin-top:10px}
+.sgrp>.st{font-size:12px;color:var(--tx3);padding:8px 20px 4px;letter-spacing:.4px}
+.snav{display:flex;align-items:center;gap:8px;margin:1px 8px;padding:8px 12px;border-radius:var(--r);
+  font-size:13.5px;color:var(--tx2);cursor:pointer;white-space:nowrap}
+.snav:hover{background:var(--line2);color:var(--tx)}
+.snav.on{background:var(--blue-l);color:var(--blue);font-weight:600}
+.snav .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55;flex:0 0 auto}
+
+/* ===== 主区 ===== */
+#main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;min-height:100vh;background:var(--bg)}
+#top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:56px}
+#top .burger{display:none;border:0;background:transparent;font-size:20px;line-height:1;padding:4px 6px;color:var(--tx2)}
+#top h1{font-size:16px;font-weight:700;margin:0;flex:0 0 auto;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#top .sp{flex:1 1 auto}
+#top .avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:#fff}
+.btn{border:1px solid var(--line);background:#fff;color:var(--tx2);border-radius:var(--r);padding:6px 12px;font-size:13px;cursor:pointer}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:var(--blue-d);color:#fff}
+.btn.dan{color:var(--err);border-color:#FFE8E8;background:#FFF7F7}
+
+/* 标签栏 */
+#tabs{position:sticky;top:56px;z-index:29;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:6px;padding:8px 16px;overflow-x:auto;white-space:nowrap}
+#tabs .tb{display:inline-flex;align-items:center;gap:6px;background:var(--line2);color:var(--tx2);
+  border-radius:var(--r);padding:5px 10px;font-size:13px;cursor:pointer;border:1px solid transparent}
+#tabs .tb.on{background:var(--blue);color:#fff}
+#tabs .tb b{font-weight:500}
+#tabs .tb i{font-style:normal;opacity:.7;font-size:12px;padding:0 2px}
+#tabs .tb i:hover{opacity:1}
+
+/* 内容 */
+#view{padding:16px}
+.panel{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.ph h2{font-size:15px;margin:0;font-weight:700}
+.ph .sub{font-size:12.5px;color:var(--tx3)}
+
+/* 筛选区 */
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:12px}
+.fitem{display:flex;flex-direction:column;gap:4px}
+.fitem label{font-size:12px;color:var(--tx3)}
+.fitem input,.fitem select{height:32px;border:1px solid var(--line);border-radius:var(--r);padding:0 10px;
+  font-size:13px;color:var(--tx);background:#fff;outline:none;width:100%}
+.fitem input:focus,.fitem select:focus{border-color:var(--blue)}
+
+/* 工具条 */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools .grow{flex:1 1 auto}
+
+/* 表格 */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+thead th{position:sticky;top:0;background:#F7F8FA;color:var(--tx2);font-weight:600;text-align:left;
+  padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:2;font-size:12.5px}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap;color:var(--tx);vertical-align:middle}
+tbody tr:hover td{background:#FAFBFC}
+tbody tr:last-child td{border-bottom:0}
+td.id{color:var(--tx3);font-size:12px}
+td.money{color:#FF7D00;font-weight:600}
+td.img img{width:40px;height:40px;border-radius:4px;object-fit:cover;background:var(--line2);display:block}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;line-height:18px;background:var(--line2);color:var(--tx2)}
+.tag.ok{background:#E8FFEA;color:#009A29}
+.tag.no{background:#FFF1F0;color:#CB2634}
+.tag.wt{background:#FFF7E8;color:#D25F00}
+.tag.bl{background:var(--blue-l);color:var(--blue)}
+.empty{text-align:center;color:var(--tx3);padding:40px 0;font-size:13px}
+.empty b{display:block;font-size:15px;color:var(--tx2);margin-bottom:6px;font-weight:600}
+.pager{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:12px 2px 0;font-size:13px;color:var(--tx3)}
+.pager button{border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:4px 10px;color:var(--tx2);cursor:pointer}
+.pager button:disabled{opacity:.45;cursor:default}
+
+/* 工作台卡片 */
+.dcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:14px}
+.dcard{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.dcard .ct{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin-bottom:6px}
+.dcard .cs{font-size:12.5px;color:var(--tx3);line-height:1.7;margin-bottom:12px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-bottom:12px}
+.kv .k{font-size:12px;color:var(--tx3)}
+.kv .v{font-size:13px;font-weight:600;word-break:break-all}
+.qbtn{display:flex;flex-wrap:wrap;gap:8px}
+.quick{display:flex;flex-wrap:wrap;gap:10px;background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;margin-bottom:14px}
+.quick .q{display:flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r);font-size:13px;color:var(--tx2);cursor:pointer}
+.quick .q:hover{border-color:var(--blue);color:var(--blue)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:12px}
+.sbox{border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.sbox .sl{font-size:12.5px;color:var(--tx3)}
+.sbox .sv{font-size:24px;font-weight:700;margin:4px 0 2px}
+.sbox .sd{font-size:12px;color:var(--tx3)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg b{font-weight:500;padding:4px 12px;font-size:12.5px;color:var(--tx2);cursor:pointer;border-right:1px solid var(--line)}
+.seg b:last-child{border-right:0}
+.seg b.on{background:var(--blue);color:#fff}
+/* 弹窗 */
+#mask{position:fixed;inset:0;background:rgba(29,33,41,.45);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+#mask.on{display:flex}
+.dlg{background:#fff;border-radius:10px;width:min(560px,100%);max-height:86vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.dlg h3{margin:0;padding:16px 18px;font-size:15px;border-bottom:1px solid var(--line2)}
+.dlg .bd{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dlg .bd .full{grid-column:1/-1}
+.dlg .ft{padding:12px 18px;border-top:1px solid var(--line2);display:flex;gap:8px;justify-content:flex-end}
+
+/* 底部署名 */
+#dfoot{padding:18px 0 26px;text-align:center;color:var(--tx3);font-size:12px;letter-spacing:.3px}
+#dfoot b{color:var(--blue);font-weight:600}
+
+/* 手机 */
+@media(max-width:900px){
+  #app{display:block}
+  #side{position:fixed;left:0;top:0;bottom:0;width:250px;transform:translateX(-102%);transition:transform .22s ease;
+    box-shadow:2px 0 18px rgba(0,0,0,.14);height:100vh;padding-bottom:40px}
+  #side.on{transform:none}
+  #scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:39;display:none}
+  #scrim.on{display:block}
+  #top .burger{display:inline-block}
+  #tabs{top:56px}
+  #view{padding:12px}
+  .filters{grid-template-columns:1fr 1fr}
+  .dlg .bd{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="scrim"></div>
+<div id="app">
+  <aside id="side">
+    <div class="side-brand">
+      <img id="brandLogo" src="" alt="">
+      <div>
+        <div class="bn" id="brandName">玖米电竞</div>
+        <div class="bs" id="brandSub">商户管理后台</div>
+      </div>
+    </div>
+    <div id="navs"></div>
+  </aside>
+  <div id="main">
+    <div id="top">
+      <button class="burger" id="burger" aria-label="菜单">☰</button>
+      <h1 id="ptitle">商户工作台</h1>
+      <div class="sp"></div>
+      <button class="btn pri" id="btnPub">保存并发布</button>
+      <img class="avatar" id="topAvatar" src="" alt="">
+    </div>
+    <div id="tabs"></div>
+    <div id="view"></div>
+    <div id="dfoot"><b>玖米网络科技</b> · 正版授权 · 盗版必究</div>
+  </div>
+</div>
+<div id="mask"><div class="dlg" id="dlg"></div></div>
+
+<script>
+var SCHEMA = [{"menu":"商户工作台","mod":"dashboard","url":"/dashboard","cols":[{"k":"客户","l":"客户","t":"text","w":160},{"k":"商品","l":"商品","t":"text","w":160},{"k":"最后消息","l":"最后消息","t":"time","w":150},{"k":"未读消息","l":"未读消息","t":"text","w":160},{"k":"最后消息时间","l":"最后消息时间","t":"time","w":150}],"filters":[{"t":"i","l":"开始日期","p":"开始日期"},{"t":"i","l":"结束日期","p":"结束日期"}],"acts":["打开链接","复制链接","下载二维码","生成小程序码","下载当前小程序码","复制 Scheme（30 天）"],"rows":5,"empty":""},{"menu":"用户管理","mod":"users","url":"/user-module/users","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"用户编号","l":"用户编号","t":"id","w":170},{"k":"昵称","l":"昵称","t":"text","w":160},{"k":"手机号","l":"手机号","t":"id","w":170},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"订单数","l":"订单数","t":"text","w":160},{"k":"已支付","l":"已支付","t":"text","w":160},{"k":"退款单","l":"退款单","t":"tag","w":100},{"k":"累计支付","l":"累计支付","t":"text","w":160},{"k":"钱包余额","l":"钱包余额","t":"money","w":110},{"k":"老板等级","l":"老板等级","t":"text","w":160},{"k":"成长值","l":"成长值","t":"num","w":90},{"k":"最近下单","l":"最近下单","t":"time","w":150},{"k":"创建时间","l":"创建时间","t":"time","w":150},{"k":"实名认证","l":"实名认证","t":"tag","w":100}],"filters":[{"t":"i","l":"用户 ID / 编号 / 昵称 / 手机号","p":"用户 ID / 编号 / 昵称 / 手机号"},{"t":"s","l":"用户状态","p":"用户状态"},{"t":"i","l":"下单情况","p":"下单情况"},{"t":"i","l":"注册开始日","p":"注册开始日"},{"t":"i","l":"注册结束日","p":"注册结束日"}],"acts":["查询","批量恢复","批量禁用","批量删除","余额管理","调整成长值"],"rows":10,"empty":""},{"menu":"老板等级","mod":"userlevels","url":"/user-module/user-levels","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"等级名称","l":"等级名称","t":"text","w":160},{"k":"默认等级","l":"默认等级","t":"tag","w":100},{"k":"消费门槛","l":"消费门槛","t":"text","w":160},{"k":"特权说明","l":"特权说明","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"关联用户","l":"关联用户","t":"tag","w":100},{"k":"排序","l":"排序","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[],"acts":["新增等级"],"rows":1,"empty":""},{"menu":"意见反馈","mod":"feedbacks","url":"/user-module/user-feedbacks","cols":[{"k":"提交时间","l":"提交时间","t":"time","w":150},{"k":"用户信息","l":"用户信息","t":"text","w":160},{"k":"联系方式","l":"联系方式","t":"text","w":160},{"k":"反馈内容","l":"反馈内容","t":"text","w":160},{"k":"来源端","l":"来源端","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"处理备注","l":"处理备注","t":"text","w":160}],"filters":[{"t":"s","l":"搜索用户编号 / 昵称 / 手机号 / 联系方式 / 反馈内容","p":"搜索用户编号 / 昵称 / 手机号 / 联系方式 / 反馈内容"},{"t":"s","l":"反馈状态","p":"反馈状态"}],"acts":["查询","复制选中 ID"],"rows":2,"empty":""},{"menu":"陪玩管理","mod":"players","url":"/player-module/players","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"关联用户名称","l":"关联用户名称","t":"tag","w":124},{"k":"陪玩昵称","l":"陪玩昵称","t":"text","w":160},{"k":"陪玩等级","l":"陪玩等级","t":"text","w":160},{"k":"订单延迟","l":"订单延迟","t":"text","w":160},{"k":"同时接单","l":"同时接单","t":"text","w":160},{"k":"展示分组","l":"展示分组","t":"text","w":160},{"k":"前台标签","l":"前台标签","t":"text","w":160},{"k":"语音介绍","l":"语音介绍","t":"text","w":160},{"k":"实名姓名","l":"实名姓名","t":"tag","w":100},{"k":"实名手机号","l":"实名手机号","t":"tag","w":109},{"k":"在线状态","l":"在线状态","t":"tag","w":100},{"k":"接单状态","l":"接单状态","t":"tag","w":100},{"k":"商家派单","l":"商家派单","t":"text","w":160},{"k":"当前余额","l":"当前余额","t":"money","w":110},{"k":"接单资格","l":"接单资格","t":"tag","w":100},{"k":"限制原因","l":"限制原因","t":"text","w":160},{"k":"评分","l":"评分","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"i","l":"陪玩编号 / 昵称 / 关联用户 / 手机号 / 真实姓名","p":"陪玩编号 / 昵称 / 关联用户 / 手机号 / 真实姓名"},{"t":"s","l":"在线状态","p":"在线状态"},{"t":"s","l":"接单状态","p":"接单状态"}],"acts":["查询","批量板块权限","批量删除","新增陪玩"],"rows":0,"empty":"暂无数据"},{"menu":"陪玩等级","mod":"playerlevels","url":"/player-module/player-levels","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"等级名称","l":"等级名称","t":"text","w":160},{"k":"默认等级","l":"默认等级","t":"tag","w":100},{"k":"订单延迟","l":"订单延迟","t":"text","w":160},{"k":"每日接单上限","l":"每日接单上限","t":"num","w":124},{"k":"提现手续费率","l":"提现手续费率","t":"money","w":124},{"k":"礼物分成","l":"礼物分成","t":"text","w":160},{"k":"等级升级","l":"等级升级","t":"text","w":160},{"k":"抢单验证码","l":"抢单验证码","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"关联陪玩","l":"关联陪玩","t":"tag","w":100},{"k":"排序","l":"排序","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[],"acts":["新增等级"],"rows":4,"empty":"暂无数据"},{"menu":"陪玩实名认证","mod":"realauth","url":"/player-module/player-real-auth","cols":[{"k":"陪玩信息","l":"陪玩信息","t":"text","w":160},{"k":"实名状态","l":"实名状态","t":"tag","w":100},{"k":"真实姓名","l":"真实姓名","t":"text","w":160},{"k":"手机号","l":"手机号","t":"id","w":170},{"k":"身份证号","l":"身份证号","t":"id","w":170},{"k":"银行卡号","l":"银行卡号","t":"id","w":170},{"k":"提交时间","l":"提交时间","t":"time","w":150},{"k":"审核时间","l":"审核时间","t":"time","w":150},{"k":"审核备注","l":"审核备注","t":"text","w":160}],"filters":[{"t":"i","l":"搜索陪玩昵称 / 陪玩编号 / 用户编号 / 真实姓名 / 手机号","p":"搜索陪玩昵称 / 陪玩编号 / 用户编号 / 真实姓名 / 手机号"},{"t":"s","l":"认证状态","p":"认证状态"}],"acts":["查询","复制选中陪玩ID","查看详情","资金明细"],"rows":10,"empty":""},{"menu":"陪玩申请管理","mod":"applications","url":"/player-module/player-applications","cols":[{"k":"申请单号","l":"申请单号","t":"id","w":170},{"k":"用户信息","l":"用户信息","t":"text","w":160},{"k":"陪玩昵称","l":"陪玩昵称","t":"text","w":160},{"k":"实名信息","l":"实名信息","t":"tag","w":100},{"k":"微信号","l":"微信号","t":"id","w":170},{"k":"陪玩信息","l":"陪玩信息","t":"text","w":160},{"k":"意向板块","l":"意向板块","t":"text","w":160},{"k":"提交方式","l":"提交方式","t":"text","w":160},{"k":"申请状态","l":"申请状态","t":"tag","w":100},{"k":"审核反馈","l":"审核反馈","t":"text","w":160},{"k":"陪玩简介","l":"陪玩简介","t":"text","w":160},{"k":"申请时间","l":"申请时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索申请单号 / 用户编号 / 昵称 / 手机号 / 姓名","p":"搜索申请单号 / 用户编号 / 昵称 / 手机号 / 姓名"},{"t":"s","l":"申请状态","p":"申请状态"},{"t":"i","l":"申请开始日","p":"申请开始日"},{"t":"i","l":"申请结束日","p":"申请结束日"},{"t":"s","l":"提交方式","p":"提交方式"}],"acts":["查询","批量通过","批量拒绝","批量删除"],"rows":10,"empty":""},{"menu":"入驻验证码","mod":"codes","url":"/player-module/player-verification-codes","cols":[{"k":"验证码ID","l":"验证码ID","t":"id","w":170},{"k":"陪玩名称","l":"陪玩名称","t":"text","w":160},{"k":"验证码","l":"验证码","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"有效期至","l":"有效期至","t":"text","w":160},{"k":"使用时间","l":"使用时间","t":"time","w":150},{"k":"备注","l":"备注","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索验证码或备注","p":"搜索验证码或备注"},{"t":"s","l":"验证码状态","p":"验证码状态"}],"acts":["查询","批量复制","批量删除","自动生成","新增验证码"],"rows":10,"empty":""},{"menu":"订单管理","mod":"orders","url":"/order-module/orders","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"订单号","l":"订单号","t":"id","w":170},{"k":"订单内容","l":"订单内容","t":"text","w":160},{"k":"用户昵称","l":"用户昵称","t":"text","w":160},{"k":"数量","l":"数量","t":"num","w":90},{"k":"陪玩人数","l":"陪玩人数","t":"num","w":94},{"k":"总金额","l":"总金额","t":"money","w":110},{"k":"订单状态","l":"订单状态","t":"tag","w":100},{"k":"支付状态","l":"支付状态","t":"tag","w":100},{"k":"支付提供方","l":"支付提供方","t":"text","w":160},{"k":"实际支付方式","l":"实际支付方式","t":"text","w":160},{"k":"渠道交易号","l":"渠道交易号","t":"id","w":170},{"k":"支付时间","l":"支付时间","t":"time","w":150},{"k":"履约状态","l":"履约状态","t":"tag","w":100},{"k":"退款状态","l":"退款状态","t":"tag","w":100},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"i","l":"订单号 / 商品 / 用户 / 手机号 / 陪玩 / 交易号","p":"订单号 / 商品 / 用户 / 手机号 / 陪玩 / 交易号"},{"t":"s","l":"订单状态","p":"订单状态"},{"t":"s","l":"支付状态","p":"支付状态"},{"t":"s","l":"履约状态","p":"履约状态"},{"t":"s","l":"退款状态","p":"退款状态"},{"t":"s","l":"完工审核状态","p":"完工审核状态"},{"t":"s","l":"订单来源","p":"订单来源"},{"t":"i","l":"开始日期","p":"开始日期"},{"t":"i","l":"结束日期","p":"结束日期"}],"acts":["查询","复制选中订单号","批量通过凭证","查看详情"],"rows":10,"empty":""},{"menu":"自定义派单配置","mod":"dispatch","url":"/order-module/merchant-dispatch-config","cols":[{"k":"候选项名称","l":"候选项名称","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"排序","l":"排序","t":"text","w":160},{"k":"备注","l":"备注","t":"text","w":160},{"k":"更新时间","l":"更新时间","t":"time","w":150}],"filters":[],"acts":["新增游戏平台"],"rows":1,"empty":""},{"menu":"评价管理","mod":"reviews","url":"/order-module/player-reviews","cols":[{"k":"评价用户","l":"评价用户","t":"text","w":160},{"k":"订单 / 商品","l":"订单 / 商品","t":"text","w":160},{"k":"评价内容","l":"评价内容","t":"text","w":160},{"k":"图片","l":"图片","t":"img","w":76},{"k":"陪玩评分","l":"陪玩评分","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"提交时间","l":"提交时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索订单号 / 商品名称 / 陪玩 / 评价内容","p":"搜索订单号 / 商品名称 / 陪玩 / 评价内容"},{"t":"s","l":"展示状态","p":"展示状态"}],"acts":["查询"],"rows":6,"empty":""},{"menu":"退款管理","mod":"refunds","url":"/order-module/refunds","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"退款单号","l":"退款单号","t":"tag","w":100},{"k":"订单编号","l":"订单编号","t":"id","w":170},{"k":"用户ID","l":"用户ID","t":"id","w":170},{"k":"商品名称","l":"商品名称","t":"text","w":160},{"k":"数量","l":"数量","t":"num","w":90},{"k":"退款金额","l":"退款金额","t":"tag","w":100},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"退款提供方","l":"退款提供方","t":"tag","w":109},{"k":"退款渠道","l":"退款渠道","t":"tag","w":100},{"k":"渠道退款单号","l":"渠道退款单号","t":"tag","w":124},{"k":"渠道交易号","l":"渠道交易号","t":"id","w":170},{"k":"退款原因","l":"退款原因","t":"tag","w":100},{"k":"处理说明","l":"处理说明","t":"text","w":160},{"k":"更新时间","l":"更新时间","t":"time","w":150},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"s","l":"退款单号 / 订单号 / 商品 / 原因 / 渠道单号","p":"退款单号 / 订单号 / 商品 / 原因 / 渠道单号"},{"t":"s","l":"退款状态","p":"退款状态"},{"t":"s","l":"退款提供方","p":"退款提供方"},{"t":"i","l":"开始日期","p":"开始日期"},{"t":"i","l":"结束日期","p":"结束日期"}],"acts":["查询","批量删除"],"rows":10,"empty":""},{"menu":"客服会话","mod":"convs","url":"/service-module/conversations","cols":[{"k":"会话类型","l":"会话类型","t":"text","w":160},{"k":"订单号","l":"订单号","t":"id","w":170},{"k":"商品名称","l":"商品名称","t":"text","w":160},{"k":"区服/客户端","l":"区服/客户端","t":"text","w":160},{"k":"老板信息","l":"老板信息","t":"text","w":160},{"k":"群状态","l":"群状态","t":"tag","w":100},{"k":"订单状态","l":"订单状态","t":"tag","w":100},{"k":"支付状态","l":"支付状态","t":"tag","w":100},{"k":"履约状态","l":"履约状态","t":"tag","w":100},{"k":"成员（客服/陪玩）","l":"成员（客服/陪玩）","t":"text","w":169},{"k":"未读消息","l":"未读消息","t":"text","w":160},{"k":"最后消息","l":"最后消息","t":"time","w":150},{"k":"最后时间","l":"最后时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索订单号 / 商品 / 老板昵称","p":"搜索订单号 / 商品 / 老板昵称"},{"t":"s","l":"按订单号筛选","p":"按订单号筛选"},{"t":"s","l":"群状态","p":"群状态"},{"t":"s","l":"会话类型","p":"会话类型"},{"t":"s","l":"客服","p":"客服"}],"acts":["查询","批量标记已读","复制选中订单号","清理已归档会话","一键清理全部已归档","进入会话"],"rows":10,"empty":""},{"menu":"客服关键词","mod":"keywords","url":"/service-module/conversation-keywords","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"来源","l":"来源","t":"text","w":160},{"k":"关键词","l":"关键词","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"备注","l":"备注","t":"text","w":160},{"k":"更新时间","l":"更新时间","t":"time","w":150}],"filters":[],"acts":["复制选中 ID","新增关键词"],"rows":2,"empty":""},{"menu":"微信投诉","mod":"complaints","url":"/service-module/wechat-complaints","cols":[{"k":"投诉单号","l":"投诉单号","t":"id","w":170},{"k":"订单编号","l":"订单编号","t":"id","w":170},{"k":"商品 / 用户","l":"商品 / 用户","t":"text","w":160},{"k":"投诉内容","l":"投诉内容","t":"text","w":160},{"k":"处理状态","l":"处理状态","t":"tag","w":100},{"k":"自动回复","l":"自动回复","t":"text","w":160},{"k":"匹配状态","l":"匹配状态","t":"tag","w":100},{"k":"订单金额","l":"订单金额","t":"money","w":110},{"k":"申请退款","l":"申请退款","t":"tag","w":100},{"k":"微信状态","l":"微信状态","t":"tag","w":100},{"k":"最近动作","l":"最近动作","t":"time","w":150},{"k":"最近回调","l":"最近回调","t":"time","w":150},{"k":"最近同步","l":"最近同步","t":"time","w":150}],"filters":[{"t":"i","l":"投诉单号 / 订单号 / 微信单号 / 投诉内容","p":"投诉单号 / 订单号 / 微信单号 / 投诉内容"},{"t":"i","l":"订单编号","p":"订单编号"},{"t":"s","l":"处理状态","p":"处理状态"},{"t":"s","l":"匹配状态","p":"匹配状态"}],"acts":["更多筛选","查询","查询微信投诉"],"rows":0,"empty":""},{"menu":"商品管理","mod":"products","url":"/goods-module/products","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"商品编码","l":"商品编码","t":"id","w":170},{"k":"封面","l":"封面","t":"img","w":76},{"k":"商品信息","l":"商品信息","t":"text","w":160},{"k":"分类","l":"分类","t":"text","w":160},{"k":"价格","l":"价格","t":"money","w":110},{"k":"规格","l":"规格","t":"text","w":160},{"k":"关联陪玩","l":"关联陪玩","t":"tag","w":100},{"k":"区服 / 客户端","l":"区服 / 客户端","t":"text","w":160},{"k":"陪玩数量","l":"陪玩数量","t":"num","w":94},{"k":"陪玩分佣","l":"陪玩分佣","t":"text","w":160},{"k":"单次上限","l":"单次上限","t":"num","w":94},{"k":"每人限购","l":"每人限购","t":"num","w":94},{"k":"每日限购","l":"每日限购","t":"num","w":94},{"k":"库存","l":"库存","t":"num","w":90},{"k":"销量","l":"销量","t":"num","w":90},{"k":"抽奖","l":"抽奖","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"排序","l":"排序","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索商品编码 / 商品名称 / 副标题","p":"搜索商品编码 / 商品名称 / 副标题"},{"t":"s","l":"商品分类","p":"商品分类"},{"t":"s","l":"商品状态","p":"商品状态"}],"acts":["查询","批量增加平台大区","批量删除","新增商品","绑定板块"],"rows":2,"empty":""},{"menu":"分类管理","mod":"categories","url":"/goods-module/categories","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"图片","l":"图片","t":"img","w":76},{"k":"分类名称","l":"分类名称","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"排序","l":"排序","t":"text","w":160}],"filters":[{"t":"s","l":"搜索分类名称 / 备注 / ID","p":"搜索分类名称 / 备注 / ID"},{"t":"s","l":"分类状态","p":"分类状态"}],"acts":["查询","批量删除","新增分类"],"rows":1,"empty":""},{"menu":"板块管理","mod":"sections","url":"/goods-module/sections","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"封面","l":"封面","t":"img","w":76},{"k":"板块信息","l":"板块信息","t":"text","w":160},{"k":"内容模式","l":"内容模式","t":"text","w":160},{"k":"内容摘要","l":"内容摘要","t":"text","w":160},{"k":"商品数量","l":"商品数量","t":"num","w":94},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"排序","l":"排序","t":"text","w":160},{"k":"备注","l":"备注","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索板块名称 / 副标题 / 备注","p":"搜索板块名称 / 副标题 / 备注"},{"t":"s","l":"请选择状态","p":"请选择状态"}],"acts":["查询","批量删除","新增板块"],"rows":2,"empty":""},{"menu":"礼物管理","mod":"gifts","url":"/goods-module/player-gifts","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"图标","l":"图标","t":"img","w":76},{"k":"礼物名称","l":"礼物名称","t":"text","w":160},{"k":"单价","l":"单价","t":"money","w":110},{"k":"陪玩分成","l":"陪玩分成","t":"text","w":160},{"k":"平台分成","l":"平台分成","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"排序","l":"排序","t":"text","w":160},{"k":"备注","l":"备注","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索礼物名称 / 备注","p":"搜索礼物名称 / 备注"},{"t":"s","l":"请选择状态","p":"请选择状态"}],"acts":["查询","新增礼物","批量删除"],"rows":1,"empty":""},{"menu":"公告管理","mod":"notices","url":"/goods-module/notices","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"公告标题","l":"公告标题","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"发布端","l":"发布端","t":"text","w":160},{"k":"弹窗策略","l":"弹窗策略","t":"text","w":160},{"k":"排序","l":"排序","t":"text","w":160},{"k":"备注","l":"备注","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索公告标题 / 内容 / 备注","p":"搜索公告标题 / 内容 / 备注"},{"t":"s","l":"请选择状态","p":"请选择状态"},{"t":"i","l":"请选择发布端","p":"请选择发布端"}],"acts":["查询","批量删除","新增公告","预览弹窗"],"rows":1,"empty":""},{"menu":"限时秒杀","mod":"seckill","url":"/goods-module/seckill-activities","cols":[{"k":"活动名称","l":"活动名称","t":"text","w":160},{"k":"商品 ID","l":"商品 ID","t":"id","w":170},{"k":"秒杀价","l":"秒杀价","t":"text","w":160},{"k":"原价","l":"原价","t":"text","w":160},{"k":"开始时间","l":"开始时间","t":"time","w":150},{"k":"结束时间","l":"结束时间","t":"time","w":150},{"k":"已售 / 配额","l":"已售 / 配额","t":"text","w":160},{"k":"折扣","l":"折扣","t":"money","w":110},{"k":"限购","l":"限购","t":"num","w":90},{"k":"状态","l":"状态","t":"tag","w":100}],"filters":[{"t":"i","l":"活动名称","p":"活动名称"},{"t":"s","l":"状态","p":"状态"}],"acts":["查询","新建活动"],"rows":1,"empty":""},{"menu":"轮播管理","mod":"banners","url":"/goods-module/banners","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"图片","l":"图片","t":"img","w":76},{"k":"轮播标题","l":"轮播标题","t":"text","w":160},{"k":"跳转类型","l":"跳转类型","t":"text","w":160},{"k":"跳转值","l":"跳转值","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"排序","l":"排序","t":"text","w":160},{"k":"备注","l":"备注","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索轮播标题 / 跳转值 / 备注","p":"搜索轮播标题 / 跳转值 / 备注"},{"t":"s","l":"请选择状态","p":"请选择状态"}],"acts":["＋ 新增轮播组（5/5）","删除当前组","保存高度","查询","批量删除","批量上传"],"rows":1,"empty":""},{"menu":"首页菜单","mod":"homemenus","url":"/goods-module/home-menus","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"图片","l":"图片","t":"img","w":76},{"k":"菜单名称","l":"菜单名称","t":"text","w":160},{"k":"跳转类型","l":"跳转类型","t":"text","w":160},{"k":"跳转值","l":"跳转值","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"排序","l":"排序","t":"text","w":160},{"k":"备注","l":"备注","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索菜单名称 / 跳转值 / 备注","p":"搜索菜单名称 / 跳转值 / 备注"},{"t":"s","l":"请选择状态","p":"请选择状态"}],"acts":["查询","批量删除","新增首页菜单"],"rows":0,"empty":"暂无数据"},{"menu":"页面搭建","mod":"layouts","url":"/goods-module/miniapp-layouts","cols":[],"filters":[],"acts":[],"rows":0,"empty":""},{"menu":"商户资金","mod":"funds","url":"/finance-module/merchant-account","cols":[{"k":"流水号","l":"流水号","t":"id","w":170},{"k":"方向","l":"方向","t":"text","w":160},{"k":"业务类型","l":"业务类型","t":"text","w":160},{"k":"资金口径","l":"资金口径","t":"text","w":160},{"k":"金额","l":"金额","t":"money","w":110},{"k":"线上可提现变动","l":"线上可提现变动","t":"tag","w":139},{"k":"线下待结算变动","l":"线下待结算变动","t":"text","w":160},{"k":"线上冻结变动","l":"线上冻结变动","t":"text","w":160},{"k":"押金冻结变动","l":"押金冻结变动","t":"text","w":160},{"k":"余额快照","l":"余额快照","t":"money","w":110},{"k":"来源单号","l":"来源单号","t":"id","w":170},{"k":"支付/退款渠道","l":"支付/退款渠道","t":"tag","w":139},{"k":"渠道交易号","l":"渠道交易号","t":"id","w":170},{"k":"描述","l":"描述","t":"text","w":160},{"k":"发生时间","l":"发生时间","t":"time","w":150}],"filters":[{"t":"s","l":"搜索流水号 / 来源单号 / 描述","p":"搜索流水号 / 来源单号 / 描述"},{"t":"s","l":"流水方向","p":"流水方向"},{"t":"s","l":"业务类型","p":"业务类型"},{"t":"s","l":"资金口径","p":"资金口径"},{"t":"i","l":"开始日期","p":"开始日期"},{"t":"i","l":"结束日期","p":"结束日期"}],"acts":["查询"],"rows":10,"empty":""},{"menu":"陪玩资金详情","mod":"pacc","url":"/finance-module/player-accounts","cols":[{"k":"陪玩信息","l":"陪玩信息","t":"text","w":160},{"k":"关联用户","l":"关联用户","t":"tag","w":100},{"k":"手机号","l":"手机号","t":"id","w":170},{"k":"当前可提现","l":"当前可提现","t":"tag","w":109},{"k":"累计收入","l":"累计收入","t":"money","w":110},{"k":"累计支出","l":"累计支出","t":"money","w":110},{"k":"订单收入","l":"订单收入","t":"money","w":110},{"k":"人工调账净额","l":"人工调账净额","t":"text","w":160},{"k":"提现占用","l":"提现占用","t":"text","w":160},{"k":"已提现金额","l":"已提现金额","t":"money","w":110}],"filters":[{"t":"i","l":"搜索陪玩昵称 / 陪玩编号 / 关联用户 / 手机号 / 真实姓名","p":"搜索陪玩昵称 / 陪玩编号 / 关联用户 / 手机号 / 真实姓名"},{"t":"s","l":"在线状态","p":"在线状态"},{"t":"s","l":"接单状态","p":"接单状态"},{"t":"s","l":"认证状态","p":"认证状态"}],"acts":["查询","复制选中陪玩ID"],"rows":0,"empty":"暂无数据"},{"menu":"陪玩账单管理","mod":"obligations","url":"/finance-module/player-obligations","cols":[{"k":"账单编号","l":"账单编号","t":"id","w":170},{"k":"陪玩","l":"陪玩","t":"text","w":160},{"k":"类型","l":"类型","t":"text","w":160},{"k":"标题","l":"标题","t":"text","w":160},{"k":"来源","l":"来源","t":"text","w":160},{"k":"应缴金额","l":"应缴金额","t":"money","w":110},{"k":"已缴金额","l":"已缴金额","t":"money","w":110},{"k":"剩余金额","l":"剩余金额","t":"money","w":110},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"限制接单","l":"限制接单","t":"text","w":160},{"k":"生效时间","l":"生效时间","t":"time","w":150},{"k":"更新时间","l":"更新时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索账单编号 / 标题 / 陪玩信息","p":"搜索账单编号 / 标题 / 陪玩信息"},{"t":"s","l":"筛选账单类型","p":"筛选账单类型"},{"t":"s","l":"筛选账单状态","p":"筛选账单状态"}],"acts":["查询","复制选中账单编号","创建押金","批量创建押金","创建罚单"],"rows":10,"empty":""},{"menu":"陪玩提现申请管理","mod":"withdrawals","url":"/finance-module/player-withdrawals","cols":[{"k":"提现单号","l":"提现单号","t":"id","w":170},{"k":"陪玩信息","l":"陪玩信息","t":"text","w":160},{"k":"申请金额","l":"申请金额","t":"money","w":110},{"k":"实际到账","l":"实际到账","t":"money","w":110},{"k":"累计预扣个税","l":"累计预扣个税","t":"text","w":160},{"k":"商户侧陪玩手续费","l":"商户侧陪玩手续费","t":"money","w":154},{"k":"代理侧陪玩手续费","l":"代理侧陪玩手续费","t":"money","w":154},{"k":"提现方式","l":"提现方式","t":"text","w":160},{"k":"微信转账","l":"微信转账","t":"text","w":160},{"k":"收款码","l":"收款码","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"申请时间","l":"申请时间","t":"time","w":150},{"k":"失败原因","l":"失败原因","t":"text","w":160}],"filters":[{"t":"i","l":"搜索提现单号 / 陪玩昵称 / 关联用户 / 收款人 / 账号","p":"搜索提现单号 / 陪玩昵称 / 关联用户 / 收款人 / 账号"},{"t":"s","l":"筛选陪玩","p":"筛选陪玩"},{"t":"s","l":"筛选状态","p":"筛选状态"},{"t":"s","l":"筛选提现方式","p":"筛选提现方式"},{"t":"s","l":"收款码","p":"收款码"}],"acts":["查询","复制选中提现单号"],"rows":0,"empty":""},{"menu":"邀请佣金提现","mod":"spread","url":"/finance-module/spread-withdrawals","cols":[{"k":"提现单号","l":"提现单号","t":"id","w":170},{"k":"申请人","l":"申请人","t":"text","w":160},{"k":"申请金额","l":"申请金额","t":"money","w":110},{"k":"实际到账","l":"实际到账","t":"money","w":110},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"审核方式","l":"审核方式","t":"text","w":160},{"k":"申请时间","l":"申请时间","t":"time","w":150},{"k":"审核意见","l":"审核意见","t":"text","w":160},{"k":"微信转账","l":"微信转账","t":"text","w":160}],"filters":[{"t":"i","l":"搜索提现单号 / 申请人昵称 / 编号 / 手机号","p":"搜索提现单号 / 申请人昵称 / 编号 / 手机号"},{"t":"s","l":"筛选状态","p":"筛选状态"}],"acts":["查询"],"rows":0,"empty":"暂无数据"},{"menu":"账单中心","mod":"billing","url":"/finance-module/billing","cols":[{"k":"账期","l":"账期","t":"text","w":160},{"k":"月均 OSS","l":"月均 OSS","t":"text","w":160},{"k":"CDN 流量","l":"CDN 流量","t":"text","w":160},{"k":"API 请求数","l":"API 请求数","t":"num","w":139},{"k":"费用构成","l":"费用构成","t":"money","w":110},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"生成时间","l":"生成时间","t":"time","w":150}],"filters":[{"t":"s","l":"流水类型","p":"流水类型"},{"t":"i","l":"开始日期","p":"开始日期"},{"t":"i","l":"结束日期","p":"结束日期"},{"t":"i","l":"账期，例如 2026-04","p":"账期，例如 2026-04"},{"t":"s","l":"账单状态","p":"账单状态"}],"acts":["账户充值","查询","复制选中账单 ID","导出 CSV"],"rows":8,"empty":""},{"menu":"切片投稿","mod":"materials","url":"/slice-module/materials","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"封面","l":"封面","t":"img","w":76},{"k":"标题","l":"标题","t":"text","w":160},{"k":"来源","l":"来源","t":"text","w":160},{"k":"分类","l":"分类","t":"text","w":160},{"k":"文案","l":"文案","t":"text","w":160},{"k":"时长","l":"时长","t":"text","w":160},{"k":"引用","l":"引用","t":"text","w":160},{"k":"排序","l":"排序","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索标题或作品链接","p":"搜索标题或作品链接"},{"t":"i","l":"搜索素材标题或文案","p":"搜索素材标题或文案"},{"t":"s","l":"按用户 ID 筛选","p":"按用户 ID 筛选"},{"t":"i","l":"留空使用默认值 10","p":"留空使用默认值 10"},{"t":"i","l":"留空使用默认值 5，填 0 表示不限","p":"留空使用默认值 5，填 0 表示不限"},{"t":"i","l":"留空使用默认值 3，填 0 表示不限","p":"留空使用默认值 3，填 0 表示不限"},{"t":"i","l":"留空使用默认值 100，即 100 积分兑 1 元","p":"留空使用默认值 100，即 100 积分兑 1 元"}],"acts":["查询","批量通过","批量驳回","同步","下架历史素材","新增兑换"],"rows":0,"empty":"暂无数据"},{"menu":"操作日志","mod":"logs","url":"/record-module/logs","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"模块名称","l":"模块名称","t":"text","w":160},{"k":"动作名称","l":"动作名称","t":"text","w":160},{"k":"业务类型","l":"业务类型","t":"text","w":160},{"k":"业务ID","l":"业务ID","t":"id","w":170},{"k":"操作人","l":"操作人","t":"act","w":90},{"k":"操作人类型","l":"操作人类型","t":"act","w":109},{"k":"处理结果","l":"处理结果","t":"text","w":160},{"k":"说明","l":"说明","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索模块 / 动作 / 操作人 / 说明","p":"搜索模块 / 动作 / 操作人 / 说明"},{"t":"s","l":"操作人类型","p":"操作人类型"},{"t":"i","l":"处理结果","p":"处理结果"},{"t":"i","l":"记录开始日","p":"记录开始日"},{"t":"i","l":"记录结束日","p":"记录结束日"}],"acts":["查询","复制选中 ID"],"rows":10,"empty":""},{"menu":"API 请求统计","mod":"reqlogs","url":"/record-module/request-logs","cols":[{"k":"统计日期","l":"统计日期","t":"time","w":150},{"k":"来源","l":"来源","t":"text","w":160},{"k":"计费属性","l":"计费属性","t":"text","w":160},{"k":"请求数","l":"请求数","t":"num","w":90},{"k":"预估 API 费用","l":"预估 API 费用","t":"money","w":169},{"k":"更新时间","l":"更新时间","t":"time","w":150}],"filters":[{"t":"s","l":"全部来源","p":"全部来源"},{"t":"s","l":"全部请求","p":"全部请求"},{"t":"i","l":"统计开始日","p":"统计开始日"},{"t":"i","l":"统计结束日","p":"统计结束日"}],"acts":["查询"],"rows":2,"empty":""},{"menu":"OSS图片","mod":"oss","url":"/record-module/oss-images","cols":[],"filters":[],"acts":["加载更多"],"rows":0,"empty":""},{"menu":"菜单配置","mod":"menucfg","url":"/permission-module/menus","cols":[],"filters":[],"acts":["前往角色管理","全选本组","清空本组"],"rows":0,"empty":""},{"menu":"权限管理","mod":"perms","url":"/permission-module/permissions","cols":[],"filters":[{"t":"i","l":"搜索权限名称 / 编码 / 路径","p":"搜索权限名称 / 编码 / 路径"}],"acts":[],"rows":0,"empty":""},{"menu":"角色管理","mod":"roles","url":"/permission-module/roles","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"角色编码","l":"角色编码","t":"id","w":170},{"k":"角色名称","l":"角色名称","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"客服角色","l":"客服角色","t":"text","w":160},{"k":"内置角色","l":"内置角色","t":"text","w":160},{"k":"权限数","l":"权限数","t":"text","w":160},{"k":"排序","l":"排序","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索角色编码 / 角色名称","p":"搜索角色编码 / 角色名称"},{"t":"s","l":"角色状态","p":"角色状态"}],"acts":["查询","批量启用","批量停用","新增角色"],"rows":7,"empty":""},{"menu":"员工管理","mod":"staff","url":"/permission-module/staff-users","cols":[{"k":"ID","l":"ID","t":"id","w":170},{"k":"用户名","l":"用户名","t":"text","w":160},{"k":"姓名","l":"姓名","t":"text","w":160},{"k":"手机号","l":"手机号","t":"id","w":170},{"k":"邮箱","l":"邮箱","t":"text","w":160},{"k":"角色","l":"角色","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"后台登录","l":"后台登录","t":"text","w":160},{"k":"最后登录","l":"最后登录","t":"time","w":150},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[{"t":"i","l":"搜索用户名 / 真实姓名 / 手机号 / 邮箱","p":"搜索用户名 / 真实姓名 / 手机号 / 邮箱"},{"t":"s","l":"员工状态","p":"员工状态"}],"acts":["查询","批量启用","批量停用","新增客服","新增员工"],"rows":4,"empty":""},{"menu":"站内信中心","mod":"msgs","url":"/system-module/message-center","cols":[{"k":"分类","l":"分类","t":"text","w":160},{"k":"标题","l":"标题","t":"text","w":160},{"k":"摘要","l":"摘要","t":"text","w":160},{"k":"来源","l":"来源","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"发布时间","l":"发布时间","t":"time","w":150}],"filters":[],"acts":["查询","复制选中 ID","全部标记已读"],"rows":10,"empty":""},{"menu":"系统配置管理","mod":"syscfg","url":"/system-module/configs","cols":[],"filters":[{"t":"i","l":"商户管理后台","p":"商户管理后台"},{"t":"i","l":"Merchant Workbench","p":"Merchant Workbench"}],"acts":["品牌与展示","业务规则","支付配置","消息与短信","数据大屏","品牌设置"],"rows":0,"empty":""},{"menu":"域名管理","mod":"domains","url":"/system-module/tenant-domains","cols":[{"k":"域名","l":"域名","t":"text","w":160},{"k":"接入状态","l":"接入状态","t":"tag","w":100},{"k":"HTTPS","l":"HTTPS","t":"text","w":160},{"k":"域名状态","l":"域名状态","t":"tag","w":100},{"k":"备注","l":"备注","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150},{"k":"更新时间","l":"更新时间","t":"time","w":150}],"filters":[],"acts":["购买域名","接入自有域名","继续接入"],"rows":2,"empty":""},{"menu":"稳定绝对不红域名","mod":"antiblock","url":"/system-module/anti-block","cols":[{"k":"流水号","l":"流水号","t":"id","w":170},{"k":"套餐","l":"套餐","t":"text","w":160},{"k":"天数","l":"天数","t":"num","w":90},{"k":"金额","l":"金额","t":"money","w":110},{"k":"支付方式","l":"支付方式","t":"text","w":160},{"k":"状态","l":"状态","t":"tag","w":100},{"k":"开通后到期","l":"开通后到期","t":"text","w":160},{"k":"创建时间","l":"创建时间","t":"time","w":150}],"filters":[],"acts":[],"rows":3,"empty":""},{"menu":"品牌头像","mod":"brand","url":"","cols":[],"filters":[],"acts":[],"rows":0,"empty":""},{"menu":"代理卖程序","mod":"resell","url":"","cols":[],"filters":[],"acts":[],"rows":0,"empty":""},{"menu":"易支付通道","mod":"epay","url":"","cols":[],"filters":[],"acts":[],"rows":0,"empty":""}];
+
+/* ---------- 工具 ---------- */
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+function fmtTime(v){if(!v&&v!==0)return '';var d=(typeof v==='number'||/^\d{10,13}$/.test(String(v)))?new Date(Number(String(v).length===10?v*1000:v)):new Date(v);
+  if(isNaN(d.getTime()))return String(v);function p(n){return n<10?'0'+n:n;}
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());}
+function fmtMoney(v){if(v==null||v==='')return '';var n=Number(v);if(isNaN(n))return String(v);return '¥'+n.toFixed(2).replace(/\.00$/,'');}
+
+var GROUPS=[
+ {t:'概览',items:['商户工作台']},
+ {t:'用户',items:['用户管理','老板等级','意见反馈']},
+ {t:'陪玩',items:['陪玩管理','陪玩等级','陪玩实名认证','陪玩申请管理','入驻验证码']},
+ {t:'订单',items:['订单管理','自定义派单配置','评价管理','退款管理']},
+ {t:'客服',items:['客服会话','客服关键词','微信投诉']},
+ {t:'商品',items:['商品管理','分类管理','板块管理','礼物管理','公告管理','限时秒杀','轮播管理','首页菜单','页面搭建']},
+ {t:'资金',items:['商户资金','易支付通道','陪玩资金详情','陪玩账单管理','陪玩提现申请管理','邀请佣金提现','账单中心']},
+ {t:'内容与记录',items:['切片投稿','操作日志','API 请求统计','OSS图片']},
+ {t:'权限',items:['菜单配置','权限管理','角色管理','员工管理']},
+ {t:'系统',items:['站内信中心','系统配置管理','域名管理','稳定绝对不红域名']},
+ {t:'自有',items:['品牌头像','代理卖程序']}
+];
+
+/* ---------- 数据层（读 data.json，写本机草稿 + 可发布） ---------- */
+var DATA={}, RAW=null, LOADED=false;
+var SRC='https://jmnb7666.github.io/data.json';
+
+function loadAll(){
+  return fetch(SRC+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
+    .then(function(j){RAW=j||{};buildData();LOADED=true;return RAW;})
+    .catch(function(){LOADED=true;return null;});
+}
+function arr(x){return Array.isArray(x)?x:[];}
+function buildData(){
+  var d=RAW||{};
+  DATA.products   = arr(d.products);
+  DATA.players    = arr(d.players);
+  DATA.banners    = arr(d.banners);
+  DATA.categories = arr(d.categories);
+  DATA.sections   = arr(d.sections);
+  DATA.gifts      = arr(d.gifts);
+  DATA.notices    = arr(d.notices);
+  DATA.orders     = arr(d.orders);
+  DATA.reviews    = arr(d.reviews);
+  DATA.refunds    = arr(d.refunds);
+  DATA.seckill    = arr(d.seckill||d.seckills);
+  DATA.users      = arr(d.users);
+  DATA.staff      = arr(d.staff);
+  DATA.roles      = arr(d.roles);
+  DATA.logs       = arr(d.logs);
+  DATA.homemenus  = arr(d.homeMenus||d.homemenus);
+  DATA.keywords   = arr(d.keywords);
+  DATA.convs      = arr(d.convs||d.conversations);
+  DATA.complaints = arr(d.complaints);
+  DATA.withdrawals= arr(d.withdrawals);
+  DATA.obligations= arr(d.obligations);
+  DATA.pacc       = arr(d.players);
+  DATA.funds      = arr(d.funds);
+  DATA.msgs       = arr(d.msgs);
+  DATA.materials  = arr(d.materials);
+  DATA.codes      = arr(d.codes);
+  DATA.feedbacks  = arr(d.feedbacks);
+  DATA.userlevels = arr(d.userLevels);
+  DATA.playerlevels=arr(d.playerLevels);
+  DATA.applications=arr(d.applications);
+  DATA.realauth   = arr(d.realauth);
+  DATA.dispatch   = arr(d.dispatch);
+  DATA.domains    = arr(d.domains);
+  DATA.antiblock  = arr(d.antiBlock);
+  DATA.reqlogs    = arr(d.reqlogs);
+  DATA.oss        = arr(d.ossImages);
+  DATA.billing    = arr(d.billing);
+  DATA.spread     = arr(d.spread);
+  DATA.perms      = arr(d.perms);
+  DATA.menucfg    = arr(d.menuConfig);
+  DATA.layouts    = arr(d.layouts);
+  DATA.syscfg     = arr(d.systemConfigs);
+  DATA.brand      = arr(d.brand||[]);
+  DATA.resell     = arr(d.resellers);
+  DATA.epay       = arr(d.channels||d.payChannels);
+}
+var ALIAS={
+ 'ID':['id'],'编号':['id','no'],'用户编号':['uid','userId','code'],'陪玩编号':['id'],
+ '商品编码':['code','id'],'订单号':['orderNo','no','id'],'退款单号':['no','id','refundNo'],
+ '提现单号':['no','id'],'账单编号':['no','id'],'流水号':['no','id','serial'],
+ '验证码ID':['id'],'投诉单号':['no','id'],'申请单号':['no','id'],
+ '昵称':['nickname','name','nick'],'用户昵称':['user','userName','buyerNick'],
+ '陪玩昵称':['nickname','name','nick'],'陪玩名称':['nickname','name'],
+ '关联用户名称':['account','userName','user'],
+ '商品名称':['name','title'],'商品信息':['name','title'],'商品':['name','item','productName'],
+ '商品内容':['name','item','title'],'订单内容':['item','name','productName'],
+ '公告标题':['title','name'],'轮播标题':['title','name'],'菜单名称':['title','name','label'],
+ '等级名称':['name','title'],'分类名称':['name','title'],'活动名称':['name','title'],
+ '礼物名称':['name','title'],'板块名称':['name','title'],
+ '价格':['price'],'总金额':['amount','total','price'],'退款金额':['amount','refundAmount'],
+ '申请金额':['amount','applyAmount'],'实际到账':['realAmount','arrived'],
+ '单价':['price'],'秒杀价':['seckillPrice','price'],'原价':['oldPrice','price'],
+ '当前余额':['balance'],'当前可提现':['balance','withdrawable'],'金额':['amount','price'],
+ '库存':['stock'],'销量':['sales','sold'],'数量':['qty','count','num'],'排序':['sort','order','weight','top'],
+ '状态':['statusText','status','verify'],'在线状态':['online','onlineText'],'接单状态':['status','takeStatus','takeText'],
+ '实名状态':['verify','authStatus','verifiedAt'],'申请状态':['status','statusText'],
+ '分类':['categoryId','categoryName'],'创建时间':['createdAt','createTime','joinedAt','time','date'],
+ '更新时间':['updatedAt','updateTime'],'提交时间':['createdAt','time'],'申请时间':['createdAt','time','joinedAt'],
+ '支付时间':['payTime','payAt','time'],'开始时间':['startTime','startAt'],'结束时间':['endTime','endAt'],
+ '封面':['img','cover','image'],'图片':['img','image','cover'],'图标':['icon','img'],
+ '备注':['remark','note','desc'],'描述':['desc','remark'],'内容':['content','text','desc'],
+ '性别':['gender','sex'],'手机号':['phone','mobile'],'真实姓名':['realName','trueName','name'],
+ '反馈内容':['content','text'],'评价内容':['content','text'],'内容摘要':['desc','intro','summary'],
+ '来源':['source','from','channel'],'评分':['rating','rate'],'游戏':['game','server'],
+ '支付提供方':['channel','payChannel'],'实际支付方式':['payType','channel'],'渠道交易号':['tradeNo','transactionId'],
+ '退款提供方':['channel'],'退款原因':['reason','desc'],'处理说明':['remark','desc'],
+ '跳转类型':['type'],'跳转值':['link'],'副标题':['sub','desc'],'内容模式':['mode'],
+ '累计支付':['paid'],'钱包余额':['balance'],'成长值':['growth'],'订单数':['orders','orderCount'],
+ '最后消息':['lastMsg'],'未读消息':['unread'],'最后消息时间':['lastTime','time'],
+ '标题':['title','name'],'分类名称':['name','title'],'角色名称':['name','title'],
+ '用户名':['username','account','name'],'邮箱':['email'],'权限数':['permCount'],
+ '标题名称':['title']
+};
+function pick(o,label){
+  var cands=ALIAS[label]||[];
+  for(var i=0;i<cands.length;i++){var k=cands[i];if(o[k]!=null&&o[k]!=='')return o[k];}
+  if(o[label]!=null&&o[label]!=='')return o[label];
+  return '';
+}
+var STATUSMAP={on:'在售',off:'下架',hide:'隐藏',show:'显示',1:'启用',0:'停用',true:'启用',false:'停用',online:'在线',offline:'离线'};
+function fixImg(v){
+  if(!v)return '';
+  v=String(v);
+  if(/^(https?:|data:|blob:)/.test(v))return v;
+  if(v.charAt(0)==='/'||v.charAt(0)==='/')  return 'https://jmnb7666.github.io'+v;
+  return 'https://jmnb7666.github.io/'+v.replace(/^\.?\//,'');
+}
+function cellVal(o,col){
+  var v=pick(o,col.l);
+  if(col.t==='time')return fmtTime(v);
+  if(col.t==='money')return fmtMoney(v);
+  if(col.t==='img')return fixImg(v);
+  if(col.t==='tag'){
+    var t=String(v);
+    if(typeof v==='boolean'){t=/在线/.test(col.l)?(v?'在线':'离线'):(v?'启用':'停用');}
+    else if(STATUSMAP[t]!=null)t=STATUSMAP[t];
+    if(!t||t==='undefined')return '';
+    var cls='';if(/启用|在售|生效|已通过|成功|已支付|正常|显示|已完成|通过|在线|是$/.test(t))cls='ok';
+    else if(/停用|下架|驳回|失败|异常|未通过|隐藏|禁用|拒绝|已拒|离线|否$/.test(t))cls='no';
+    else if(/待|审核中|处理中|申请|未/.test(t))cls='wt';
+    else if(/已|默认/.test(t))cls='bl';
+    return '<span class="tag '+cls+'">'+esc(t)+'</span>';
+  }
+  return esc(v===''?'—':v);
+}
+
+/* ---------- 渲染 ---------- */
+var CUR=null, TABS=[], PAGE=1, PSIZE=20, FILTERV={};
+function findPage(mod){for(var i=0;i<SCHEMA.length;i++)if(SCHEMA[i].mod===mod)return SCHEMA[i];return null;}
+function paintNavs(){
+  var box=$('#navs');box.innerHTML='';
+  GROUPS.forEach(function(g){
+    var items=g.items.filter(function(m){return SCHEMA.some(function(p){return p.menu===m;});});
+    if(!items.length)return;
+    var wrap=el('div','sgrp');
+    wrap.appendChild(el('div','st',esc(g.t)));
+    items.forEach(function(m){
+      var p=SCHEMA.filter(function(x){return x.menu===m;})[0];
+      var n=el('div','snav'+(CUR&&CUR.menu===m?' on':''),'<i class="dot"></i>'+esc(m));
+      n.setAttribute('data-mod',p.mod);
+      n.onclick=function(){go(p.mod);closeSide();};
+      wrap.appendChild(n);
+    });
+    box.appendChild(wrap);
+  });
+}
+function paintTabs(){
+  var box=$('#tabs');box.innerHTML='';
+  TABS.forEach(function(t){
+    var b=el('div','tb'+(CUR&&CUR.mod===t.mod?' on':''),'<b>'+esc(t.menu)+'</b>'+(t.mod==='dashboard'?'':'<i data-x="'+t.mod+'">×</i>'));
+    b.onclick=function(e){
+      if(e.target.getAttribute&&e.target.getAttribute('data-x')){closeTab(t.mod);return;}
+      go(t.mod,true);
+    };
+    box.appendChild(b);
+  });
+}
+function openTab(p){
+  if(!TABS.some(function(t){return t.mod===p.mod;}))TABS.push({menu:p.menu,mod:p.mod});
+}
+function closeTab(mod){
+  if(mod==='dashboard')return;
+  TABS=TABS.filter(function(t){return t.mod!==mod;});
+  if(CUR&&CUR.mod===mod){go((TABS[TABS.length-1]||{mod:'dashboard'}).mod);}else{paintTabs();}
+}
+function go(mod,keep){
+  var p=findPage(mod)||SCHEMA[0];
+  CUR=p;PAGE=1;FILTERV={};
+  openTab(p);
+  $('#ptitle').textContent=p.menu;
+  paintNavs();paintTabs();renderPage();
+  window.scrollTo(0,0);
+}
+/* ---------- 工作台 ---------- */
+var RANGE='month';
+function dayStart(d){d=new Date(d);d.setHours(0,0,0,0);return d.getTime();}
+function rangeSpan(){
+  var now=Date.now(), today=dayStart(now), day=864e5;
+  if(RANGE==='today')return [today,today+day];
+  if(RANGE==='yesterday')return [today-day,today];
+  if(RANGE==='week')return [today-6*day,today+day];
+  return [dayStart(new Date(new Date().getFullYear(),new Date().getMonth(),1)),today+day];
+}
+function statOf(){
+  var s=rangeSpan(), list=DATA.orders||[], n=0, sum=0;
+  list.forEach(function(o){
+    var t=o.payTime||o.payAt||o.createdAt||o.createTime||o.time||0;
+    var ts=(typeof t==='number')?t:(/^\d{10,13}$/.test(String(t))?Number(t):Date.parse(t));
+    if(!ts)return;
+    if(ts<1e12)ts*=1000;
+    if(ts>=s[0]&&ts<s[1]){
+      n++;var a=Number(o.amount||o.total||o.price||0);if(!isNaN(a))sum+=a;
+    }
+  });
+  return {n:n,sum:sum,avg:n?sum/n:0,from:s[0],to:s[1]-864e5};
+}
+function renderDash(box){
+  box.innerHTML='';
+  var s=statOf(), id=window.__DL_ID||'DEMO001', host=location.host||'jmnb7666.github.io';
+  var site='https://jmnb7666.github.io/';
+  var c1=el('div','dcard');
+  c1.innerHTML='<div class="ct">▣ 我的俱乐部入口</div>'+
+    '<div class="cs">老板扫码或打开链接会进入当前俱乐部，前台数据与这里的增删改实时同步。</div>'+
+    '<div class="kv"><div><div class="k">商户编码</div><div class="v">'+esc(id)+'</div></div>'+
+    '<div><div class="k">入口来源</div><div class="v">自定义域名入口</div></div>'+
+    '<div><div class="k">当前域名</div><div class="v">'+esc(host)+'</div></div>'+
+    '<div><div class="k">域名状态</div><div class="v"><span class="tag ok">当前域名启用</span></div></div></div>'+
+    '<div style="background:#F7F8FA;border-radius:4px;padding:8px 10px;font-size:12.5px;color:#4E5969;word-break:break-all;margin-bottom:12px">'+esc(site)+'</div>'+
+    '<div class="qbtn"><button class="btn pri" id="qOpen">打开链接</button><button class="btn" id="qCopy">复制链接</button><button class="btn" id="qQr">下载二维码</button></div>'+
+    '<div style="margin-top:14px;text-align:center"><img id="qrImg" alt="" style="width:140px;height:140px;border:1px solid #E5E6EB;border-radius:6px" src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data='+encodeURIComponent(site)+'"></div>';
+  box.appendChild(c1);
+  setTimeout(function(){
+    var o=$('#qOpen'),cp=$('#qCopy'),qr=$('#qQr'),im=$('#qrImg');
+    if(o)o.onclick=function(){window.open(site,'_blank');};
+    if(cp)cp.onclick=function(){try{navigator.clipboard.writeText(site);}catch(e){}toast('链接已复制');};
+    if(qr)qr.onclick=function(){var a=document.createElement('a');a.href=im.src;a.target='_blank';a.click();toast('长按或右键保存二维码');};
+    if(im)im.onerror=function(){im.style.display='none';};
+  },0);
+
+  var quick=el('div','quick');
+  [['订单管理','orders'],['商品管理','products'],['陪玩管理','players'],['客服会话','convs'],['员工管理','staff'],['公告管理','notices']].forEach(function(x){
+    var q=el('div','q','◆ '+x[0]);q.onclick=function(){go(x[1]);};quick.appendChild(q);
+  });
+  box.appendChild(quick);
+
+  var c3=el('div','dcard');
+  c3.innerHTML='<div class="ct" style="justify-content:space-between"><span>流水概览</span>'+
+    '<span class="seg" id="seg"><b data-r="today">今日</b><b data-r="yesterday">昨日</b><b data-r="week">本周</b><b data-r="month"'+(RANGE==='month'?' class="on"':'')+'>本月</b></span></div>'+
+    '<div class="cs">支付按完成时间统计，退款按成功时间统计；区间 '+fmtTime(s.from).slice(0,10)+' 至 '+fmtTime(s.to).slice(0,10)+'</div>'+
+    '<div class="stat">'+
+      '<div class="sbox"><div class="sl">区间流水</div><div class="sv">'+fmtMoney(s.sum)+'</div><div class="sd">所选区间支付成功订单</div></div>'+
+      '<div class="sbox"><div class="sl">区间支付单数</div><div class="sv">'+s.n+'</div><div class="sd">所选区间支付成功订单</div></div>'+
+      '<div class="sbox"><div class="sl">区间客单价</div><div class="sv">'+fmtMoney(s.avg)+'</div><div class="sd">区间流水 ÷ 支付单数</div></div>'+
+    '</div>';
+  box.appendChild(c3);
+  var seg=$('#seg');
+  if(seg)seg.querySelectorAll('b').forEach(function(b){
+    b.onclick=function(){RANGE=b.getAttribute('data-r');renderDash(box);};
+  });
+}
+
+function renderPage(){
+  var p=CUR, box=$('#view');box.innerHTML='';
+  if(p.mod==='dashboard'){renderDash(box);return;}
+  var wrap=el('div','panel');
+  var head=el('div','ph','<h2>'+esc(p.menu)+'</h2><span class="sub">'+(p.cols.length?p.cols.length+' 个字段 · 共 '+((DATA[p.mod]||[]).length)+' 条':'功能面板')+'</span>');
+  wrap.appendChild(head);
+
+  if(p.filters&&p.filters.length){
+    var fs=el('div','filters');
+    p.filters.slice(0,14).forEach(function(f,i){
+      var it=el('div','fitem');
+      it.appendChild(el('label',null,esc(f.l)));
+      var inp;
+      if(f.t==='s'){inp=el('select');inp.appendChild(el('option',null,'全部'));['启用','停用','显示','隐藏','在线','离线','待审核','已通过','已驳回'].forEach(function(o){inp.appendChild(el('option',null,o));});}
+      else{inp=el('input');inp.placeholder=f.p||f.l;}
+      inp.setAttribute('data-f',i);
+      inp.oninput=inp.onchange=function(){FILTERV[i]=inp.value;PAGE=1;renderRows();};
+      it.appendChild(inp);fs.appendChild(it);
+    });
+    wrap.appendChild(fs);
+  }
+
+  var tools=el('div','tools');
+  (p.acts||[]).forEach(function(a){var b=el('button','btn',esc(a));b.onclick=function(){toast('「'+a+'」待接入');};tools.appendChild(b);});
+  var sp=el('div','grow');tools.appendChild(sp);
+  var q=el('button','btn','查询');q.onclick=function(){renderRows();toast('已刷新');};
+  tools.appendChild(q);
+  wrap.appendChild(tools);
+
+  var tw=el('div','tw');tw.id='tw';wrap.appendChild(tw);
+  var pager=el('div','pager');pager.id='pager';wrap.appendChild(pager);
+  box.appendChild(wrap);
+  renderRows();
+}
+function curRows(){
+  var list=(DATA[CUR.mod]||[]).slice();
+  Object.keys(FILTERV).forEach(function(k){
+    var v=FILTERV[k];if(!v)return;
+    var f=CUR.filters[Number(k)];
+    list=list.filter(function(o){
+      if(f.t==='s'){var s=pick(o,f.l)||pick(o,'状态');return String(s).indexOf(v)>=0;}
+      var text=CUR.cols.map(function(c){return String(pick(o,c.l));}).join(' ');
+      return text.toLowerCase().indexOf(String(v).toLowerCase())>=0;
+    });
+  });
+  return list;
+}
+function renderRows(){
+  if(!CUR)return;
+  var tw=$('#tw');if(!tw)return;
+  var list=curRows();
+  if(!CUR.cols.length){
+    tw.innerHTML='<div class="empty"><b>'+esc(CUR.menu)+'</b>该面板为配置型页面，按你的规则保留原样，未做改动</div>';
+    $('#pager').innerHTML='';return;
+  }
+  var total=list.length, pages=Math.max(1,Math.ceil(total/PSIZE));
+  if(PAGE>pages)PAGE=pages;
+  var slice=list.slice((PAGE-1)*PSIZE,PAGE*PSIZE);
+  var h='<table><thead><tr>';
+  CUR.cols.forEach(function(c){h+='<th style="min-width:'+c.w+'px">'+esc(c.l)+'</th>';});
+  h+='<th style="min-width:90px">操作</th></tr></thead><tbody>';
+  if(!slice.length){
+    h+='<tr><td colspan="'+(CUR.cols.length+1)+'"><div class="empty"><b>暂无数据</b>'+(LOADED?'这套数据还没有内容，点上面按钮新增':'正在读取线上数据…')+'</div></td></tr>';
+  }else{
+    slice.forEach(function(o,idx){
+      h+='<tr>';
+      CUR.cols.forEach(function(c){
+        var v=cellVal(o,c);
+        if(c.t==='img'){h+='<td class="img">'+(v?'<img src="'+esc(v)+'" alt="">':'<div style="width:40px;height:40px;border-radius:4px;background:#F2F3F5"></div>')+'</td>';}
+        else if(c.t==='tag'){h+='<td>'+(v||'<span class="tag">—</span>')+'</td>';}
+        else if(c.t==='id'){h+='<td class="id">'+(v||'—')+'</td>';}
+        else if(c.t==='money'){h+='<td class="money">'+(v||'—')+'</td>';}
+        else h+='<td>'+v+'</td>';
+      });
+      h+='<td><button class="btn" data-ed="'+idx+'" style="padding:2px 8px;font-size:12px">编辑</button> <button class="btn dan" data-del="'+idx+'" style="padding:2px 8px;font-size:12px">删除</button></td>';
+      h+='</tr>';
+    });
+  }
+  h+='</tbody></table>';
+  tw.innerHTML=h;
+  tw.querySelectorAll('[data-ed]').forEach(function(b){b.onclick=function(){editRow(slice[Number(b.getAttribute('data-ed'))]);};});
+  tw.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){delRow(slice[Number(b.getAttribute('data-del'))]);};});
+  $('#pager').innerHTML='<span>共 '+total+' 条 · 第 '+PAGE+'/'+pages+' 页</span>'+
+    '<button id="pv"'+(PAGE<=1?' disabled':'')+'>上一页</button><button id="nx"'+(PAGE>=pages?' disabled':'')+'>下一页</button>';
+  var pv=$('#pv'),nx=$('#nx');
+  if(pv)pv.onclick=function(){if(PAGE>1){PAGE--;renderRows();}};
+  if(nx)nx.onclick=function(){if(PAGE<pages){PAGE++;renderRows();}};
+}
+
+/* 编辑/删除（本机草稿，不动线上） */
+function editRow(o){
+  if(!o)return;
+  var dlg=$('#dlg');var h='<h3>编辑 · '+esc(CUR.menu)+'</h3><div class="bd">';
+  CUR.cols.slice(0,10).forEach(function(c,i){
+    h+='<div class="fitem'+(c.t==='text'?' full':'')+'"><label>'+esc(c.l)+'</label><input data-k="'+i+'" value="'+esc(pick(o,c.l))+'"></div>';
+  });
+  h+='</div><div class="ft"><button class="btn" id="dc">取消</button><button class="btn pri" id="ds">保存草稿</button></div>';
+  dlg.innerHTML=h;$('#mask').classList.add('on');
+  $('#dc').onclick=function(){$('#mask').classList.remove('on');};
+  $('#ds').onclick=function(){
+    CUR.cols.slice(0,10).forEach(function(c,i){
+      var inp=dlg.querySelector('[data-k="'+i+'"]');
+      if(inp&&(ALIAS[c.l]||[]).length)o[ALIAS[c.l][0]]=inp.value;
+    });
+    $('#mask').classList.remove('on');renderRows();toast('草稿已保存（本机）');
+  };
+}
+function delRow(o){
+  if(!o)return;
+  if(!confirm('确定删除这条？'))return;
+  var list=DATA[CUR.mod];var i=list.indexOf(o);if(i>=0)list.splice(i,1);
+  renderRows();toast('已删除（本机草稿）');
+}
+
+/* 提示 */
+var tmr=null;
+function toast(t){
+  var d=document.getElementById('jt');if(!d){d=el('div');d.id='jt';
+    d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(29,33,41,.88);color:#fff;padding:9px 16px;border-radius:18px;font-size:13px;z-index:200;max-width:84vw;text-align:center';
+    document.body.appendChild(d);}
+  d.textContent=t;d.style.opacity='1';clearTimeout(tmr);tmr=setTimeout(function(){d.style.opacity='0';},1800);
+}
+function closeSide(){$('#side').classList.remove('on');$('#scrim').classList.remove('on');}
+
+/* 启动 */
+$('#burger').onclick=function(){$('#side').classList.add('on');$('#scrim').classList.add('on');};
+$('#scrim').onclick=closeSide;
+$('#btnPub').onclick=function(){toast('当前为结构预览版：数据只读，草稿存本机');};
+$('#mask').onclick=function(e){if(e.target.id==='mask')$('#mask').classList.remove('on');};
+
+function boot(){
+  paintNavs();
+  go('dashboard');
+  loadAll().then(function(){
+    if(RAW){
+      var t=RAW.theme||{};
+      $('#brandName').textContent=t.name||RAW.siteName||'玖米电竞';
+      var lg=t.logo||t.avatar||RAW.logo;
+      if(lg){$('#brandLogo').src=lg;$('#topAvatar').src=lg;}
+    }
+    renderPage();
+  });
+}
+boot();
+</script>
+</body>
+</html>
