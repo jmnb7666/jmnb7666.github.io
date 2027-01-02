@@ -2520,37 +2520,75 @@ body{
     done.slice(KEEP_DONE).forEach(function(o){ delete p.orders[o.k]; });
   }
 
-  /* 新单写入：云端更新更靠后时不回退；写完回读校验，丢了就重试 */
-  function putNew(entry){
-    if(!entry || !entry.id) return Promise.resolve(false);
-    var e = slim(entry);
-    e.updatedAt = now();
+  /* 新单写入：合并同一单的连续写入（下单+付款只写一次），读一次写一次 */
+  var pending = {}, flushTimer = null;
+  function scheduleFlush(){
+    if(flushTimer) return;
+    flushTimer = setTimeout(function(){ flushTimer = null; flush(); }, 260);
+  }
+  function flush(){
+    var batch = pending; pending = {};
+    var ids = Object.keys(batch);
+    if(!ids.length) return Promise.resolve(true);
     return enqueue(function(){
       function attempt(n){
         return readPool().then(function(p){
-          if(!p) return false;
-          var cur = p.orders[e.id];
-          if(cur && rank(cur.status) > rank(e.status)) return true;
-          var merged = Object.assign({}, cur||{}, e);
-          if(cur && cur.staffAccount && !e.staffAccount){
-            merged.staffAccount = cur.staffAccount;
-            merged.grabbedBy = cur.grabbedBy || '';
-            merged.grabbedAt = cur.grabbedAt || 0;
+          if(!p){
+            ids.forEach(function(k){ batch[k] && (pending[k] = Object.assign({}, pending[k]||{}, batch[k])); });
+            if(n < 2) return sleep(400+600*n).then(function(){ return attempt(n+1); });
+            return false;
           }
-          p.orders[e.id] = merged;
+          ids.forEach(function(k){
+            var e = batch[k], cur = p.orders[k];
+            if(cur && rank(cur.status) > rank(e.status)){
+              Object.keys(e).forEach(function(f){ if(cur[f]===undefined) cur[f]=e[f]; });
+              return;
+            }
+            var merged = Object.assign({}, cur||{}, e);
+            if(cur && cur.staffAccount && !e.staffAccount){
+              merged.staffAccount = cur.staffAccount;
+              merged.grabbedBy = cur.grabbedBy || '';
+              merged.grabbedAt = cur.grabbedAt || 0;
+            }
+            p.orders[k] = merged;
+          });
           trim(p);
           return writePool(p).then(function(ok){
-            if(!ok) return n < 2 ? attempt(n+1) : false;
-            return readPool().then(function(q){
-              if(!q) return true;
-              if(q.orders[e.id]) return true;
-              return n < 2 ? attempt(n+1) : false;
-            });
+            if(!ok && n < 2) return sleep(500).then(function(){ return attempt(n+1); });
+            if(!ok){
+              ids.forEach(function(k){ batch[k] && (pending[k] = Object.assign({}, pending[k]||{}, batch[k])); });
+              scheduleFlush();
+            }
+            if(ok) setTimeout(function(){ heal(ids); }, 4000);
+            return ok;
           });
         });
       }
       return attempt(0);
     });
+  }
+  /* 写完 4 秒后轻量自检：被别的设备覆盖掉的单补回一次 */
+  function heal(ids){
+    if(!ids.length) return;
+    readPool().then(function(p){
+      if(!p) return;
+      var missing = ids.filter(function(k){ return !p.orders[k]; });
+      if(!missing.length) return;
+      missing.forEach(function(k){
+        // 本地还能找到这单时补写
+        var o = localOrder(k);
+        if(o) putNew(slim(o));
+      });
+    }).catch(function(){});
+  }
+  function putNew(entry){
+    if(!entry || !entry.id) return Promise.resolve(false);
+    var e = slim(entry);
+    e.updatedAt = now();
+    var prev = pending[e.id];
+    pending[e.id] = (prev && rank(prev.status) > rank(e.status)) ? Object.assign({}, e, prev) : Object.assign({}, prev||{}, e);
+    scheduleFlush();
+    return Promise.resolve(true);
   }
 
   /* 局部更新（排队 + 回读校验） */
@@ -2573,11 +2611,7 @@ body{
           trim(p);
           return writePool(p).then(function(ok){
             if(!ok) return n < 2 ? attempt(n+1) : false;
-            return readPool().then(function(q){
-              if(!q) return true;
-              if(q.orders[id]) return true;
-              return n < 2 ? attempt(n+1) : false;
-            });
+            return true;
           });
         });
       }
@@ -2693,6 +2727,8 @@ body{
     }).catch(function(){ return false; });
   }
 
+  try{ document.addEventListener('pagehide', function(){ try{ if(Object.keys(pending).length) flush(); }catch(e){} }); }catch(e){}
+
   function boot(){
     var A = window.JM && window.JM.Api;
     if(!A) return false;
@@ -2785,9 +2821,10 @@ body{
             if(String(e.staffAccount||'').toLowerCase() !== want) return;
             var prev = out[String(e.id)] || {};
             var proof = prev.proof || (e.proofNote ? {note:e.proofNote, imgs:e.proofUrls||[], urls:e.proofUrls||[], at:e.doneAt||0, audit:e.proofAudit||'pending', auditNote:e.proofAuditNote||''} : null);
+            var stUse = (prev.status && rank(prev.status) > rank(e.status)) ? prev.status : (e.status||prev.status);
             out[String(e.id)] = {
               id:e.id, orderNo:e.orderNo||prev.orderNo||'', title:e.title||prev.title||'',
-              img:e.img||prev.img||'', payAmount:num(e.payAmount||prev.payAmount), status:e.status||prev.status,
+              img:e.img||prev.img||'', payAmount:num(e.payAmount||prev.payAmount), status:stUse,
               cut:num(e.cut), staffPay:staffPayOf(e, prev), gameId:e.gameId||prev.gameId||'', remark:e.remark||prev.remark||'',
               createdAt:num(e.createdAt||prev.createdAt), grabbedAt:num(e.grabbedAt||prev.grabbedAt),
               startedAt:num(e.startedAt||prev.startedAt), doneAt:num(e.doneAt||prev.doneAt||0),
