@@ -171,6 +171,36 @@ td[data-pava]:hover img{outline:2px solid var(--blue);outline-offset:1px}
 </style>
 
 
+<style id="jmFormCSS">
+/* 表单引擎样式 */
+.fgrp{border:1px solid #E5E6EB;border-radius:6px;margin-bottom:12px;overflow:hidden}
+.fgt{background:#F7F8FA;padding:8px 12px;font-size:12.5px;font-weight:600;color:#1D2129;border-bottom:1px solid #F2F3F5}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:12px}
+.fitem2{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fitem2.full{grid-column:1/-1}
+.fitem2 label{font-size:12.5px;color:#4E5969}
+.fitem2 .req{color:#F53F3F;font-style:normal}
+.fitem2 input[type=text],.fitem2 input:not([type]),.fitem2 textarea{width:100%;box-sizing:border-box;border:1px solid #E5E6EB;border-radius:4px;padding:7px 9px;font-size:13px;background:#fff;color:#1D2129;font-family:inherit}
+.fitem2 textarea{resize:vertical;line-height:1.6}
+.fsw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0}
+.fsw input{display:none}
+.fsw span{width:38px;height:22px;border-radius:11px;background:#C9CDD4;position:relative;transition:.18s}
+.fsw span::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.fsw input:checked+span{background:#165DFF}
+.fsw input:checked+span::after{left:18px}
+.fsw b{font-size:12.5px;font-weight:400;color:#86909C}
+.fpic{display:flex;gap:10px;align-items:flex-start}
+.fpic img{width:88px;height:88px;object-fit:cover;border-radius:6px;border:1px solid #E5E6EB;background:#F7F8FA;flex:0 0 auto}
+.fpic .fpicr{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.fpic .fup{display:inline-flex;align-items:center;justify-content:center;height:32px;border:1px dashed #C9CDD4;border-radius:4px;font-size:12.5px;color:#165DFF;cursor:pointer;background:#F7F9FF}
+.fpic .fup input{display:none}
+.dlg h3{position:sticky;top:0;background:#fff;z-index:3}
+.dlg .ft{position:sticky;bottom:0;background:#fff;z-index:3}
+.cfgbody{padding:4px 0 8px}
+.cfgft{display:flex;align-items:center;gap:10px;margin-top:6px}
+.cfgft span{font-size:12px;color:#86909C}
+@media (max-width:560px){.fgrid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div id="scrim"></div>
@@ -1132,5 +1162,234 @@ function readImgFile(file,max,cb){
 
 
 
+
+<script id="jmFormJS">
+/* ===== 每页「点进去就能填」的表单引擎（1:1 对齐对标后台字段，支持网址/图片/开关/多行） ===== */
+(function(){
+if(typeof CUR==='undefined'||window.__RO)return;
+var F={"users": [{"k": "phone", "l": "手机号", "t": "text", "g": "账号资料", "req": 1, "ph": "11 位手机号"}, {"k": "nickname", "l": "用户昵称", "t": "text", "g": "账号资料"}, {"k": "level", "l": "老板等级", "t": "text", "g": "账号资料"}, {"k": "balance", "l": "钱包余额", "t": "money", "g": "资产"}, {"k": "paid", "l": "累计支付", "t": "money", "g": "资产"}, {"k": "orders", "l": "订单数", "t": "num", "g": "资产"}, {"k": "status", "l": "账号状态", "t": "sw", "g": "状态"}, {"k": "createdAt", "l": "注册时间", "t": "text", "g": "状态"}], "userlevels": [{"k": "name", "l": "等级名称", "t": "text", "g": "基本信息", "req": 1}, {"k": "need", "l": "成长值门槛", "t": "num", "g": "基本信息"}, {"k": "perk", "l": "特权说明", "t": "area", "g": "基本信息"}, {"k": "sort", "l": "排序值", "t": "num", "g": "展示"}, {"k": "status", "l": "启停状态", "t": "sw", "g": "展示"}], "feedbacks": [{"k": "user", "l": "用户", "t": "text", "g": "反馈内容"}, {"k": "phone", "l": "手机号", "t": "text", "g": "反馈内容"}, {"k": "content", "l": "反馈内容", "t": "area", "g": "反馈内容"}, {"k": "source", "l": "来源端", "t": "text", "g": "处理"}, {"k": "status", "l": "处理状态", "t": "text", "g": "处理"}, {"k": "createdAt", "l": "提交时间", "t": "text", "g": "处理"}], "players": [{"k": "id", "l": "陪玩编号", "t": "text", "g": "账号与状态"}, {"k": "account", "l": "关联用户账号", "t": "text", "g": "账号与状态"}, {"k": "pwd", "l": "登录密码", "t": "text", "g": "账号与状态"}, {"k": "status", "l": "审核状态", "t": "text", "g": "账号与状态", "ph": "approved / pending / rejected"}, {"k": "online", "l": "在线状态", "t": "sw", "g": "账号与状态"}, {"k": "verify", "l": "实名状态", "t": "text", "g": "账号与状态"}, {"k": "nickname", "l": "陪玩昵称", "t": "text", "g": "基础资料", "req": 1}, {"k": "phone", "l": "手机号", "t": "text", "g": "基础资料"}, {"k": "gender", "l": "性别", "t": "text", "g": "基础资料"}, {"k": "game", "l": "擅长游戏", "t": "text", "g": "基础资料"}, {"k": "rating", "l": "评分", "t": "num", "g": "基础资料"}, {"k": "orders", "l": "累计订单", "t": "num", "g": "基础资料"}, {"k": "giftPrice", "l": "礼物单价", "t": "money", "g": "基础资料"}, {"k": "rankMode", "l": "等级模式", "t": "text", "g": "接单等级"}, {"k": "rankName", "l": "陪玩等级", "t": "text", "g": "接单等级"}, {"k": "joinedAt", "l": "加入时间", "t": "text", "g": "接单等级"}, {"k": "intro", "l": "个人简介", "t": "area", "g": "展示"}, {"k": "avatar", "l": "陪玩头像", "t": "img", "g": "展示"}], "playerlevels": [{"k": "name", "l": "等级名称", "t": "text", "g": "基本信息", "req": 1}, {"k": "delay", "l": "订单池开放延迟(秒)", "t": "num", "g": "派单规则"}, {"k": "need", "l": "门槛单量", "t": "num", "g": "派单规则"}, {"k": "sort", "l": "排序值", "t": "num", "g": "展示"}, {"k": "status", "l": "启停状态", "t": "sw", "g": "展示"}, {"k": "desc", "l": "等级说明", "t": "area", "g": "展示"}], "realauth": [{"k": "nickname", "l": "陪玩昵称", "t": "text", "g": "认证资料"}, {"k": "realName", "l": "真实姓名", "t": "text", "g": "认证资料"}, {"k": "phone", "l": "手机号", "t": "text", "g": "认证资料"}, {"k": "idCard", "l": "身份证号", "t": "text", "g": "认证资料"}, {"k": "bankCard", "l": "银行卡号", "t": "text", "g": "认证资料"}, {"k": "verify", "l": "审核状态", "t": "text", "g": "审核"}, {"k": "verifiedAt", "l": "审核时间", "t": "text", "g": "审核"}, {"k": "remark", "l": "备注", "t": "area", "g": "审核"}], "applications": [{"k": "name", "l": "申请人", "t": "text", "g": "申请资料"}, {"k": "gender", "l": "性别", "t": "text", "g": "申请资料"}, {"k": "game", "l": "申请游戏", "t": "text", "g": "申请资料"}, {"k": "phone", "l": "手机号", "t": "text", "g": "申请资料"}, {"k": "intro", "l": "自我介绍", "t": "area", "g": "申请资料"}, {"k": "avatar", "l": "头像", "t": "img", "g": "申请资料"}, {"k": "account", "l": "分配的账号", "t": "text", "g": "审核结果"}, {"k": "pwd", "l": "初始密码", "t": "text", "g": "审核结果"}, {"k": "code", "l": "验证码结果", "t": "text", "g": "审核结果"}, {"k": "status", "l": "审核状态", "t": "text", "g": "审核结果"}, {"k": "createdAt", "l": "提交时间", "t": "text", "g": "审核结果"}], "codes": [{"k": "code", "l": "验证码", "t": "text", "g": "基本信息", "req": 1}, {"k": "expireDays", "l": "有效期(天)", "t": "num", "g": "基本信息"}, {"k": "used", "l": "已使用次数", "t": "num", "g": "使用情况"}, {"k": "status", "l": "启停状态", "t": "sw", "g": "使用情况"}, {"k": "createdAt", "l": "创建时间", "t": "text", "g": "使用情况"}], "orders": [{"k": "no", "l": "订单号", "t": "text", "g": "订单信息", "req": 1}, {"k": "user", "l": "用户昵称", "t": "text", "g": "订单信息"}, {"k": "item", "l": "订单内容", "t": "text", "g": "订单信息"}, {"k": "amount", "l": "总金额", "t": "money", "g": "金额", "req": 1}, {"k": "channel", "l": "实际支付方式", "t": "text", "g": "金额"}, {"k": "status", "l": "订单状态", "t": "text", "g": "状态"}, {"k": "time", "l": "支付时间", "t": "text", "g": "状态"}, {"k": "remark", "l": "备注", "t": "area", "g": "状态"}], "dispatch": [{"k": "game", "l": "游戏平台", "t": "text", "g": "候选项"}, {"k": "taskType", "l": "任务类型", "t": "text", "g": "候选项"}, {"k": "sort", "l": "排序值", "t": "num", "g": "展示"}, {"k": "status", "l": "启停状态", "t": "sw", "g": "展示"}], "reviews": [{"k": "user", "l": "用户昵称", "t": "text", "g": "评价内容"}, {"k": "target", "l": "被评陪玩", "t": "text", "g": "评价内容"}, {"k": "score", "l": "评分", "t": "num", "g": "评价内容"}, {"k": "content", "l": "评价内容", "t": "area", "g": "评价内容"}, {"k": "time", "l": "提交时间", "t": "text", "g": "审核"}, {"k": "status", "l": "显示状态", "t": "sw", "g": "审核"}], "refunds": [{"k": "no", "l": "退款单号", "t": "text", "g": "退款信息", "req": 1}, {"k": "orderNo", "l": "关联订单号", "t": "text", "g": "退款信息"}, {"k": "amount", "l": "退款金额", "t": "money", "g": "退款信息"}, {"k": "channel", "l": "退款提供方", "t": "text", "g": "退款信息"}, {"k": "reason", "l": "退款原因", "t": "area", "g": "处理"}, {"k": "status", "l": "退款状态", "t": "text", "g": "处理"}, {"k": "time", "l": "申请时间", "t": "text", "g": "处理"}, {"k": "remark", "l": "处理说明", "t": "area", "g": "处理"}], "convs": [{"k": "title", "l": "会话名称", "t": "text", "g": "会话"}, {"k": "user", "l": "老板", "t": "text", "g": "会话"}, {"k": "player", "l": "陪玩", "t": "text", "g": "会话"}, {"k": "orderNo", "l": "关联订单号", "t": "text", "g": "会话"}, {"k": "lastMsg", "l": "最后消息", "t": "text", "g": "状态"}, {"k": "unread", "l": "未读消息数", "t": "num", "g": "状态"}, {"k": "status", "l": "会话状态", "t": "text", "g": "状态"}], "keywords": [{"k": "word", "l": "关键词", "t": "text", "g": "词库", "req": 1}, {"k": "action", "l": "处理动作", "t": "text", "g": "词库"}, {"k": "status", "l": "启停状态", "t": "sw", "g": "词库"}], "complaints": [{"k": "no", "l": "投诉单号", "t": "text", "g": "投诉信息"}, {"k": "orderNo", "l": "订单号", "t": "text", "g": "投诉信息"}, {"k": "user", "l": "用户", "t": "text", "g": "投诉信息"}, {"k": "content", "l": "投诉内容", "t": "area", "g": "投诉信息"}, {"k": "status", "l": "处理状态", "t": "text", "g": "处理"}, {"k": "time", "l": "提交时间", "t": "text", "g": "处理"}, {"k": "reply", "l": "回复内容", "t": "area", "g": "处理"}], "products": [{"k": "name", "l": "商品名称", "t": "text", "g": "基础信息", "req": 1, "ph": "请输入商品名称"}, {"k": "desc", "l": "商品副标题", "t": "text", "g": "基础信息"}, {"k": "categoryId", "l": "所属分类", "t": "text", "g": "基础信息", "ph": "分类 ID 或分类名"}, {"k": "subCategoryId", "l": "二级分类", "t": "text", "g": "基础信息"}, {"k": "status", "l": "商品状态", "t": "sw", "g": "基础信息"}, {"k": "hot", "l": "热门推荐", "t": "sw", "g": "基础信息"}, {"k": "tag", "l": "角标", "t": "text", "g": "基础信息", "ph": "如：秒杀 / 新品"}, {"k": "price", "l": "销售价", "t": "money", "g": "价格与库存", "req": 1}, {"k": "oldPrice", "l": "原价", "t": "money", "g": "价格与库存"}, {"k": "stock", "l": "总库存", "t": "num", "g": "价格与库存", "ph": "0 时前台不可下单"}, {"k": "sales", "l": "累计销量", "t": "num", "g": "价格与库存"}, {"k": "cut", "l": "陪玩分佣比例", "t": "num", "g": "价格与库存"}, {"k": "seckillOn", "l": "开启秒杀", "t": "sw", "g": "秒杀"}, {"k": "seckillPrice", "l": "秒杀价", "t": "money", "g": "秒杀"}, {"k": "seckillEnd", "l": "秒杀截止时间", "t": "text", "g": "秒杀", "ph": "如 2027-01-05 23:59"}, {"k": "img", "l": "商品封面", "t": "img", "g": "封面与展示", "ph": "粘贴图片网址，或直接选文件"}, {"k": "detail", "l": "详细说明", "t": "area", "g": "详情"}], "categories": [{"k": "name", "l": "分类名称", "t": "text", "g": "基本信息", "req": 1}, {"k": "icon", "l": "分类图标", "t": "text", "g": "基本信息", "ph": "可填文字图标或图片网址"}, {"k": "sort", "l": "排序值", "t": "num", "g": "展示"}, {"k": "status", "l": "启停状态", "t": "sw", "g": "展示"}, {"k": "children", "l": "子分类(JSON)", "t": "area", "g": "子分类", "ph": "例如 [{\"id\":\"c1s1\",\"name\":\"撤离护航\"}]"}], "sections": [{"k": "name", "l": "板块名称", "t": "text", "g": "基本信息", "req": 1}, {"k": "desc", "l": "板块说明", "t": "area", "g": "基本信息"}, {"k": "img", "l": "板块封面", "t": "img", "g": "展示"}, {"k": "type", "l": "板块类型", "t": "text", "g": "展示"}, {"k": "sort", "l": "排序值", "t": "num", "g": "展示"}, {"k": "status", "l": "启停状态", "t": "sw", "g": "展示"}], "gifts": [{"k": "name", "l": "礼物名称", "t": "text", "g": "基本信息", "req": 1}, {"k": "price", "l": "单价", "t": "money", "g": "价格"}, {"k": "icon", "l": "礼物图标", "t": "img", "g": "展示"}, {"k": "sort", "l": "展示顺序", "t": "num", "g": "展示"}, {"k": "status", "l": "启停状态", "t": "sw", "g": "展示"}], "notices": [{"k": "title", "l": "公告标题", "t": "text", "g": "基本信息", "req": 1}, {"k": "content", "l": "公告内容", "t": "area", "g": "基本信息"}, {"k": "top", "l": "置顶", "t": "sw", "g": "展示"}, {"k": "status", "l": "启停用状态", "t": "sw", "g": "展示"}, {"k": "date", "l": "发布日期", "t": "text", "g": "展示"}], "seckill": [{"k": "name", "l": "商品名称", "t": "text", "g": "活动商品", "req": 1}, {"k": "price", "l": "原销售价", "t": "money", "g": "价格", "req": 1}, {"k": "seckillPrice", "l": "秒杀价", "t": "money", "g": "价格", "req": 1}, {"k": "seckillEnd", "l": "秒杀截止", "t": "text", "g": "时段", "ph": "如 2027-01-05 23:59"}, {"k": "stock", "l": "总库存", "t": "num", "g": "配额"}, {"k": "limit", "l": "每人限购", "t": "num", "g": "配额"}, {"k": "seckillOn", "l": "开启秒杀", "t": "sw", "g": "配额"}], "banners": [{"k": "title", "l": "轮播标题", "t": "text", "g": "基本信息", "req": 1}, {"k": "sub", "l": "副标题", "t": "text", "g": "基本信息"}, {"k": "img", "l": "轮播图", "t": "img", "g": "图片", "ph": "粘贴图片网址，或直接选文件"}, {"k": "type", "l": "跳转类型", "t": "text", "g": "跳转与排序", "ph": "page / url / goods / none"}, {"k": "value", "l": "跳转值(网址)", "t": "url", "g": "跳转与排序", "ph": "https:// 开头，或商品 ID"}, {"k": "sort", "l": "展示顺序", "t": "num", "g": "跳转与排序"}, {"k": "status", "l": "显示状态", "t": "sw", "g": "跳转与排序"}], "homemenus": [{"k": "label", "l": "菜单名称", "t": "text", "g": "基本信息", "req": 1}, {"k": "img", "l": "菜单图标", "t": "img", "g": "图片"}, {"k": "type", "l": "跳转类型", "t": "text", "g": "跳转与排序", "ph": "page / url / goods"}, {"k": "value", "l": "跳转值(网址)", "t": "url", "g": "跳转与排序", "ph": "https:// 开头，或页面标识"}, {"k": "sort", "l": "展示顺序", "t": "num", "g": "跳转与排序"}, {"k": "status", "l": "启停状态", "t": "sw", "g": "跳转与排序"}], "pacc": [{"k": "player", "l": "陪玩", "t": "text", "g": "资金", "req": 1}, {"k": "balance", "l": "可提现余额", "t": "money", "g": "资金"}, {"k": "totalIn", "l": "累计收入", "t": "money", "g": "资金"}, {"k": "totalOut", "l": "累计支出", "t": "money", "g": "资金"}, {"k": "frozen", "l": "提现占用", "t": "money", "g": "资金"}, {"k": "updatedAt", "l": "更新时间", "t": "text", "g": "其他"}], "obligations": [{"k": "no", "l": "账单编号", "t": "text", "g": "账单", "req": 1}, {"k": "player", "l": "陪玩", "t": "text", "g": "账单"}, {"k": "type", "l": "账单类型", "t": "text", "g": "账单", "ph": "押金 / 罚单 / 团费"}, {"k": "amount", "l": "金额", "t": "money", "g": "账单"}, {"k": "status", "l": "状态", "t": "text", "g": "账单"}, {"k": "createdAt", "l": "创建时间", "t": "text", "g": "其他"}, {"k": "remark", "l": "备注", "t": "area", "g": "其他"}], "withdrawals": [{"k": "no", "l": "提现单号", "t": "text", "g": "申请信息"}, {"k": "player", "l": "陪玩", "t": "text", "g": "申请信息", "req": 1}, {"k": "amount", "l": "申请金额", "t": "money", "g": "申请信息", "req": 1}, {"k": "method", "l": "打款方式", "t": "text", "g": "收款"}, {"k": "account", "l": "收款账号", "t": "text", "g": "收款"}, {"k": "status", "l": "审核状态", "t": "text", "g": "处理"}, {"k": "time", "l": "申请时间", "t": "text", "g": "处理"}, {"k": "remark", "l": "打款备注", "t": "area", "g": "处理"}, {"k": "img", "l": "凭证截图", "t": "img", "g": "处理"}], "spread": [{"k": "user", "l": "用户", "t": "text", "g": "申请信息", "req": 1}, {"k": "amount", "l": "佣金金额", "t": "money", "g": "申请信息"}, {"k": "method", "l": "打款方式", "t": "text", "g": "收款"}, {"k": "status", "l": "状态", "t": "text", "g": "处理"}, {"k": "time", "l": "申请时间", "t": "text", "g": "处理"}, {"k": "remark", "l": "备注", "t": "area", "g": "处理"}], "billing": [{"k": "no", "l": "账单编号", "t": "text", "g": "账单", "req": 1}, {"k": "period", "l": "账单周期", "t": "text", "g": "账单"}, {"k": "amount", "l": "金额", "t": "money", "g": "账单"}, {"k": "status", "l": "状态", "t": "text", "g": "账单"}, {"k": "time", "l": "时间", "t": "text", "g": "账单"}], "materials": [{"k": "title", "l": "投稿标题", "t": "text", "g": "投稿", "req": 1}, {"k": "player", "l": "投稿陪玩", "t": "text", "g": "投稿"}, {"k": "videoUrl", "l": "视频地址(网址)", "t": "url", "g": "投稿", "ph": "https:// 开头"}, {"k": "cover", "l": "封面", "t": "img", "g": "投稿"}, {"k": "status", "l": "状态", "t": "text", "g": "审核"}, {"k": "createdAt", "l": "提交时间", "t": "text", "g": "审核"}], "logs": [{"k": "staff", "l": "操作人", "t": "text", "g": "日志"}, {"k": "action", "l": "操作", "t": "text", "g": "日志"}, {"k": "target", "l": "操作对象", "t": "text", "g": "日志"}, {"k": "ip", "l": "IP", "t": "text", "g": "日志"}, {"k": "createdAt", "l": "时间", "t": "text", "g": "日志"}], "reqlogs": [{"k": "path", "l": "接口路径", "t": "text", "g": "统计"}, {"k": "method", "l": "请求方法", "t": "text", "g": "统计"}, {"k": "count", "l": "调用次数", "t": "num", "g": "统计"}, {"k": "status", "l": "状态", "t": "text", "g": "统计"}, {"k": "day", "l": "日期", "t": "text", "g": "统计"}], "oss": [{"k": "url", "l": "图片地址(网址)", "t": "url", "g": "图片", "req": 1, "ph": "https:// 开头"}, {"k": "name", "l": "文件名", "t": "text", "g": "图片"}, {"k": "size", "l": "体积", "t": "text", "g": "图片"}, {"k": "createdAt", "l": "上传时间", "t": "text", "g": "图片"}], "menucfg": [{"k": "key", "l": "菜单键", "t": "text", "g": "菜单", "req": 1}, {"k": "label", "l": "菜单名称", "t": "text", "g": "菜单"}, {"k": "icon", "l": "图标", "t": "text", "g": "菜单"}, {"k": "sort", "l": "排序值", "t": "num", "g": "展示"}, {"k": "status", "l": "显示状态", "t": "sw", "g": "展示"}], "perms": [{"k": "code", "l": "权限码", "t": "text", "g": "权限", "req": 1, "ph": "如 merchant:product:edit"}, {"k": "name", "l": "权限名称", "t": "text", "g": "权限"}, {"k": "group", "l": "所属分组", "t": "text", "g": "权限"}, {"k": "status", "l": "状态", "t": "sw", "g": "权限"}], "roles": [{"k": "name", "l": "角色名称", "t": "text", "g": "基本信息", "req": 1}, {"k": "desc", "l": "角色说明", "t": "area", "g": "基本信息"}, {"k": "count", "l": "成员人数", "t": "num", "g": "权限"}, {"k": "perms", "l": "权限项", "t": "area", "g": "权限", "ph": "用逗号分隔，如：可退款,可改价,可打款"}], "staff": [{"k": "name", "l": "姓名", "t": "text", "g": "账号", "req": 1}, {"k": "account", "l": "登录账号", "t": "text", "g": "账号", "req": 1}, {"k": "pwd", "l": "登录密码", "t": "text", "g": "账号"}, {"k": "role", "l": "角色", "t": "text", "g": "账号"}, {"k": "phone", "l": "手机号", "t": "text", "g": "账号"}, {"k": "status", "l": "账号状态", "t": "sw", "g": "状态"}, {"k": "last", "l": "最后登录", "t": "text", "g": "状态"}], "msgs": [{"k": "title", "l": "标题", "t": "text", "g": "内容", "req": 1}, {"k": "content", "l": "内容", "t": "area", "g": "内容"}, {"k": "target", "l": "接收对象", "t": "text", "g": "发送"}, {"k": "status", "l": "状态", "t": "text", "g": "发送"}, {"k": "createdAt", "l": "发送时间", "t": "text", "g": "发送"}], "domains": [{"k": "domain", "l": "域名(网址)", "t": "url", "g": "域名", "req": 1, "ph": "如 https://club.example.com"}, {"k": "status", "l": "是否启用", "t": "sw", "g": "域名"}, {"k": "type", "l": "域名类型", "t": "text", "g": "域名", "ph": "主域名 / 备用域名"}, {"k": "createdAt", "l": "添加时间", "t": "text", "g": "其他"}, {"k": "remark", "l": "备注", "t": "area", "g": "其他"}], "antiblock": [{"k": "domain", "l": "备用域名(网址)", "t": "url", "g": "域名", "req": 1, "ph": "https:// 开头"}, {"k": "type", "l": "防护类型", "t": "text", "g": "域名"}, {"k": "status", "l": "状态", "t": "sw", "g": "域名"}, {"k": "remark", "l": "备注", "t": "area", "g": "其他"}], "epay": [{"k": "id", "l": "通道标识", "t": "text", "g": "通道", "req": 1, "ph": "如 hall / pay"}, {"k": "name", "l": "通道名称", "t": "text", "g": "通道", "req": 1}, {"k": "emoji", "l": "图标", "t": "text", "g": "通道"}, {"k": "desc", "l": "说明", "t": "text", "g": "通道"}, {"k": "topic", "l": "群组标识", "t": "text", "g": "接入"}, {"k": "srv", "l": "服务地址(网址)", "t": "url", "g": "接入", "ph": "https:// 开头"}, {"k": "status", "l": "启停状态", "t": "sw", "g": "接入"}], "resell": [{"k": "name", "l": "代理名称", "t": "text", "g": "代理", "req": 1}, {"k": "code", "l": "商户编码", "t": "text", "g": "代理"}, {"k": "domain", "l": "站点域名(网址)", "t": "url", "g": "代理"}, {"k": "price", "l": "售价", "t": "money", "g": "代理"}, {"k": "status", "l": "状态", "t": "sw", "g": "代理"}]}, C={"syscfg": [{"k": "siteName", "l": "站点名称", "t": "text", "g": "基础"}, {"k": "notice", "l": "首页公告(JSON)", "t": "json", "g": "基础"}, {"k": "kefu", "l": "客服配置(JSON)", "t": "json", "g": "联系"}, {"k": "wechat", "l": "微信配置(JSON)", "t": "json", "g": "联系"}, {"k": "prefix", "l": "订单号前缀", "t": "text", "g": "交易"}, {"k": "theme", "l": "主题配置(JSON)", "t": "json", "g": "高级"}], "layouts": [{"k": "layouts", "l": "页面组件(JSON)", "t": "json", "g": "页面搭建"}]};
+function isOn(v){return /^(1|true|on|yes|是|启用|显示|在线|上架|开启|在售|approved|ok|显示)$/.test(String(v==null?'':v).trim());}
+function newId(mod){return String(mod).slice(0,2)+Date.now().toString(36);}
+function fldsList(mod){
+  var a=F[mod]; if(a&&a.length)return a;
+  var p=findPage(mod)||{};
+  return ((p.cols)||[]).map(function(c){
+    var t='text'; if(c.t==='img')t='img'; else if(c.t==='num'||c.t==='money')t='num'; else if(c.t==='tag')t='text';
+    return {k:keyOf(c),l:c.l,t:t,g:'基本信息'};
+  });
+}
+function renderForm(list,o){
+  var gs={},ord=[];
+  list.forEach(function(x){var g=x.g||'基本信息';if(!gs[g]){gs[g]=[];ord.push(g);}gs[g].push(x);});
+  var h='';
+  ord.forEach(function(g){
+    h+='<div class="fgrp"><div class="fgt">'+esc(g)+'</div><div class="fgrid">';
+    gs[g].forEach(function(x){
+      var v=o[x.k]; if(v==null)v=''; if(typeof v==='object')v=JSON.stringify(v);
+      var full=(x.t==='area'||x.t==='img'||x.t==='json')?' full':'';
+      h+='<div class="fitem2'+full+'"><label>'+esc(x.l)+(x.req?' <i class="req">*</i>':'')+'</label>';
+      if(x.t==='sw'){
+        h+='<label class="fsw"><input type="checkbox" data-fk="'+esc(x.k)+'" '+(isOn(v)?'checked':'')+'><span></span><b>'+(isOn(v)?'已开启':'已关闭')+'</b></label>';
+      }else if(x.t==='area'||x.t==='json'){
+        h+='<textarea data-fk="'+esc(x.k)+'" rows="'+(x.t==='json'?5:3)+'" placeholder="'+esc(x.ph||'')+'">'+esc(String(v))+'</textarea>';
+      }else if(x.t==='img'){
+        h+='<div class="fpic"><img data-fp="'+esc(x.k)+'" src="'+esc(fixImg(v)||defAva())+'">'
+          +'<div class="fpicr"><input data-fk="'+esc(x.k)+'" value="'+esc(String(v))+'" placeholder="'+esc(x.ph||'粘贴图片网址')+'">'
+          +'<label class="fup">选手机里的图<input type="file" accept="image/*" data-fup="'+esc(x.k)+'"></label></div></div>';
+      }else{
+        h+='<input data-fk="'+esc(x.k)+'" value="'+esc(String(v))+'" placeholder="'+esc(x.ph||'')+'"'+(x.t==='url'?' inputmode="url"':'')+'>';
+      }
+      h+='</div>';
+    });
+    h+='</div></div>';
+  });
+  return h;
+}
+function bindForm(scope,o,list){
+  scope.querySelectorAll('[data-fup]').forEach(function(inp){
+    inp.onchange=function(e){
+      var file=e.target.files&&e.target.files[0]; if(!file)return;
+      var k=inp.getAttribute('data-fup');
+      readImgFile(file,900,function(d){
+        var t=scope.querySelector('[data-fk="'+k+'"]'); if(t)t.value=d;
+        var im=scope.querySelector('[data-fp="'+k+'"]'); if(im)im.src=d;
+        toast('图选好了，记得点保存');
+      });
+    };
+  });
+  scope.querySelectorAll('[data-fk]').forEach(function(inp){
+    inp.oninput=inp.onchange=function(){
+      if(inp.type==='checkbox'){
+        var b=inp.parentNode.querySelector('b');
+        if(b)b.textContent=inp.checked?'已开启':'已关闭';
+      }else{
+        var im=scope.querySelector('[data-fp="'+inp.getAttribute('data-fk')+'"]');
+        if(im&&inp.value.trim())im.src=fixImg(inp.value.trim());
+      }
+    };
+  });
+}
+function swVal(f,o,checked){
+  var was=String(o[f.k]==null?'':o[f.k]).trim();
+  if(was==='on'||was==='off')return checked?'on':'off';
+  if(was==='显示'||was==='隐藏')return checked?'显示':'隐藏';
+  if(was==='启用'||was==='停用')return checked?'启用':'停用';
+  if(was==='approved'||was==='rejected')return checked?'approved':'rejected';
+  if(was==='ok'||was==='no')return checked?'ok':'no';
+  return checked?'1':'0';
+}
+function applyForm(scope,o,list){
+  var bad=null;
+  list.forEach(function(x){
+    var el2=scope.querySelector('[data-fk="'+x.k+'"]'); if(!el2)return;
+    if(x.t==='sw'){o[x.k]=swVal(x,o,el2.checked);return;}
+    var v=el2.value.trim();
+    if(x.t==='num'||x.t==='money'){
+      if(v===''){o[x.k]='';return;}
+      var n=Number(v); o[x.k]=isNaN(n)?v:n; return;
+    }
+    if(x.t==='img'){o[x.k]=v?fixImg(v):'';return;}
+    if(x.t==='json'){
+      if(!v){o[x.k]='';return;}
+      try{o[x.k]=JSON.parse(v);}catch(e){bad=x.l;}
+      return;
+    }
+    o[x.k]=v;
+  });
+  return bad;
+}
+function checkReq(scope,list){
+  var miss=null;
+  list.forEach(function(x){
+    if(!x.req||miss)return;
+    var el2=scope.querySelector('[data-fk="'+x.k+'"]'); if(!el2)return;
+    if(el2.type==='checkbox')return;
+    if(!String(el2.value||'').trim())miss=x.l;
+  });
+  return miss;
+}
+/* ---- 编辑一条 ---- */
+editRow=function(o,after){
+  if(!o)return;
+  var list=fldsList(CUR.mod);
+  var dlg=$('#dlg');
+  dlg.innerHTML='<h3>编辑 · '+esc(CUR.menu)+'</h3><div class="bd">'+renderForm(list,o)
+    +'</div><div class="ft"><button class="btn" id="dc">取消</button><button class="btn pri" id="ds">保存</button></div>';
+  $('#mask').classList.add('on');
+  bindForm(dlg,o,list);
+  $('#dc').onclick=function(){$('#mask').classList.remove('on');};
+  $('#ds').onclick=function(){
+    var miss=checkReq(dlg,list);
+    if(miss){toast('「'+miss+'」还没填');return;}
+    var bad=applyForm(dlg,o,list);
+    if(bad){toast('「'+bad+'」JSON 格式不对');return;}
+    $('#mask').classList.remove('on');
+    if(typeof after==='function')after();
+    renderRows();markDirty();
+    toast('改好了，点右上角「保存并发布」就生效');
+  };
+};
+/* ---- 新增一条 ---- */
+addRow=function(p){
+  p=p||CUR;
+  var list=fldsList(p.mod);
+  var host=DATA[p.mod]; if(!Array.isArray(host))host=DATA[p.mod]=[];
+  var o={};
+  list.forEach(function(x){ o[x.k]=(x.t==='sw')?'0':''; });
+  if(!o.id)o.id=newId(p.mod);
+  editRow(o,function(){
+    if(p.mod==='seckill'){
+      var raw=RAW||{};
+      if(!Array.isArray(raw.products))raw.products=[];
+      if(raw.products.indexOf(o)<0)raw.products.unshift(o);
+      DATA.products=raw.products;
+    }
+    if(host.indexOf(o)<0)host.unshift(o);
+    syncRaw(p.mod);
+  });
+};
+/* ---- 配置型页面（没有表格的页） ---- */
+function renderCfgPage(){
+  var box=$('#view'); box.innerHTML='';
+  var wrap=el('div','panel');
+  wrap.appendChild(el('div','ph','<h2>'+esc(CUR.menu)+'</h2><span class="sub">设置项 · 填完点保存</span>'));
+  var list=C[CUR.mod]||F[CUR.mod]||fldsList(CUR.mod);
+  var obj=RAW||{};
+  var body=el('div','cfgbody');
+  body.innerHTML=renderForm(list,obj)
+    +'<div class="cfgft"><button class="btn pri" id="cfs">保存设置</button>'
+    +'<span>保存后再点右上角「保存并发布」，线上才生效</span></div>';
+  wrap.appendChild(body); box.appendChild(wrap);
+  bindForm(body,obj,list);
+  $('#cfs').onclick=function(){
+    var miss=checkReq(body,list);
+    if(miss){toast('「'+miss+'」还没填');return;}
+    var bad=applyForm(body,obj,list);
+    if(bad){toast('「'+bad+'」JSON 格式不对');return;}
+    markDirty(); toast('设置已保存，点「保存并发布」生效');
+  };
+}
+/* ---- 数组 ↔ data.json 键的对应关系，保证新增/删除真的写回 ---- */
+var RAWKEY={users:'users',userlevels:'levels',feedbacks:'feedback',players:'players',playerlevels:'playerLevels',
+  realauth:'players',applications:'applies',codes:'codes',orders:'orders',dispatch:'dispatch',reviews:'comment',
+  refunds:'refunds',convs:'convs',keywords:'keywords',complaints:'complaints',products:'products',
+  categories:'categories',sections:'sections',gifts:'gifts',notices:'notices',banners:'banners',
+  homemenus:'homeMenus',pacc:'players',obligations:'obligations',withdrawals:'withdraw',spread:'spread',
+  billing:'billing',materials:'materials',logs:'logs',reqlogs:'reqlogs',oss:'ossImages',menucfg:'menuConfig',
+  perms:'perms',roles:'roles',staff:'admins',msgs:'inbox',domains:'domains',antiblock:'antiBlock',
+  epay:'channels',resell:'resellers'};
+function syncRaw(mod){
+  if(!RAW)return;
+  if(mod==='seckill'){
+    DATA.seckill=(RAW.products||[]).filter(function(x){return x&&isOn(x.seckillOn);});
+    return;
+  }
+  var key=RAWKEY[mod];
+  if(key&&Array.isArray(DATA[mod]))RAW[key]=DATA[mod];
+}
+/* ---- 没有列的页：用表单字段临时生成表格列（这样也能增删改） ---- */
+var _renderPage=renderPage;
+renderPage=function(){
+  if(CUR&&(!CUR.cols||!CUR.cols.length)&&F[CUR.mod]&&!C[CUR.mod]){
+    CUR.cols=F[CUR.mod].map(function(x){
+      var t='text';
+      if(x.t==='img')t='img'; else if(x.t==='num'||x.t==='money')t='num'; else if(x.t==='sw')t='tag';
+      return {k:x.k,l:x.l,t:t,w:110};
+    });
+  }
+  return _renderPage();
+};
+/* 列上带真实键时优先直取对象字段 */
+var _cellVal=cellVal;
+cellVal=function(o,c){
+  var k=c&&c.k;
+  if(k&&o[k]!=null&&o[k]!==''){
+    var v=o[k];
+    if(c.t==='money')return fmtMoney(v);
+    if(c.t==='time')return fmtTime(v);
+    if(c.t==='img')return fixImg(v);
+    if(c.t==='tag')return '<span class="tag">'+esc(String(v))+'</span>';
+    return esc(String(v));
+  }
+  return _cellVal(o,c);
+};
+/* ---- 删除 ---- */
+delRow=function(o){
+  if(!o)return;
+  if(!confirm('确定删除这条？删了要保存并发布才会真的消失。'))return;
+  var list=DATA[CUR.mod];var i=list?list.indexOf(o):-1;
+  if(i>=0)list.splice(i,1);
+  syncRaw(CUR.mod);
+  renderRows();markDirty();toast('已删除，点「保存并发布」生效');
+};
+/* ---- 接管空表格页（有 CFG 的走设置表单） ---- */
+var _renderRows=renderRows;
+renderRows=function(){
+  if(!CUR)return;
+  if((!CUR.cols||!CUR.cols.length)&&C[CUR.mod]){renderCfgPage();return;}
+  return _renderRows();
+};
+})();
+</script>
 </body>
 </html>
