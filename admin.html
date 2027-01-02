@@ -453,9 +453,24 @@ function loadAll(){
         RAW=j;buildData();LOADED=true;return RAW;
       })
       .catch(function(){
-        if(tries<3){return new Promise(function(res){setTimeout(res,900);}).then(one);}
+        if(tries<5){return new Promise(function(res){setTimeout(res,tries*700);}).then(one);}
         LOADED=true;
-        try{toast('数据没加载出来，下拉刷新页面再试一次');}catch(e){}
+        try{toast('数据没加载出来，后台正在自动重试…');}catch(e){}
+        if(!window.__reloadFix){
+          var n=0;
+          window.__reloadFix=setInterval(function(){
+            n++;
+            fetch(SRC+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
+              .then(function(j){
+                if(!j)return;
+                RAW=j;buildData();
+                clearInterval(window.__reloadFix);window.__reloadFix=null;
+                try{renderPage();}catch(e){}
+                try{if(typeof loadPlayerAvas==='function')loadPlayerAvas();}catch(e){}
+              }).catch(function(){});
+            if(n>=12){clearInterval(window.__reloadFix);window.__reloadFix=null;}
+          },15000);
+        }
         return null;
       });
   }
