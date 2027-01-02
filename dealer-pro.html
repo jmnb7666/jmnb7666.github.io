@@ -923,7 +923,7 @@ html.bg-off #boot .spinner,html.bg-off #boot [class*="spinner"]{border-color:#E5
 html.bg-off .mask#loginMask{background:rgba(240,243,248,.92)!important;}
 html.bg-off #app,html.bg-off #bar{display:none!important;}
 </style>
-<style>#jmMer .mm-content{padding-bottom:46px!important}body.jm-dl-bar .mm-content{padding-bottom:46px!important}@media(max-width:900px){#jmMer .mm-content{padding-bottom:56px!important}}</style></head>
+<style>#loginMask{display:none!important}#jmMer .mm-content{padding-bottom:46px!important}body.jm-dl-bar .mm-content{padding-bottom:46px!important}@media(max-width:900px){#jmMer .mm-content{padding-bottom:56px!important}}</style></head>
 <body>
 <div id="boot" style="position:fixed;inset:0;z-index:999;background:#f7f8fb;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;font:14px/1.7 -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif;color:#6b7280;padding:24px;text-align:center">
   <div style="width:30px;height:30px;border-radius:50%;border:3px solid #e7e9ee;border-top-color:#E23A2A;animation:bsp 1s linear infinite"></div>
@@ -5343,6 +5343,10 @@ body.jm-dl-bar #jmMer{height:calc(100% - 34px)!important}
   document.addEventListener('DOMContentLoaded',function(){
     tick(); setTimeout(tick,400); setTimeout(tick,1200); setTimeout(tick,2600);
   });
+  document.addEventListener('click',function(e){
+    var lo=e.target.closest && e.target.closest('#logout');
+    if(lo){ try{ localStorage.removeItem('jm_dealer_sess'); localStorage.removeItem('jm_admin_token'); }catch(x){} setTimeout(function(){ location.href=location.pathname; },60); }
+  },true);
   var n=0, t=setInterval(function(){ tick(); if(n++>40) clearInterval(t); },500);
 })();
 </script>
