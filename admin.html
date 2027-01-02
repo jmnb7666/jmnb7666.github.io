@@ -2402,5 +2402,195 @@ renderRows=function(){
 };
 })();
 </script>
+<script>
+/* ============ 玖米电竞 · 后台读云端订单池 ============
+   前台客户下单/付款后，订单直接落到云端订单池；这里把池里的单合并进后台「订单管理」、
+   「商户资金」和「全国点单概览」，不用等发布 data.json 也能看到新单；凭证待审的单可以直接通过/驳回。
+*/
+(function(){
+  var BASE='https://kvdb.io/ERZeUmBSQRfqiz6JXFs5yA/';
+  var KEY='jm_ordpool_v1';
+  var NT='https://ntfy.envs.net';
+  var PROOF_TOPIC='jm9m-proof';
+  var POOL={}, BASE_ROWS=null, INITED=false;
+
+  function num(v){ return Number(v)||0; }
+  function nowMs(){ return Date.now(); }
+  function st(e){
+    var s=String(e.status||'');
+    var m={pending_pay:'待支付',waiting:'待接单',pending_verify:'待核验',grabbed:'已接单',doing:'服务中',reviewing:'凭证待审',done:'已完成',cancelled:'已取消',refunded:'已退款'};
+    return m[s]||s||'待接单';
+  }
+  function rowOf(e){
+    var s=st(e), amount=num(e.payAmount||e.amount);
+    var pay=num(e.payStatus)===1?'已支付':'未支付';
+    var refund=num(e.refundStatus)===2?'已退款':(num(e.refundStatus)===1?'申请中':'无');
+    var row={
+      id:e.id, 'ID':e.id,
+      no:e.orderNo||e.id, '订单号':e.orderNo||e.id,
+      item:e.title||'', '订单内容':e.title||'',
+      user:e.userPhone||e.contactPhone||'—', '用户昵称':e.userPhone||'—',
+      amount:amount, '总金额':amount,
+      qty:num(e.qty)||1, '数量':num(e.qty)||1,
+      '陪玩人数':1,
+      status:s, '订单状态':s,
+      '支付状态':pay, '履约状态':s, '退款状态':refund,
+      channel:'云端订单池', '支付提供方':'云端订单池',
+      gameId:e.gameId||'', game:e.gameId||'',
+      remark:e.remark||'', '备注':e.remark||'',
+      createdAt:num(e.createdAt), '创建时间':num(e.createdAt),
+      payTime:num(e.paidAt), '支付时间':num(e.paidAt),
+      staffAccount:e.staffAccount||'', 陪玩:e.grabbedBy||'',
+      region:'', province:'', city:'',
+      __pool:1, __pid:e.id
+    };
+    return row;
+  }
+  function fetchPool(){
+    return fetch(BASE+KEY+'?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){ return r.status===404?{}:(r.ok?r.json():null); })
+      .then(function(j){ return (j&&j.orders)?j.orders:{}; })
+      .catch(function(){ return {}; });
+  }
+  function applyPool(){
+    if(typeof DATA==='undefined') return;
+    if(!BASE_ROWS) BASE_ROWS=(DATA.orders||[]).slice();
+    var out=BASE_ROWS.slice(), idx={};
+    out.forEach(function(o,i){ idx[String(o.no||o.orderNo||o.id||'')]=i; });
+    Object.keys(POOL).forEach(function(k){
+      var e=POOL[k]||{}; if(!e.id) return;
+      var r=rowOf(e), key=String(r.no||r.id), i=idx[key];
+      if(i==null){ out.push(r); idx[key]=out.length-1; }
+      else out[i]=Object.assign({},out[i],{status:r.status,'订单状态':r['订单状态'],'履约状态':r['履约状态'],'支付状态':r['支付状态'],'退款状态':r['退款状态'],__pool:1,__pid:r.__pid});
+    });
+    DATA.orders=out;
+    try{ if(typeof RAW!=='undefined'&&RAW) RAW.orders=out; }catch(e){}
+  }
+  function patchPool(id,fields){
+    return fetchPool().then(function(orders){
+      var p={v:1,t:Date.now(),orders:orders};
+      var e=p.orders[id]||{id:id,createdAt:Date.now()};
+      Object.assign(e,fields||{});
+      e.updatedAt=Date.now();
+      p.orders[id]=e;
+      return fetch(BASE+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)})
+        .then(function(r){ return !!(r&&r.ok); });
+    });
+  }
+  function syncStaffDone(e){
+    var acc=String(e&&e.staffAccount||'').toLowerCase();
+    if(!acc||!e.id) return;
+    var url=BASE+'staff_'+encodeURIComponent(acc);
+    fetch(url+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
+      if(!r) return null;
+      if(r.status===404) return {account:acc};
+      return r.ok?r.json().catch(function(){return null;}):null;
+    }).then(function(rec){
+      if(!rec||typeof rec!=='object') return;
+      rec.doneOrders=rec.doneOrders||[];
+      var hit=false;
+      rec.doneOrders.forEach(function(d){ if(d&&String(d.id)===String(e.id)) hit=true; });
+      var pay=(e.staffPay!==undefined&&e.staffPay!==null&&e.staffPay!=='')?num(e.staffPay)
+        : Math.round(num(e.payAmount||e.amount)*(1-Math.min(100,Math.max(0,num(e.cut)))/100)*100)/100;
+      if(!hit) rec.doneOrders.push({id:e.id,title:e.title||'',cut:num(e.cut),pay:pay,at:num(e.doneAt)||Date.now()});
+      rec.account=rec.account||e.staffAccount;
+      rec.updatedAt=Date.now();
+      fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)}).catch(function(){});
+    }).catch(function(){});
+  }
+  function postAudit(o,pass,note){
+    var body=JSON.stringify({k:'audit',id:o.__pid||o.id,no:o.no||o.orderNo||'',pass:!!pass,note:note||'',by:'店主',at:Date.now()});
+    try{ fetch(NT+'/'+PROOF_TOPIC,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:body}).catch(function(){}); }catch(e){}
+  }
+  function decorate(){
+    var tw=document.getElementById('tw'); if(!tw) return;
+    var body=tw.querySelector('tbody'); if(!body) return;
+    var trs=body.querySelectorAll('tr');
+    if(!trs.length) return;
+    var list=(typeof curRows==='function'&&typeof CUR==='object'&&CUR)?curRows():null;
+    if(!list) return;
+    var start=((window.PAGE||1)-1)*(window.PSIZE||20);
+    Array.prototype.forEach.call(trs,function(tr){
+      var ed=tr.querySelector('[data-ed]'); if(!ed) return;
+      var i=start+Number(ed.getAttribute('data-ed'));
+      var o=list[i]; if(!o) return;
+      var pid=o.__pid;
+      var pe=pid?POOL[pid]:null;
+      if(!pe||String(pe.status)!=='reviewing') return;
+      var tds=tr.querySelectorAll('td'); var last=tds[tds.length-1];
+      if(!last||last.querySelector('[data-audit]')) return;
+      last.insertAdjacentHTML('afterbegin',
+        '<button class="btn" data-audit="pass" style="padding:2px 8px;font-size:12px;margin-right:4px">凭证通过</button>'+
+        '<button class="btn dan" data-audit="reject" style="padding:2px 8px;font-size:12px;margin-right:4px">驳回</button>');
+      last.querySelectorAll('[data-audit]').forEach(function(b){
+        b.onclick=function(ev){
+          ev.stopPropagation();
+          var pass=b.getAttribute('data-audit')==='pass';
+          var note='';
+          if(!pass){ note=window.prompt('驳回原因（打手能看到）','截图不完整，请重交')||''; if(!note)return; }
+          b.disabled=true;
+          patchPool(pe.id,{status:pass?'done':'doing',doneAt:pass?Date.now():pe.doneAt||0,proofAudit:pass?'passed':'reject',proofAuditNote:note})
+            .then(function(ok){
+              if(!ok){ b.disabled=false; if(typeof toast==='function')toast('云端没写进去，再点一次'); return; }
+              postAudit(o,pass,note);
+              pe.status=pass?'done':'doing'; pe.proofAudit=pass?'passed':'reject'; pe.proofAuditNote=note; pe.doneAt=nowMs();
+              if(pass){
+                var e2=Object.assign({},pe,{staffPay:(pe.staffPay!==undefined?pe.staffPay:undefined)});
+                syncStaffDone(e2);
+              }
+              renAll();
+              if(typeof toast==='function')toast(pass?'已通过，打手端这单算完成':'已驳回，打手端会收到原因');
+            });
+        };
+      });
+    });
+  }
+  function renAll(){
+    try{ applyPool(); }catch(e){}
+    try{
+      if(typeof renderRows==='function' && (CUR&&(CUR.mod==='orders'||CUR.mod==='geodist'))) renderRows();
+    }catch(e){}
+    setTimeout(decorate,30);
+  }
+  function sync(force){
+    return fetchPool().then(function(orders){
+      POOL=orders||{};
+      applyPool();
+      if(typeof renderRows==='function'){
+        try{
+          if(typeof CUR==='object'&&CUR&&CUR.mod==='orders'){ renderRows(); setTimeout(decorate,30); }
+        }catch(e){}
+      }
+      return Object.keys(POOL).length;
+    });
+  }
+  function start(){
+    if(INITED) return; INITED=true;
+    var tries=0;
+    (function wait(){
+      tries++;
+      var loaded=!!(typeof LOADED!=='undefined'&&LOADED);
+      if(!loaded && tries<60) return setTimeout(wait,500);
+      // 记录一次基线（data.json 里已有的单）
+      try{ BASE_ROWS=(typeof DATA!=='undefined'&&DATA.orders?DATA.orders.slice():[]); }catch(e){ BASE_ROWS=[]; }
+      sync().then(function(n){
+        if(typeof toast==='function'&&n) toast('云端订单已同步 '+n+' 单');
+        // 钩住表格渲染，给待审凭证加按钮
+        if(typeof renderRows==='function'&&!window.__rrHooked){
+          window.__rrHooked=1;
+          var rr=renderRows;
+          window.renderRows=function(){ rr.apply(this,arguments); setTimeout(decorate,20); };
+        }
+      });
+      setInterval(function(){ sync(); },45000);
+      document.addEventListener('visibilitychange',function(){ if(!document.hidden) sync(); });
+    })();
+  }
+  if(document.readyState==='complete') start();
+  else window.addEventListener('load',start);
+  window.__jmAdminPool={sync:sync,pool:function(){return POOL;}};
+})();
+</script>
+
 </body>
 </html>

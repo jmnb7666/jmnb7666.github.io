@@ -2430,5 +2430,519 @@ body{
 .shell{min-height:100%!important}
 </style>
 <div class="jm-copy" id="jmCopy"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.7 4.5 5.5v6c0 4.5 3 8.3 7.5 9.9 4.5-1.6 7.5-5.4 7.5-9.9v-6L12 2.7Z" fill="#1E6FE8" opacity=".13"/><path d="M12 2.7 4.5 5.5v6c0 4.5 3 8.3 7.5 9.9 4.5-1.6 7.5-5.4 7.5-9.9v-6L12 2.7Z" stroke="#1E6FE8" stroke-width="1.5" stroke-linejoin="round"/><path d="m8.9 11.8 2.2 2.2 4.1-4.3" stroke="#1E6FE8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>玖梦正版授权<i class="jm-cp-d">·</i><b>盗版必究</b></span></div>
+<script>
+/* ================= 玖米电竞 · 跨端订单池 v1 =================
+   1) 客户下单 / 付款成功 → 立刻写进云端订单池（不依赖后台是否登录、打手是否在线）
+   2) 打手后台从云端订单池取单 → 换手机、换浏览器也能看到所有待接单
+   3) 接单在云端抢占：被接走后从别的打手池里消失，只有接单人自己还在「我的接单」里
+   4) 同时把事件推给 ntfy，前台/后台页面能实时刷新
+*/
+(function(){
+  'use strict';
+  if(window.__jmOrdPool) return;
+  window.__jmOrdPool = 1;
+
+  var BASE0 = 'https://kvdb.io/ERZeUmBSQRfqiz6JXFs5yA/';
+  var KEY = 'jm_ordpool_v1';
+  var LS = 'jm_h5_v1';
+  var NT = ['https://ntfy.envs.net','https://ntfy.mzte.de'];
+  var TOPIC = 'jiumi_order_hall_jmnb7666_v1';
+  var RANK = {pending_pay:0, waiting:1, pending_verify:1, grabbed:2, doing:3, reviewing:4, done:5, cancelled:6, refunded:6};
+  var KEEP_DONE = 120;
+
+  function now(){ return Date.now(); }
+  function num(v){ return Number(v)||0; }
+  function rank(s){ var r = RANK[String(s||'')]; return r==null ? -1 : r; }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+  function base(){
+    try{
+      if(typeof window.__KVB === 'function'){
+        var b = window.__KVB();
+        if(b) return String(b).replace(/\/+$/,'') + '/';
+      }
+    }catch(e){}
+    return BASE0;
+  }
+  function fetchT(url, opt, ms){
+    return new Promise(function(resolve){
+      var done = false;
+      var to = setTimeout(function(){ if(!done){ done = true; resolve(null); } }, ms||7000);
+      fetch(url, opt||{}).then(function(r){
+        if(done) return; done = true; clearTimeout(to); resolve(r);
+      }, function(){ if(done) return; done = true; clearTimeout(to); resolve(null); });
+    });
+  }
+
+  /* 同一页面内所有云端写入排队执行，避免自己把自己覆盖掉 */
+  var Q = Promise.resolve();
+  function enqueue(fn){
+    var run = function(){ return Promise.resolve().then(fn); };
+    var r = Q.then(run, run);
+    Q = r.catch(function(){});
+    return r;
+  }
+
+  var FIELDS = ['id','orderNo','title','img','qty','amount','payAmount','cut','staffPay','gameId','remark',
+    'contactPhone','userPhone','userId','createdAt','paidAt','status','payStatus','refundStatus','refunded',
+    'staffAccount','grabbedBy','grabbedAt','startedAt','doneAt','proofNote','proofUrls','proofAudit','proofAuditNote',
+    'applyRefundStatus','payMethod'];
+  function slim(o){
+    var r = {};
+    for(var i=0;i<FIELDS.length;i++){ var k=FIELDS[i]; if(o && o[k]!==undefined && o[k]!==null) r[k]=o[k]; }
+    return r;
+  }
+
+  function readPool(){
+    return fetchT(base()+KEY+'?t='+now(), {cache:'no-store'}, 7000).then(function(r){
+      if(!r) return null;
+      if(r.status === 404) return {};            /* 云端还没有订单池：当作空池 */
+      if(!r.ok) return null;
+      return r.json().catch(function(){ return null; });
+    }).then(function(j){
+      if(!j || typeof j !== 'object') return null;
+      if(!j.orders || typeof j.orders !== 'object') j.orders = {};
+      return j;
+    }).catch(function(){ return null; });
+  }
+  function writePool(p){
+    p.v = 1; p.t = now();
+    return fetchT(base()+KEY, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(p)}, 8000)
+      .then(function(r){ return !!(r && r.ok); });
+  }
+  function trim(p){
+    var keep = [], done = [];
+    Object.keys(p.orders||{}).forEach(function(k){
+      var e = p.orders[k] || {};
+      if(rank(e.status) <= 1 && !e.staffAccount) keep.push(k);
+      else done.push({k:k, t:num(e.updatedAt || e.createdAt)});
+    });
+    done.sort(function(a,b){ return b.t - a.t; });
+    done.slice(KEEP_DONE).forEach(function(o){ delete p.orders[o.k]; });
+  }
+
+  /* 新单写入：云端更新更靠后时不回退；写完回读校验，丢了就重试 */
+  function putNew(entry){
+    if(!entry || !entry.id) return Promise.resolve(false);
+    var e = slim(entry);
+    e.updatedAt = now();
+    return enqueue(function(){
+      function attempt(n){
+        return readPool().then(function(p){
+          if(!p) return false;
+          var cur = p.orders[e.id];
+          if(cur && rank(cur.status) > rank(e.status)) return true;
+          var merged = Object.assign({}, cur||{}, e);
+          if(cur && cur.staffAccount && !e.staffAccount){
+            merged.staffAccount = cur.staffAccount;
+            merged.grabbedBy = cur.grabbedBy || '';
+            merged.grabbedAt = cur.grabbedAt || 0;
+          }
+          p.orders[e.id] = merged;
+          trim(p);
+          return writePool(p).then(function(ok){
+            if(!ok) return n < 2 ? attempt(n+1) : false;
+            return readPool().then(function(q){
+              if(!q) return true;
+              if(q.orders[e.id]) return true;
+              return n < 2 ? attempt(n+1) : false;
+            });
+          });
+        });
+      }
+      return attempt(0);
+    });
+  }
+
+  /* 局部更新（排队 + 回读校验） */
+  function patch(id, fields, guard){
+    if(!id) return Promise.resolve(false);
+    var f = slim(Object.assign({id:id}, fields||{}));
+    delete f.id;
+    f.updatedAt = now();
+    return enqueue(function(){
+      function attempt(n){
+        return readPool().then(function(p){
+          if(!p) return false;
+          var e = p.orders[id];
+          if(!e){
+            if(!fields || !fields.title) return false;
+            e = p.orders[id] = {id:id, createdAt:now()};
+          }
+          if(guard && !guard(e)) return false;
+          Object.assign(e, f);
+          trim(p);
+          return writePool(p).then(function(ok){
+            if(!ok) return n < 2 ? attempt(n+1) : false;
+            return readPool().then(function(q){
+              if(!q) return true;
+              if(q.orders[id]) return true;
+              return n < 2 ? attempt(n+1) : false;
+            });
+          });
+        });
+      }
+      return attempt(0);
+    });
+  }
+
+  /* 云端抢占接单：写后回读校验，两人同时点只有一个成功 */
+  function claim(id, acc, name){
+    acc = String(acc||'');
+    if(!acc) return Promise.resolve({ok:false, err:'请先登录打手账号'});
+    return enqueue(function(){
+      return readPool().then(function(p){
+        if(!p) return {ok:false, err:'订单库暂时连不上，稍等再点一次'};
+        var e = p.orders[id];
+        if(!e) return {ok:false, err:'这单不见了，刷新看看'};
+        var owner = String(e.staffAccount||'');
+        if(owner && owner.toLowerCase() !== acc.toLowerCase()) return {ok:false, err:'手慢了，这单已经被接走'};
+        if(rank(e.status) > 1) return {ok:false, err:'这单已经不在待接状态了'};
+        if(num(e.refundStatus) === 2 || e.status === 'refunded' || e.status === 'cancelled') return {ok:false, err:'这单已经取消或退款了'};
+        e.staffAccount = acc;
+        e.grabbedBy = name || acc;
+        e.grabbedAt = now();
+        e.status = 'grabbed';
+        e.payStatus = e.payStatus || 1;
+        e.updatedAt = now();
+        return writePool(p).then(function(ok){
+          if(!ok) return {ok:false, err:'接单没写进云端，再点一次'};
+          return sleep(420).then(readPool).then(function(q){
+            if(!q) return {ok:true, offline:true};
+            var c = q.orders[id] || {};
+            if(String(c.staffAccount||'').toLowerCase() !== acc.toLowerCase()) return {ok:false, err:'手慢了，这单被别人接走了'};
+            return {ok:true, entry:c};
+          });
+        });
+      });
+    });
+  }
+
+  function pub(ev){
+    try{
+      var body = JSON.stringify(ev);
+      NT.forEach(function(u){
+        fetch(u+'/'+TOPIC, {method:'POST', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:body, keepalive:true}).catch(function(){});
+      });
+    }catch(e){}
+  }
+
+  /* 原代码到处调用却从未定义的 ordPush：现在真正落地 */
+  window.ordPush = function(ev){
+    try{
+      if(ev && ev.k){
+        var k = String(ev.k);
+        if(k === 'new' && ev.o && ev.o.id){
+          putNew(ev.o);
+        }else if(ev.id){
+          var id = ev.id;
+          if(k === 'take'){
+            patch(id, {status:'grabbed', staffAccount:ev.acc||ev.account||'', grabbedBy:ev.name||'', grabbedAt:ev.at||now(), payStatus:1});
+          }else if(k === 'doing'){
+            patch(id, {status:'doing', startedAt:ev.at||now()}, function(e){ return rank(e.status) >= 2; });
+          }else if(k === 'done'){
+            patch(id, {status:'reviewing', doneAt:ev.at||now()}, function(e){ return rank(e.status) >= 2; });
+          }else if(k === 'refund'){
+            patch(id, {status:'refunded', refundStatus:2});
+          }
+        }
+        pub(ev);
+      }
+    }catch(e){}
+    return true;
+  };
+
+  function localOrder(id){
+    try{
+      var s = JSON.parse(localStorage.getItem(LS)||'{}');
+      var a = s.orders||[];
+      for(var i=0;i<a.length;i++){ if(a[i] && String(a[i].id) === String(id)) return a[i]; }
+    }catch(e){}
+    return null;
+  }
+  function myPhone(){
+    try{
+      var s = JSON.parse(localStorage.getItem(LS)||'{}');
+      return String((s.user && s.user.phone) || localStorage.getItem('jm_user_phone') || '');
+    }catch(e){ return ''; }
+  }
+  function staffPayOf(e, prev){
+    if(e && e.staffPay!==undefined && e.staffPay!==null && e.staffPay!=='') return num(e.staffPay);
+    if(prev && prev.staffPay!==undefined && prev.staffPay!==null && prev.staffPay!=='') return num(prev.staffPay);
+    return Math.round(num(e.payAmount||e.amount) * (1 - Math.min(100,Math.max(0,num(e.cut)))/100) * 100) / 100;
+  }
+
+  /* 完单后把这一单记进打手的云端台账（staff_<账号>），提现余额才算得上 */
+  function syncStaffDone(acc, entry){
+    acc = String(acc||'').toLowerCase();
+    if(!acc || !entry || !entry.id) return Promise.resolve(false);
+    var url = base()+'staff_'+encodeURIComponent(acc);
+    return fetchT(url+'?t='+now(), {cache:'no-store'}, 7000).then(function(r){
+      if(!r) return null;
+      if(r.status === 404) return {account:acc};
+      return r.ok ? r.json().catch(function(){ return null; }) : null;
+    }).then(function(rec){
+      if(!rec || typeof rec !== 'object') return false;
+      rec.doneOrders = rec.doneOrders || [];
+      var hit = false;
+      for(var i=0;i<rec.doneOrders.length;i++){ if(rec.doneOrders[i] && String(rec.doneOrders[i].id) === String(entry.id)) hit = true; }
+      if(!hit) rec.doneOrders.push({id:entry.id, title:entry.title||'', cut:num(entry.cut), pay:staffPayOf(entry), at:num(entry.doneAt)||now()});
+      rec.account = rec.account || acc;
+      rec.updatedAt = now();
+      return fetchT(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(rec)}, 8000)
+        .then(function(x){ return !!(x && x.ok); });
+    }).catch(function(){ return false; });
+  }
+
+  function boot(){
+    var A = window.JM && window.JM.Api;
+    if(!A) return false;
+    if(A.__jmPoolWrapped) return true;
+    A.__jmPoolWrapped = 1;
+
+    function wrap(name, after){
+      var fn = A[name];
+      if(typeof fn !== 'function') return;
+      A[name] = function(){
+        var args = Array.prototype.slice.call(arguments);
+        var r = fn.apply(this, args);
+        if(!r || typeof r.then !== 'function'){
+          try{ after(r, args); }catch(e){}
+          return r;
+        }
+        return r.then(function(res){
+          try{ after(res, args); }catch(e){}
+          return res;
+        });
+      };
+    }
+
+    /* 下单：立刻进池（待支付）——后台没登录也照样留记录 */
+    wrap('createOrder', function(res){
+      if(res && res.id){
+        var o = localOrder(res.id);
+        if(o) putNew(Object.assign({}, slim(o), {status:o.status||'pending_pay'}));
+      }
+    });
+    /* 本地支付成功（余额 / 演示支付） */
+    wrap('orderPay', function(res, args){
+      if(res && res.paid){
+        var o = localOrder(args[0]);
+        if(o) putNew(Object.assign({}, slim(o), {status:'waiting', payStatus:1, paidAt:o.paidAt||now()}));
+      }
+    });
+    /* 易支付回调回来 */
+    wrap('claimPayReturn', function(res){
+      if(res && res.ok && !res.dup && res.order){
+        putNew(Object.assign({}, slim(res.order), {status:'pending_verify', payStatus:1, paidAt:now()}));
+      }
+    });
+    wrap('cancelOrder', function(res, args){
+      if(res && res.ok) patch(args[0], {status:'cancelled'});
+    });
+    wrap('refundApply', function(res, args){
+      if(res && res.ok) patch(args[0], {status:'cancelled', refundStatus:1});
+    });
+    wrap('markRefunded', function(res, args){
+      if(res && res.ok) patch(args[0], {status:'refunded', refundStatus:2, applyRefundStatus:1, applyRefundResult:1});
+    });
+
+    /* ---------- 打手端：统一读云端订单池 ---------- */
+    var _pool = A.staffPool;
+    A.staffPool = function(){
+      var args = Array.prototype.slice.call(arguments);
+      var localP = Promise.resolve(_pool ? _pool.apply(A, args) : []).catch(function(){ return []; });
+      var cloudP = readPool();
+      return Promise.all([localP, cloudP]).then(function(r){
+        var local = r[0] || [], p = r[1], out = {};
+        local.forEach(function(o){ if(o && o.id) out[String(o.id)] = o; });
+        if(p){
+          Object.keys(p.orders).forEach(function(k){
+            var e = p.orders[k];
+            if(!e || !e.id) return;
+            var free = rank(e.status) <= 1 && !e.staffAccount && num(e.refundStatus) !== 2 && e.status !== 'refunded' && e.status !== 'cancelled';
+            if(!free) return;
+            out[String(e.id)] = Object.assign({}, e, {staffPay:staffPayOf(e), fromPool:1, pending:e.status==='pending_verify'});
+          });
+        }
+        var arr = Object.keys(out).map(function(k){ return out[k]; });
+        arr.sort(function(a,b){ return num(b.createdAt) - num(a.createdAt); });
+        return arr;
+      }).catch(function(){ return _pool ? _pool.apply(A, args) : []; });
+    };
+
+    var _mine = A.staffMine;
+    A.staffMine = function(acc){
+      var args = Array.prototype.slice.call(arguments);
+      var want = String(acc||'').toLowerCase();
+      var localP = Promise.resolve(_mine ? _mine.apply(A, args) : []).catch(function(){ return []; });
+      var cloudP = readPool();
+      return Promise.all([localP, cloudP]).then(function(r){
+        var local = r[0] || [], p = r[1], out = {};
+        local.forEach(function(o){ if(o && o.id) out[String(o.id)] = o; });
+        if(p){
+          Object.keys(p.orders).forEach(function(k){
+            var e = p.orders[k] || {};
+            if(String(e.staffAccount||'').toLowerCase() !== want) return;
+            var prev = out[String(e.id)] || {};
+            var proof = prev.proof || (e.proofNote ? {note:e.proofNote, imgs:e.proofUrls||[], urls:e.proofUrls||[], at:e.doneAt||0, audit:e.proofAudit||'pending', auditNote:e.proofAuditNote||''} : null);
+            out[String(e.id)] = {
+              id:e.id, orderNo:e.orderNo||prev.orderNo||'', title:e.title||prev.title||'',
+              img:e.img||prev.img||'', payAmount:num(e.payAmount||prev.payAmount), status:e.status||prev.status,
+              cut:num(e.cut), staffPay:staffPayOf(e, prev), gameId:e.gameId||prev.gameId||'', remark:e.remark||prev.remark||'',
+              createdAt:num(e.createdAt||prev.createdAt), grabbedAt:num(e.grabbedAt||prev.grabbedAt),
+              startedAt:num(e.startedAt||prev.startedAt), doneAt:num(e.doneAt||prev.doneAt||0),
+              proof:proof, staffAccount:e.staffAccount||prev.staffAccount||'', fromPool:1
+            };
+          });
+        }
+        var arr = Object.keys(out).map(function(k){ return out[k]; });
+        arr.sort(function(a,b){ return (num(b.grabbedAt)||num(b.createdAt)) - (num(a.grabbedAt)||num(a.createdAt)); });
+        return arr;
+      }).catch(function(){ return _mine ? _mine.apply(A, args) : []; });
+    };
+
+    /* 打手统计：以云端订单池为准（换设备也不会丢业绩） */
+    var _stats = A.staffStats;
+    A.staffStats = function(acc){
+      var args = Array.prototype.slice.call(arguments);
+      var want = String(acc||'').toLowerCase();
+      var localP = Promise.resolve(_stats ? _stats.apply(A, args) : {}).catch(function(){ return {}; });
+      var cloudP = readPool();
+      return Promise.all([localP, cloudP]).then(function(r){
+        var l = r[0] || {}, p = r[1];
+        if(!p) return l;
+        var doneIds = {}, doingIds = {}, income = 0;
+        Object.keys(p.orders).forEach(function(k){
+          var e = p.orders[k] || {};
+          if(String(e.staffAccount||'').toLowerCase() !== want) return;
+          if(e.status === 'done'){ if(!doneIds[e.id]){ doneIds[e.id] = 1; income += staffPayOf(e); } }
+          else if(e.status === 'grabbed' || e.status === 'doing' || e.status === 'reviewing') doingIds[e.id] = 1;
+        });
+        var dn = Object.keys(doneIds).length, cn = Object.keys(doingIds).length;
+        return {
+          done: Math.max(num(l.done), dn),
+          doing: Math.max(num(l.doing), cn),
+          income: Math.round((Math.max(num(l.income), income)) * 100) / 100
+        };
+      }).catch(function(){ return _stats ? _stats.apply(A, args) : {}; });
+    };
+
+    var _grab = A.staffGrab;
+    A.staffGrab = function(id, staff){
+      var args = Array.prototype.slice.call(arguments);
+      staff = staff || {};
+      var acc = String(staff.account||''), nm = staff.name||acc;
+      return claim(id, acc, nm).then(function(r){
+        if(!r.ok) throw new Error(r.err || '接单失败');
+        var localP = Promise.resolve(_grab ? _grab.apply(A, args) : null).catch(function(){ return null; });
+        return localP.then(function(){
+          return patch(id, {status:'grabbed', staffAccount:acc, grabbedBy:nm, grabbedAt:now(), payStatus:1, refundStatus:0});
+        }).then(function(){
+          pub({k:'take', id:id, acc:acc, name:nm, at:now()});
+          return {ok:true, id:id};
+        });
+      });
+    };
+
+    var _start = A.staffStart;
+    A.staffStart = function(id, acc){
+      var args = Array.prototype.slice.call(arguments);
+      acc = String(acc||'');
+      var localP = Promise.resolve(_start ? _start.apply(A, args) : null).catch(function(){ return null; });
+      return localP.then(function(){
+        return patch(id, {status:'doing', startedAt:now()}, function(e){
+          var o = String(e.staffAccount||'').toLowerCase();
+          return !o || o === acc.toLowerCase();
+        });
+      }).then(function(){
+        pub({k:'doing', id:id, at:now()});
+        return {ok:true};
+      });
+    };
+
+    var _done = A.staffDone;
+    A.staffDone = function(id, acc, opt){
+      opt = opt || {};
+      var args = Array.prototype.slice.call(arguments);
+      var urls = (opt.urls||[]).filter(Boolean).slice(0,3);
+      var localP = Promise.resolve(_done ? _done.apply(A, args) : null)
+        .catch(function(err){ return {__err:err}; });
+      return localP.then(function(res){
+        if(res && res.__err && !/订单不存在/.test(res.__err.message||'')) throw res.__err;
+        return patch(id, {status:'reviewing', doneAt:now(), proofNote:String(opt.note||''), proofUrls:urls, proofAudit:'pending'})
+          .then(function(){ return (res && res.__err) ? {ok:true, status:'reviewing', fromPool:1} : res; });
+      }).then(function(res){
+        pub({k:'done', id:id, at:now()});
+        return res;
+      });
+    };
+
+    var _audit = A.auditProof;
+    A.auditProof = function(id, pass, note, by){
+      var args = Array.prototype.slice.call(arguments);
+      var localP = Promise.resolve(_audit ? _audit.apply(A, args) : null).catch(function(){ return null; });
+      return localP.then(function(res){
+        return patch(id, {
+          status: pass ? 'done' : 'doing',
+          doneAt: pass ? now() : undefined,
+          proofAudit: pass ? 'passed' : 'reject',
+          proofAuditNote: String(note||'')
+        }, function(e){ return rank(e.status) >= 2; }).then(function(){
+          if(pass){
+            readPool().then(function(p){
+              var e = p && p.orders && p.orders[id];
+              if(e && e.staffAccount) syncStaffDone(e.staffAccount, e);
+            }).catch(function(){});
+          }
+          return res || {ok:true};
+        });
+      });
+    };
+
+    /* 客户订单列表：换设备也能看到自己的单（按手机号在池里认领） */
+    var _orders = A.orders;
+    A.orders = function(mode){
+      var args = Array.prototype.slice.call(arguments);
+      var phone = myPhone();
+      return Promise.resolve(_orders ? _orders.apply(A, args) : []).then(function(list){
+        list = list || [];
+        if(!phone) return list;
+        return readPool().then(function(p){
+          if(!p) return list;
+          var have = {};
+          list.forEach(function(o){ if(o && o.id) have[String(o.id)] = 1; });
+          Object.keys(p.orders).forEach(function(k){
+            var e = p.orders[k] || {};
+            if(String(e.userPhone||'') !== phone) return;
+            if(have[String(e.id)]) return;
+            if(mode === 'done' && !(e.status === 'done' || num(e.refundStatus) === 2)) return;
+            if(mode === 'favorite') return;
+            list.push({
+              id:e.id, orderNo:e.orderNo||'', title:e.title||'', img:e.img||'', qty:num(e.qty)||1,
+              amount:num(e.amount), payAmount:num(e.payAmount), payStatus:num(e.payStatus), status:e.status||'pending_pay',
+              refundStatus:num(e.refundStatus), cut:num(e.cut), gameId:e.gameId||'', remark:e.remark||'',
+              contactPhone:e.contactPhone||'', createdAt:num(e.createdAt), payMethod:e.payMethod||'',
+              grabbedBy:e.grabbedBy||'', fromPool:1, remote:1
+            });
+            have[String(e.id)] = 1;
+          });
+          list.sort(function(a,b){ return num(b.createdAt) - num(a.createdAt); });
+          return list;
+        });
+      }).catch(function(){ return _orders ? _orders.apply(A, args) : []; });
+    };
+
+    window.__jmPoolDb = {read:readPool, patch:patch, put:putNew, claim:claim, key:KEY};
+    return true;
+  }
+
+  if(!boot()){
+    document.addEventListener('DOMContentLoaded', function(){ boot(); });
+    window.addEventListener('load', function(){ boot(); });
+  }
+})();
+
+</script>
+
 </body>
 </html>
