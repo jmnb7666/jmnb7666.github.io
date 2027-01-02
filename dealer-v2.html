@@ -4717,13 +4717,14 @@ input:focus,textarea:focus,select:focus{
   }
   function jmAvatarHtml(){
     var u=jmAvaUrl();
+    if(u&&u.indexOf('raw.githubusercontent.com')>=0) u='';
     return '<section class="mcard"><div class="mcard-h"><i class="hi">◎</i>品牌头像</div>'
       +'<div class="mcard-desc">这里换的是后台右上角那个头像，前台没单独设 Logo 时也会跟着用这张。支持直接粘链接，或从本机上传一张。</div>'
       +'<div style="display:flex;gap:16px;align-items:center;margin:6px 0 14px">'
       +'<img id="jmAvaPrev" src="'+u+'" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:1px solid #E5E6EB;background:#fff" alt="当前头像">'
       +'<div style="font-size:12px;color:#86909C">建议用正方形图（≥ 200×200）<br>圆形裁切预览，方图最不容易被切</div></div>'
       +'<div style="font-size:12px;color:#86909C;margin-bottom:6px">头像链接</div>'
-      +'<input id="jmAvaUrl" value="'+String(u).replace(/"/g,'&quot;')+'" style="width:100%;padding:10px;border:1px solid #E5E6EB;border-radius:8px;background:#fff!important;color:#1D2129!important;font-size:13px">'
+      +'<input id="jmAvaUrl" value="'+String(u).replace(/"/g,'&quot;')+'" placeholder="粘一个图片链接，或点下面「上传一张」" style="width:100%;padding:10px;border:1px solid #E5E6EB;border-radius:8px;background:#fff!important;color:#1D2129!important;font-size:13px">'
       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
       +'<button class="mbtn primary" id="jmAvaSave">保存为后台头像</button>'
       +'<button class="mbtn" id="jmAvaPick">上传一张</button>'
@@ -5252,7 +5253,7 @@ body.jm-dl-bar #jmMer{height:calc(100% - 34px)!important}
       bar.style.display='flex';
       document.body.classList.add('jm-dl-bar');
       bar.classList.add('warn');
-      bar.querySelector('.t').textContent='授权状态暂时查不到（网络），后台可以先用，稍后刷新再看';
+      bar.querySelector('.t').textContent='授权状态暂时查不到，后台可以先用，稍后刷新核对';
     });
   }
 
