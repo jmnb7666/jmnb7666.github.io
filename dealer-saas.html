@@ -240,6 +240,41 @@ function loadAll(){
 function arr(x){return Array.isArray(x)?x:[];}
 function buildData(){
   var d=RAW||{};
+  /* 真实 data.json 全量字段 -> 各页面 */
+  DATA.players    = arr(d.players);
+  DATA.products   = arr(d.products);
+  DATA.orders     = arr(d.orders);
+  DATA.banners    = arr(d.banners);
+  DATA.categories = arr(d.categories);
+  DATA.gifts      = arr(d.gifts);
+  DATA.notices    = arr(d.notices);
+  DATA.withdrawals= arr(d.withdraw||d.withdrawals);
+  DATA.reviews    = arr(d.comment||d.reviews);
+  DATA.applications=arr(d.applies||d.applications);
+  DATA.staff      = arr(d.admins||d.staff);
+  DATA.roles      = arr(d.roles);
+  DATA.feedbacks  = arr(d.feedback||d.feedbacks);
+  DATA.msgs       = arr(d.inbox||d.msgs);
+  DATA.epay       = arr(d.channels||d.payChannels);
+  DATA.ranks      = arr(d.ranks);
+  DATA.rankl      = arr(d.rank);
+  DATA.agents     = arr(d.agents);
+  DATA.dealers    = arr(d.dealers);
+  DATA.userlevels = arr(d.levels||d.userLevels);
+  DATA.article    = arr(d.article);
+  DATA.lottery    = arr(d.lottery);
+  DATA.giftlog    = arr(d.giftlog);
+  DATA.serverfee  = arr(d.serverfee);
+  DATA.entries    = arr(d.entries);
+  DATA.meicons    = arr(d.meicons);
+  DATA.tenants    = arr(d.tenants);
+  DATA.pacc       = arr(d.players);
+  DATA.realauth   = arr(d.players);
+  DATA.codes      = arr(d.applies||d.codes);
+  DATA.playerlevels=arr(d.playerLevels);
+  DATA.seckill    = arr(d.products).filter(function(x){return x&&x.seckillOn;});
+  DATA.homemenus  = arr(d.homeMenus||d.entries);
+  DATA.layouts    = arr(d.layouts);
   DATA.products   = arr(d.products);
   DATA.players    = arr(d.players);
   DATA.banners    = arr(d.banners);
@@ -285,6 +320,37 @@ function buildData(){
   DATA.brand      = arr(d.brand||[]);
   DATA.resell     = arr(d.resellers);
   DATA.epay       = arr(d.channels||d.payChannels);
+  /* 真实字段映射（放最后，优先级最高） */
+  DATA.players    = arr(d.players);
+  DATA.products   = arr(d.products);
+  DATA.orders     = arr(d.orders);
+  DATA.banners    = arr(d.banners);
+  DATA.categories = arr(d.categories);
+  DATA.gifts      = arr(d.gifts);
+  DATA.notices    = arr(d.notices);
+  DATA.withdrawals= arr(d.withdraw||d.withdrawals);
+  DATA.reviews    = arr(d.comment||d.reviews);
+  DATA.applications=arr(d.applies||d.applications);
+  DATA.staff      = arr(d.admins||d.staff);
+  DATA.roles      = arr(d.roles);
+  DATA.feedbacks  = arr(d.feedback||d.feedbacks);
+  DATA.msgs       = arr(d.inbox||d.msgs);
+  DATA.ranks      = arr(d.ranks);
+  DATA.agents     = arr(d.agents);
+  DATA.dealers    = arr(d.dealers);
+  DATA.userlevels = arr(d.levels||d.userLevels);
+  DATA.article    = arr(d.article);
+  DATA.lottery    = arr(d.lottery);
+  DATA.giftlog    = arr(d.giftlog);
+  DATA.serverfee  = arr(d.serverfee);
+  DATA.entries    = arr(d.entries);
+  DATA.meicons    = arr(d.meicons);
+  DATA.tenants    = arr(d.tenants);
+  DATA.codes      = arr(d.codes);
+  DATA.pacc       = arr(d.players);
+  DATA.realauth   = arr(d.players);
+  DATA.seckill    = arr(d.products).filter(function(x){return x&&x.seckillOn;});
+  DATA.homemenus  = arr(d.homeMenus||d.entries);
 }
 var ALIAS={
  'ID':['id'],'编号':['id','no'],'用户编号':['uid','userId','code'],'陪玩编号':['id'],
@@ -598,6 +664,11 @@ function renderPage(){
   }
 
   var tools=el('div','tools');
+  if(p.cols&&p.cols.length){
+    var nb=el('button','btn pri','＋ 新增一条');
+    nb.onclick=function(){addRow(p);};
+    tools.appendChild(nb);
+  }
   (p.acts||[]).forEach(function(a){var b=el('button','btn',esc(a));b.onclick=function(){toast('「'+a+'」待接入');};tools.appendChild(b);});
   var sp=el('div','grow');tools.appendChild(sp);
   var q=el('button','btn','查询');q.onclick=function(){renderRows();toast('已刷新');};
@@ -646,7 +717,7 @@ function renderRows(){
       if(PA)h+=plAvaCell(o);
       CUR.cols.forEach(function(c){
         var v=cellVal(o,c);
-        if(c.t==='img'){h+='<td class="img">'+(v?'<img src="'+esc(v)+'" alt="">':'<div style="width:40px;height:40px;border-radius:4px;background:#F2F3F5"></div>')+'</td>';}
+        if(c.t==='img'){h+='<td class="img" data-imgo="'+slice.indexOf(o)+'" data-imgc="'+CUR.cols.indexOf(c)+'" style="cursor:pointer" title="点一下换图">'+(v?'<img src="'+esc(v)+'" alt="">':'<div style="width:40px;height:40px;border-radius:4px;background:#E8F3FF;color:#165DFF;font-size:11px;display:flex;align-items:center;justify-content:center">换图</div>')+'</td>';}
         else if(c.t==='tag'){h+='<td>'+(v||'<span class="tag">—</span>')+'</td>';}
         else if(c.t==='id'){h+='<td class="id">'+(v||'—')+'</td>';}
         else if(c.t==='money'){h+='<td class="money">'+(v||'—')+'</td>';}
@@ -658,6 +729,26 @@ function renderRows(){
   }
   h+='</tbody></table>';
   tw.innerHTML=h;
+  tw.querySelectorAll('[data-imgo]').forEach(function(td){td.onclick=function(){
+    var o=slice[Number(td.getAttribute('data-imgo'))];
+    var c=CUR.cols[Number(td.getAttribute('data-imgc'))];
+    openImgPicker(o,c);
+  };});
+  tw.querySelectorAll('[data-imgo]').forEach(function(td){td.onclick=function(){
+    var o=slice[Number(td.getAttribute('data-imgo'))];
+    var c=CUR.cols[Number(td.getAttribute('data-imgc'))];
+    openImgPicker(o,c);
+  };});
+  tw.querySelectorAll('[data-imgo]').forEach(function(td){td.onclick=function(){
+    var o=slice[Number(td.getAttribute('data-imgo'))];
+    var c=CUR.cols[Number(td.getAttribute('data-imgc'))];
+    openImgPicker(o,c);
+  };});
+  tw.querySelectorAll('[data-imgo]').forEach(function(td){td.onclick=function(){
+    var o=slice[Number(td.getAttribute('data-imgo'))];
+    var c=CUR.cols[Number(td.getAttribute('data-imgc'))];
+    openImgPicker(o,c);
+  };});
   tw.querySelectorAll('[data-pava]').forEach(function(t){t.onclick=function(){openPlayerAva(t.getAttribute('data-pava'));};});
   tw.querySelectorAll('[data-pava]').forEach(function(t){t.onclick=function(){openPlayerAva(t.getAttribute('data-pava'));};});
   tw.querySelectorAll('[data-pava]').forEach(function(t){t.onclick=function(){openPlayerAva(t.getAttribute('data-pava'));};});
@@ -672,28 +763,48 @@ function renderRows(){
 }
 
 /* 编辑/删除（本机草稿，不动线上） */
+function keyOf(c){return (ALIAS[c.l]&&ALIAS[c.l][0])||c.l;}
 function editRow(o){
   if(!o)return;
   var dlg=$('#dlg');var h='<h3>编辑 · '+esc(CUR.menu)+'</h3><div class="bd">';
-  CUR.cols.slice(0,10).forEach(function(c,i){
-    h+='<div class="fitem'+(c.t==='text'?' full':'')+'"><label>'+esc(c.l)+'</label><input data-k="'+i+'" value="'+esc(pick(o,c.l))+'"></div>';
+  CUR.cols.forEach(function(c,i){
+    var v=pick(o,c.l);
+    h+='<div class="fitem'+(c.t==='text'?' full':'')+'"><label>'+esc(c.l)+'</label>'
+      +'<input data-k="'+i+'" value="'+esc(v==null?'':v)+'"></div>';
   });
-  h+='</div><div class="ft"><button class="btn" id="dc">取消</button><button class="btn pri" id="ds">保存草稿</button></div>';
+  h+='</div><div class="ft"><button class="btn" id="dc">取消</button><button class="btn pri" id="ds">保存</button></div>';
   dlg.innerHTML=h;$('#mask').classList.add('on');
   $('#dc').onclick=function(){$('#mask').classList.remove('on');};
   $('#ds').onclick=function(){
-    CUR.cols.slice(0,10).forEach(function(c,i){
+    CUR.cols.forEach(function(c,i){
       var inp=dlg.querySelector('[data-k="'+i+'"]');
-      if(inp&&(ALIAS[c.l]||[]).length)o[ALIAS[c.l][0]]=inp.value;
+      if(!inp)return;
+      var k=keyOf(c),val=inp.value;
+      o[k]=(c.t==='num'&&val!==''&&!isNaN(Number(val)))?Number(val):val;
     });
-    $('#mask').classList.remove('on');renderRows();toast('草稿已保存（本机）');
+    $('#mask').classList.remove('on');renderRows();markDirty();toast('改好了，点右上角「保存并发布」生效');
   };
+}
+function addRow(p){
+  var list=DATA[p.mod];if(!Array.isArray(list)){list=DATA[p.mod]=[];}
+  var o={};
+  (p.cols||[]).forEach(function(c){
+    var k=keyOf(c);
+    if(c.t==='num'||c.t==='money')o[k]=0;
+    else if(c.t==='time')o[k]=Date.now();
+    else if(c.t==='tag')o[k]='启用';
+    else o[k]='';
+  });
+  if(!o.id)o.id='jm'+Date.now();
+  list.unshift(o);
+  editRow(o);
+  markDirty();
 }
 function delRow(o){
   if(!o)return;
-  if(!confirm('确定删除这条？'))return;
+  if(!confirm('确定删除这条？删了要保存并发布才会真的消失。'))return;
   var list=DATA[CUR.mod];var i=list.indexOf(o);if(i>=0)list.splice(i,1);
-  renderRows();toast('已删除（本机草稿）');
+  renderRows();markDirty();toast('已删除，点「保存并发布」生效');
 }
 
 /* 提示 */
@@ -709,7 +820,7 @@ function closeSide(){$('#side').classList.remove('on');$('#scrim').classList.rem
 /* 启动 */
 $('#burger').onclick=function(){$('#side').classList.add('on');$('#scrim').classList.add('on');};
 $('#scrim').onclick=closeSide;
-$('#btnPub').onclick=function(){toast('当前为结构预览版：数据只读，草稿存本机');};
+$('#btnPub').onclick=function(){if(typeof publish==='function')publish();};
 $('#mask').onclick=function(e){if(e.target.id==='mask')$('#mask').classList.remove('on');};
 
 function boot(){
@@ -854,6 +965,166 @@ function renderPlayAva(box){
   };
 }
 </script>
+
+<style id="liveCSS">
+#btnPub{position:relative}
+#btnPub.dirty::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#FF7D00}
+.imgpick{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.imgpick img{width:96px;height:96px;border-radius:8px;object-fit:cover;border:1px solid var(--line);background:#F7F8FA}
+.pubtip{font-size:12px;color:var(--tx3);line-height:1.75;background:#F7F8FA;border-radius:6px;padding:10px 12px;margin-top:6px}
+</style>
+
+
+<script id="liveJS">
+/* ============ 真实数据：编辑 + 保存并发布（写 data.json） ============ */
+var DIRTY=false;
+var GH_OWNER='jmnb7666',GH_REPO='jmnb7666.github.io',GH_BRANCH='main',GH_FILE='data.json';
+var GH_API='https://api.github.com/repos/'+GH_OWNER+'/'+GH_REPO+'/contents/'+GH_FILE;
+
+function ghToken(){try{return localStorage.getItem('jm_admin_token')||'';}catch(e){return '';}}
+function markDirty(){
+  DIRTY=true;
+  var b=document.getElementById('btnPub');
+  if(b){b.classList.add('dirty');b.textContent='保存并发布 ●';}
+}
+function cleanPub(){
+  DIRTY=false;
+  var b=document.getElementById('btnPub');
+  if(b){b.classList.remove('dirty');b.textContent='保存并发布';}
+}
+function b64utf8(str){
+  var bytes=new TextEncoder().encode(str),bin='';
+  for(var i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function askToken(){
+  var dlg=document.getElementById('dlg');
+  dlg.innerHTML='<h3>填一次 GitHub 令牌</h3><div class="bd" style="grid-template-columns:1fr">'+
+    '<div class="fitem"><label>令牌（只存在你这台设备上，不会传到别处）</label>'+
+    '<input id="tkInp" placeholder="github_pat_... 或 ghp_..." autocomplete="off"></div>'+
+    '<div class="pubtip">· 需要在 GitHub 里给这个仓库 <b>Contents 读写</b> 权限<br>'+
+    '· 填好之后，以后点「保存并发布」就直接改线上的 data.json，前台 30–60 秒后自动生效<br>'+
+    '· 你之前在旧后台填过的话，这里会自动带出来，不用重填</div>'+
+    '</div><div class="ft"><button class="btn" id="tkC">取消</button><button class="btn pri" id="tkS">存下并发布</button></div>';
+  document.getElementById('mask').classList.add('on');
+  var inp=document.getElementById('tkInp');
+  inp.value=ghToken();
+  document.getElementById('tkC').onclick=function(){document.getElementById('mask').classList.remove('on');};
+  document.getElementById('tkS').onclick=function(){
+    var v=(inp.value||'').trim();
+    if(v.length<20){toast('令牌太短了，复制完整的那串');return;}
+    try{localStorage.setItem('jm_admin_token',v);}catch(e){}
+    document.getElementById('mask').classList.remove('on');
+    publish();
+  };
+}
+function publish(){
+  if(!RAW&&!LOADED){toast('数据还没读进来，稍等一下再点');return;}
+  var tk=ghToken();
+  if(!tk){askToken();return;}
+  var b=document.getElementById('btnPub');
+  if(b){b.textContent='保存中…';b.disabled=true;}
+  var H={'Authorization':'Bearer '+tk,'Accept':'application/vnd.github+json'};
+  var bodyJson=JSON.stringify(RAW||{});
+  fetch(GH_API+'?ref='+GH_BRANCH+'&t='+Date.now(),{headers:H,cache:'no-store'})
+    .then(function(r){if(r.status===401||r.status===403)throw new Error('令牌没权限或过期');if(!r.ok)throw new Error('读线上 '+r.status);return r.json();})
+    .then(function(j){
+      var body={message:'后台更新 '+new Date().toLocaleString('zh-CN'),content:b64utf8(bodyJson),branch:GH_BRANCH};
+      if(j&&j.sha)body.sha=j.sha;
+      return fetch(GH_API,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify(body)});
+    })
+    .then(function(r){if(!r.ok)throw new Error('写线上 '+r.status);return r.json();})
+    .then(function(){
+      cleanPub();
+      if(b){b.disabled=false;b.textContent='保存并发布';}
+      try{localStorage.setItem('jm_data_cache',bodyJson);}catch(e){}
+      toast('已发布！30–60 秒后前台自动更新');
+    })
+    .catch(function(e){
+      if(b){b.disabled=false;b.textContent='保存并发布';}
+      toast('保存失败：'+e.message);
+    });
+}
+
+/* 图片列换图 */
+function openImgPicker(o,c){
+  var k=keyOf(c);
+  var cur=fixImg(pick(o,c.l)||'');
+  var dlg=document.getElementById('dlg');
+  dlg.innerHTML='<h3>换图 · '+esc(c.l)+'</h3><div class="bd" style="grid-template-columns:1fr">'+
+    '<div class="imgpick"><img id="ipPrev" src="'+esc(cur||defAva())+'"><div style="flex:1;min-width:150px;font-size:12.5px;color:#86909C;line-height:1.8">建议 4:3 或 1:1，超过 900px 会自动压一下。</div></div>'+
+    '<div class="fitem"><label>从手机/电脑选一张</label><input type="file" id="ipFile" accept="image/*"></div>'+
+    '<div class="fitem"><label>或者填图片网址</label><input id="ipUrl" value="'+esc(/^data:/.test(cur)?'':cur)+'" placeholder="https://... 或 img/xxx.jpg"></div>'+
+    '</div><div class="ft"><button class="btn" id="ipC">取消</button><button class="btn pri" id="ipS">用这张</button></div>';
+  document.getElementById('mask').classList.add('on');
+  var pending=null;
+  document.getElementById('ipFile').onchange=function(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    readImgFile(f,900,function(d){pending=d;document.getElementById('ipPrev').src=d;});
+  };
+  document.getElementById('ipUrl').oninput=function(){
+    var v=fixImg(this.value);if(v)document.getElementById('ipPrev').src=v;
+    pending='url:'+this.value;
+  };
+  document.getElementById('ipC').onclick=function(){document.getElementById('mask').classList.remove('on');};
+  document.getElementById('ipS').onclick=function(){
+    var val;
+    if(pending&&pending.indexOf('url:')===0)val=fixImg(pending.slice(4));
+    else if(pending)val=pending;
+    else val=cur;
+    if(!val){toast('先选图或填网址');return;}
+    o[k]=val;
+    document.getElementById('mask').classList.remove('on');
+    renderRows();markDirty();toast('图换好了，点「保存并发布」生效');
+  };
+}
+/* 只读模式：网址带 ?view=1 */
+var JM_RO=/[?&]view=1/.test(location.search);
+window.__RO=JM_RO;
+if(JM_RO){
+  var _roTip=function(){toast('当前是只读预览，不能改数据');};
+  editRow=function(){_roTip();};
+  addRow=function(){_roTip();};
+  delRow=function(){_roTip();};
+  openImgPicker=function(){_roTip();};
+  publish=function(){_roTip();};
+  var _pb=document.getElementById('btnPub');
+  if(_pb)_pb.style.display='none';
+}
+
+function readImgFile(file,max,cb){
+  var fr=new FileReader();
+  fr.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var w=im.width,h=im.height,s=Math.min(1,max/Math.max(w,h));
+      var cv=document.createElement('canvas');
+      cv.width=Math.round(w*s);cv.height=Math.round(h*s);
+      var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+      g.drawImage(im,0,0,cv.width,cv.height);
+      var q=0.85,out=cv.toDataURL('image/jpeg',q);
+      while(out.length>140000&&q>0.45){q-=0.1;out=cv.toDataURL('image/jpeg',q);}
+      cb(out);
+    };
+    im.onerror=function(){toast('这张图读不出来');};
+    im.src=fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
