@@ -5200,6 +5200,10 @@ body.jm-dl-bar #jmMer{height:calc(100% - 34px)!important}
       var list=(all&&Array.isArray(all.dealers))?all.dealers:[];
       var me=null;
       for(var i=0;i<list.length;i++){ if(String(list[i].id)===String(ME)){ me=list[i]; break; } }
+      if(window.__DL_PREVIEW && !me){   /* 预览模式：不校验授权，只看界面 */
+        var _d=new Date(Date.now()+30*864e5);
+        me={id:ME,name:'预览样例',status:'生效',endDate:_d.toISOString().slice(0,10)};
+      }
       var end=me?String(me.endDate||'').slice(0,10):'';
       var dd=daysTo(end);
       var stopped=me&&String(me.status||'生效')==='停用';
