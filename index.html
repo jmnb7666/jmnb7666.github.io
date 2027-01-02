@@ -11,12 +11,14 @@
     if(window.__jmUnTok&&/[?&]s=/.test(location.search)){ try{ var u=window.__jmUnTok(id); if(u) id=u; }catch(e){} }
     var base=(window.__KVB&&window.__KVB())||"https://kvdb.io/ERZeUmBSQRfqiz6JXFs5yA/";
     var of=window.fetch;
+    var tenantMode=/[?&](?:t|k)=/.test(location.search);
+    var dataKey=tenantMode?("jm_t_"+encodeURIComponent(id)):("jm_dealer_"+encodeURIComponent(id));
     window.__JM_CLUB_ID=id;
     window.fetch=function(input,init){
       var url=(typeof input==="string")?input:(input&&input.url)||"";
       var p=of.apply(this,arguments);
       if(url.indexOf("data.json")<0) return p;
-      return Promise.all([p, of(base+"jm_dealer_"+encodeURIComponent(id)+"?_="+Date.now(),{cache:"no-store"}).catch(function(){return null;})])
+      return Promise.all([p, of(base+dataKey+"?_="+Date.now(),{cache:"no-store"}).catch(function(){return null;})])
         .then(function(arr){
           var res=arr[0], kvr=arr[1];
           if(!kvr||!kvr.ok) return res;
@@ -25,6 +27,7 @@
             var k; try{ k=JSON.parse(t); }catch(e){ return res; }
             return res.json().then(function(d){
               if(k.siteName) d.siteName=k.siteName;
+              if(k.avatar) d.avatar=k.avatar;
               if(Array.isArray(k.products)&&k.products.length) d.products=k.products;
               if(Array.isArray(k.categories)&&k.categories.length) d.categories=k.categories;
               if(Array.isArray(k.banners)&&k.banners.length) d.banners=k.banners;
