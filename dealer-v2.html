@@ -14,7 +14,15 @@ try{ window.__DL_ID = decodeURIComponent(window.__DL_ID || ''); }catch(e){}
 /* 数据存在总店（我买的那套仓库）里的独立仓位：按商户编号分开存，总店后台不展示他的订单 */
 window.__KV_DL_BASE = 'https://kvdb.io/ERZeUmBSQRfqiz6JXFs5yA/jm_dealer_';
 window.__MAIN_DATA  = 'https://jmnb7666.github.io/data.json';
-window.__DL_SESS = (function(){ try{ return JSON.parse(localStorage.getItem('jm_dealer_sess')||'null')||null; }catch(e){ return null; } })();
+window.__DL_SESS = (function(){
+  try{
+    var a=JSON.parse(localStorage.getItem('jm_dealer_sess')||'null');
+    if(a && a.id) return a;
+    if(/[?&]preview=1/.test(location.search)) return {id:'DL001',preview:1};   /* 预览模式：样品编号，只看界面 */
+    return null;
+  }catch(e){ return null; }
+})();
+if(window.__DL_SESS && window.__DL_SESS.preview){ window.__DL_PREVIEW=true; }
 if(window.__DL_SESS && window.__DL_SESS.id){
   window.__DL_ID = window.__DL_SESS.id;
   try{ localStorage.setItem('jm_admin_token','kv-'+window.__DL_SESS.id+'-merchant-session-ok'); }catch(e){}
@@ -5205,7 +5213,7 @@ body.jm-dl-bar #jmMer{height:calc(100% - 34px)!important}
       bar.style.display='flex';
       document.body.classList.add('jm-dl-bar');
       var t=bar.querySelector('.t');
-      t.innerHTML='<span class="pf">代理商后台 · </span>'+ME+' · 至 <b>'+end+'</b> · 剩 <b>'+dd+' 天</b>';
+      t.innerHTML='<span class="pf">代理商后台 · </span>'+ME+' · 至 <b>'+end+'</b> · 剩 <b>'+dd+' 天</b>'+(window.__DL_PREVIEW?'　<span style="opacity:.85">（预览模式·样品编号，正式版请用你自己的编号登录）</span>':'');
       if(dd<=7) bar.classList.add('warn');
       var btn=document.getElementById('jmDLopen');
       kvRead(ME).then(function(d){
