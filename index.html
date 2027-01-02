@@ -11,7 +11,7 @@
     if(window.__jmUnTok&&/[?&]s=/.test(location.search)){ try{ var u=window.__jmUnTok(id); if(u) id=u; }catch(e){} }
     var base=(window.__KVB&&window.__KVB())||"https://kvdb.io/ERZeUmBSQRfqiz6JXFs5yA/";
     var of=window.fetch;
-    var tenantMode=/[?&](?:t|k)=/.test(location.search);
+    var tenantMode=/[?&](?:t|k|s)=/.test(location.search);
     var dataKey=tenantMode?("jm_t_"+encodeURIComponent(id)):("jm_dealer_"+encodeURIComponent(id));
     window.__JM_CLUB_ID=id;
     window.fetch=function(input,init){
@@ -2372,11 +2372,21 @@ body.jm-hidden *,body.jm-hidden *::before,body.jm-hidden *::after{animation-play
       if(m&&window.__KVB){
         var id=decodeURIComponent(m[1]);
         if(window.__jmUnTok&&/[?&]s=/.test(location.search)){ try{ var u=window.__jmUnTok(id); if(u) id=u; }catch(e){} }
-        fetch(window.__KVB()+"jm_dealer_"+encodeURIComponent(id)+"?_="+Date.now(),{cache:"no-store"})
+        var isT=/[?&](?:t|k|s)=/.test(location.search);
+        fetch(window.__KVB()+(isT?"jm_t_":"jm_dealer_")+encodeURIComponent(id)+"?_="+Date.now(),{cache:"no-store"})
           .then(function(r){return r.ok?r.text():"";})
           .then(function(t){ if(!t||t.trim().charAt(0)!=="{") return; var j=JSON.parse(t);
             if(j&&j.siteOpen===false) box(j.siteName||"","俱乐部已下架"); })
           .catch(function(){});
+        if(isT){
+          fetch("data.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
+            var ts=(d&&d.tenants)||[], t=null, i;
+            for(i=0;i<ts.length;i++){ if(String(ts[i]&&ts[i].id||"").toLowerCase()===String(id).toLowerCase()){ t=ts[i]; break; } }
+            if(!t) return;
+            if(String(t.status||"")==="停用"){ box(t.name||"","本店已暂停营业"); return; }
+            if(t.endDate){ var ed=Date.parse(String(t.endDate).replace(/-/g,"/")); if(ed&&ed<Date.now()) box(t.name||"","本店授权已到期"); }
+          }).catch(function(){});
+        }
       }
     }catch(e){}
   }
