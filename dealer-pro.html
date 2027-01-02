@@ -5444,8 +5444,11 @@ body.jm-dl-bar #jmMer .mm-side{top:0!important}
 *::-webkit-scrollbar-thumb{background:#C9CDD4!important}
 *::-webkit-scrollbar-thumb:hover{background:#B4BAC2!important}
 @media (max-width:1024px){
-  html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}
-  html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+  html,body{scrollbar-width:none!important;-ms-overflow-style:none!important;overscroll-behavior:none}
+  html::-webkit-scrollbar,body::-webkit-scrollbar,
+  *::-webkit-scrollbar{width:0!important;height:0!important;display:none!important;background:transparent!important}
+  *::-webkit-scrollbar-thumb{background:transparent!important;border:0!important}
+  #jmMer,#jmMer .mm-content{overflow:visible!important}
 }
 
 </style>
