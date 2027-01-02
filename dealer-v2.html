@@ -5230,7 +5230,7 @@ body.jm-dl-bar #jmMer{height:calc(100% - 34px)!important}
       bar.style.display='flex';
       document.body.classList.add('jm-dl-bar');
       var t=bar.querySelector('.t');
-      t.innerHTML='<span class="pf">代理商后台 · </span>'+ME+' · 至 <b>'+end+'</b> · 剩 <b>'+dd+' 天</b>'+(window.__DL_PREVIEW?'　<span style="opacity:.85">（预览模式·样品编号，正式版请用你自己的编号登录）</span>':'');
+      t.innerHTML='<span class="pf">代理商后台 · </span>'+ME+' · 至 <b>'+end+'</b> · 剩 <b>'+dd+' 天</b>'+(window.__DL_PREVIEW?'<span style="opacity:.85">· 预览</span>':'');
       if(dd<=7) bar.classList.add('warn');
       var btn=document.getElementById('jmDLopen');
       kvRead(ME).then(function(d){
