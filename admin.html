@@ -355,9 +355,22 @@ var DATA={}, RAW=null, LOADED=false;
 var SRC='https://jmnb7666.github.io/data.json';
 
 function loadAll(){
-  return fetch(SRC+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
-    .then(function(j){RAW=j||{};buildData();LOADED=true;return RAW;})
-    .catch(function(){LOADED=true;return null;});
+  var tries=0;
+  function one(){
+    tries++;
+    return fetch(SRC+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
+      .then(function(j){
+        if(!j)throw new Error('empty');
+        RAW=j;buildData();LOADED=true;return RAW;
+      })
+      .catch(function(){
+        if(tries<3){return new Promise(function(res){setTimeout(res,900);}).then(one);}
+        LOADED=true;
+        try{toast('数据没加载出来，下拉刷新页面再试一次');}catch(e){}
+        return null;
+      });
+  }
+  return one();
 }
 function arr(x){return Array.isArray(x)?x:[];}
 function buildData(){
