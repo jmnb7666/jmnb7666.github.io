@@ -1193,6 +1193,29 @@ body{background:var(--jm-bg,#FBF2DE)!important;background-attachment:fixed!impor
 .vmore input{margin-top:6px}</style>
 <script>/* 玖米电竞 · 授权程序，请勿转售 */
 !function(){function t(){if(!document.getElementById("jmTenantBoot")){var t=document.createElement("div");t.id="jmTenantBoot",t.textContent="正在进入俱乐部子站…",(document.body||document.documentElement).appendChild(t)}}/[?&]t=/.test(String(location.search||""))&&(document.body?t():document.addEventListener("DOMContentLoaded",t),setTimeout(t,0))}();</script>
+<style id="jmCopyCSS">
+/* ===== 底部正版授权声明条 ===== */
+.jm-copy{position:fixed;left:0;right:0;bottom:0;z-index:59;
+  height:calc(30px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  background:rgba(255,255,255,.93);
+  -webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);
+  border-top:1px solid rgba(23,19,16,.07);
+  box-shadow:0 -6px 18px rgba(18,22,30,.05);
+  font-size:11px;font-weight:700;line-height:1;color:#7B6F61;letter-spacing:.3px;
+  pointer-events:none;user-select:none;-webkit-user-select:none}
+.jm-copy svg{width:13px;height:13px;flex:0 0 auto;display:block}
+.jm-copy .jm-cp-d{font-style:normal;opacity:.4;margin:0 1px}
+.jm-copy b{font-weight:800;color:#C9382B}
+/* 胶囊导航整体上抬，避免压住声明条 */
+html body .tabbar{bottom:calc(40px + env(safe-area-inset-bottom))!important}
+html body .sdtb{bottom:calc(30px + env(safe-area-inset-bottom))!important}
+/* 内容底部留白同步加大 */
+html body .shell{padding-bottom:calc(58px + 10px + 30px + env(safe-area-inset-bottom) + 20px)!important}
+@media (min-width:760px){
+  .jm-copy{left:50%;transform:translateX(-50%);max-width:600px}
+}
+</style>
 </head>
 <body>
 <!-- ===== 开屏 · 玖米网络科技 品牌动效（纯 CSS，无视频） ===== -->
@@ -2388,5 +2411,6 @@ body{
 /* 外壳跟着内容走，不再锁一屏 */
 .shell{min-height:100%!important}
 </style>
+<div class="jm-copy" id="jmCopy"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.7 4.5 5.5v6c0 4.5 3 8.3 7.5 9.9 4.5-1.6 7.5-5.4 7.5-9.9v-6L12 2.7Z" fill="#E23A2A" opacity=".13"/><path d="M12 2.7 4.5 5.5v6c0 4.5 3 8.3 7.5 9.9 4.5-1.6 7.5-5.4 7.5-9.9v-6L12 2.7Z" stroke="#C9382B" stroke-width="1.5" stroke-linejoin="round"/><path d="m8.9 11.8 2.2 2.2 4.1-4.3" stroke="#C9382B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>玖梦正版授权<i class="jm-cp-d">·</i><b>盗版必究</b></span></div>
 </body>
 </html>
