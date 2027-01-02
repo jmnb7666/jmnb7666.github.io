@@ -4246,7 +4246,7 @@ input:focus,textarea:focus,select:focus{
   if(!box) return;
   var D=null, range='d30';
 
-  function open(){ box.classList.add('on'); document.body.style.overflow='hidden'; try{jmBootAvatar();}catch(e){}
+  function open(){ box.classList.add('on'); document.body.style.overflow=''; try{jmBootAvatar();}catch(e){}
     var c=box.querySelector('.mm-content'); if(c) c.scrollTop=0; }
   function close(){ box.classList.remove('on'); document.body.style.overflow=''; }
   window.__jmMerOpen=open; window.__jmMerClose=close;
@@ -4967,7 +4967,7 @@ input:focus,textarea:focus,select:focus{
     var u=e.target.closest?e.target.closest('#jmMer .mm-user'):null;
     if(u){ goMod('品牌头像'); }
   },true);
-  function goMod(name){ window.__jmCurModule=name;
+  function goMod(name){ window.__jmCurModule=name; try{window.__jmGoModHook&&window.__jmGoModHook(name);}catch(e){}
     var home=document.getElementById('mmHome'),mod=document.getElementById('mmMod');
     var c=box.querySelector('.mm-content');if(c)c.scrollTop=0;
     box.querySelector('.mm-title').textContent=name||'商户工作台';
@@ -5452,5 +5452,241 @@ body.jm-dl-bar #jmMer .mm-side{top:0!important}
 }
 
 </style>
+
+<style id="jmProScrollTabs">
+/* ========== 0) 解除全局滚动锁（原来 html,body 被 overflow:hidden 锁死） ========== */
+html{
+  height:auto!important;min-height:100%!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+}
+body{
+  height:auto!important;min-height:100%!important;
+  overflow:visible!important;
+}
+/* ========== 1) 所有平台、所有宽度：滚动条彻底不画 ========== */
+html,body,#jmMer,#jmMer *{
+  scrollbar-width:none!important;-ms-overflow-style:none!important;
+}
+html::-webkit-scrollbar,body::-webkit-scrollbar,
+#jmMer::-webkit-scrollbar,#jmMer *::-webkit-scrollbar{
+  width:0!important;height:0!important;display:none!important;background:transparent!important;
+}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,
+#jmMer *::-webkit-scrollbar-thumb{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html::-webkit-scrollbar-track,body::-webkit-scrollbar-track,
+#jmMer *::-webkit-scrollbar-track{background:transparent!important;border:0!important}
+html::-webkit-scrollbar-corner,body::-webkit-scrollbar-corner,
+#jmMer *::-webkit-scrollbar-corner{background:transparent!important}
+
+/* ========== 2) 宽屏/桌面：整页滚动，不再在内容区里滚 ========== */
+@media (min-width:901px){
+  #jmMer.on{
+    position:relative!important;inset:auto!important;top:auto!important;left:auto!important;
+    right:auto!important;bottom:auto!important;
+    height:auto!important;min-height:100vh!important;overflow:visible!important;
+    display:flex!important;align-items:stretch!important;
+  }
+  #jmMer .mm-side{
+    position:sticky!important;top:0!important;height:100vh!important;
+    align-self:flex-start!important;z-index:25!important;
+  }
+  #jmMer .mm-main{
+    height:auto!important;min-height:100vh!important;overflow:visible!important;
+    display:flex!important;flex-direction:column!important;
+  }
+  #jmMer .mm-head{position:sticky!important;top:0!important;z-index:30!important;flex:0 0 auto!important}
+  #jmMer .mm-content{
+    height:auto!important;max-height:none!important;min-height:0!important;
+    overflow:visible!important;flex:1 1 auto!important;
+  }
+  #jmMer #mmPanel{height:auto!important;max-height:none!important;overflow:visible!important}
+}
+
+/* ========== 3) 手机/平板：整页滚动（沿用原手机布局，只补正选择器） ========== */
+@media (max-width:900px){
+  #jmMer.on{
+    position:relative!important;inset:auto!important;height:auto!important;
+    min-height:100vh!important;overflow:visible!important;display:block!important;
+  }
+  #jmMer .mm-main{height:auto!important;min-height:100vh!important;overflow:visible!important;display:block!important}
+  #jmMer .mm-head{position:sticky!important;top:0!important;z-index:30!important}
+  #jmMer .mm-content{
+    height:auto!important;max-height:none!important;min-height:0!important;
+    overflow:visible!important;padding-bottom:40px!important;
+  }
+  #jmMer #mmPanel{height:auto!important;max-height:none!important;overflow:visible!important}
+}
+
+/* ========== 4) 顶部多标签（浏览器式） ========== */
+#jmMer .mm-head{position:relative}
+#jmMer .mm-tabs{overflow-x:auto!important;overflow-y:hidden!important;align-items:center!important;padding-right:52px!important}
+#jmMer .mm-tab{max-width:200px}
+#jmMer .mm-tab .nm{max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#jmMer .mm-tab .x{
+  opacity:.6;cursor:pointer;padding:0 2px;margin-right:-2px;
+  font-size:11px;line-height:1;border-radius:4px;
+}
+#jmMer .mm-tab .x:hover{opacity:1}
+#jmMer .mm-tab.on .x{opacity:.92}
+#jmMer .mm-tabdrop{position:absolute!important;right:12px!important;bottom:8px!important;
+  margin:0!important;z-index:35!important;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.jm-tabmenu{
+  position:fixed;z-index:99999;min-width:196px;max-width:260px;padding:6px;
+  background:#fff;border:1px solid #E5E6EB;border-radius:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,.14);display:block;
+}
+.jm-tabmenu>div{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:7px 10px;border-radius:6px;font-size:13px;color:#4E5969;
+  cursor:pointer;white-space:nowrap;
+}
+.jm-tabmenu>div>span{overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.jm-tabmenu>div>i{font-style:normal;font-size:11px;color:#86909C;opacity:.8}
+.jm-tabmenu>div:hover{background:#F2F3F5}
+.jm-tabmenu>div.on{background:#E8F3FF;color:#165DFF;font-weight:600}
+</style>
+
+<script id="jmProTabsJS">
+(function(){
+  var box=document.getElementById('jmMer');
+  if(!box) return;
+  var wrap=box.querySelector('.mm-tabs');
+  if(!wrap) return;
+  var HOME='商户工作台', KEY='jmTabs_v1';
+  var tabs=[HOME], active=HOME, menu=null;
+
+  function navItems(){ return Array.prototype.slice.call(box.querySelectorAll('.mm-nav .mnav-i[data-mt]')); }
+  function findNav(name){
+    var r=null;
+    navItems().forEach(function(e){ if(!r && e.getAttribute('data-mt')===name) r=e; });
+    return r;
+  }
+  function load(){
+    try{
+      var raw=JSON.parse(localStorage.getItem(KEY)||'[]'), out=[];
+      if(Object.prototype.toString.call(raw)==='[object Array]'){
+        raw.forEach(function(n){
+          if(typeof n==='string' && n!==HOME && findNav(n) && out.indexOf(n)<0) out.push(n);
+        });
+      }
+      tabs=[HOME].concat(out);
+    }catch(e){ tabs=[HOME]; }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(tabs.filter(function(n){return n!==HOME;}))); }catch(e){}
+  }
+  function paint(){
+    wrap.innerHTML='';
+    Array.prototype.slice.call(box.querySelectorAll('.mm-tabdrop')).forEach(function(e){ e.remove(); });
+    tabs.forEach(function(n){
+      var el=document.createElement('div');
+      el.className='mm-tab'+(n===active?' on':'');
+      el.setAttribute('data-tab',n);
+      el.innerHTML='<svg viewBox="0 0 48 48"><path d="M8 20 24 8l16 12v18a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V20Z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/></svg><span class="nm"></span><span class="x" title="关闭本页">✕</span>';
+      el.querySelector('.nm').textContent=n;
+      wrap.appendChild(el);
+    });
+    var d=document.createElement('div');
+    d.className='mm-tabdrop'; d.textContent='▾'; d.title='已打开的页面';
+    var head=box.querySelector('.mm-head');
+    (head||wrap).appendChild(d);
+    var on=wrap.querySelector('.mm-tab.on');
+    if(on){
+      try{
+        var rr=on.getBoundingClientRect(), wr=wrap.getBoundingClientRect(), reserve=52;
+        if(rr.right > wr.right-reserve){ wrap.scrollLeft += (rr.right-(wr.right-reserve)); }
+        else if(rr.left < wr.left){ wrap.scrollLeft -= (wr.left-rr.left+6); }
+      }catch(e){}
+    }
+    closeMenu();
+  }
+  function go(name){
+    var it=findNav(name);
+    if(it){ it.click(); }
+  }
+  function push(name){
+    name=name||HOME;
+    if(tabs.indexOf(name)<0) tabs.push(name);
+    if(tabs.length>9){
+      for(var i=1;i<tabs.length;i++){ if(tabs[i]!==name){ tabs.splice(i,1); break; } }
+    }
+    active=name; save(); paint();
+  }
+  function closeTab(name){
+    if(name===HOME) return;
+    var i=tabs.indexOf(name);
+    if(i<0) return;
+    tabs.splice(i,1);
+    if(active===name){
+      var nx=tabs[Math.min(i,tabs.length-1)]||HOME;
+      active=nx; save(); go(nx); return;
+    }
+    save(); paint();
+  }
+  window.__jmGoModHook=function(name){
+    push(name);
+    try{ window.scrollTo(0,0); }catch(e){}
+  };
+
+  function closeMenu(){ if(menu&&menu.parentNode){ menu.parentNode.removeChild(menu); } menu=null; }
+  function openMenu(anchor){
+    closeMenu();
+    var m=document.createElement('div'); m.className='jm-tabmenu';
+    tabs.forEach(function(n){
+      var r=document.createElement('div');
+      if(n===active) r.className='on';
+      r.setAttribute('data-tab',n);
+      r.innerHTML='<span></span><i>✕</i>';
+      r.querySelector('span').textContent=n;
+      m.appendChild(r);
+    });
+    document.body.appendChild(m);
+    var rect=anchor.getBoundingClientRect();
+    var w=m.offsetWidth||200, h=m.offsetHeight||200;
+    var left=Math.max(8, Math.min(rect.right-w, window.innerWidth-w-8));
+    var top=rect.bottom+6;
+    if(top+h>window.innerHeight-8) top=Math.max(8, rect.top-h-6);
+    m.style.left=left+'px'; m.style.top=top+'px';
+    menu=m;
+  }
+
+  box.addEventListener('click',function(e){
+    var tab=e.target.closest?e.target.closest('.mm-tab'):null;
+    var drop=e.target.closest?e.target.closest('.mm-tabdrop'):null;
+    if(tab){
+      e.preventDefault(); e.stopPropagation();
+      if(e.target.classList && e.target.classList.contains('x')){ closeTab(tab.getAttribute('data-tab')); return; }
+      var n=tab.getAttribute('data-tab');
+      if(n && n!==active) go(n);
+      return;
+    }
+    if(drop){
+      e.preventDefault(); e.stopPropagation();
+      if(menu) closeMenu(); else openMenu(drop);
+    }
+  },true);
+
+  document.addEventListener('click',function(e){
+    if(!menu) return;
+    var it=e.target.closest?e.target.closest('.jm-tabmenu>div'):null;
+    if(it){
+      e.preventDefault(); e.stopPropagation();
+      var n=it.getAttribute('data-tab');
+      if(e.target.tagName==='I'){ closeTab(n); }
+      else { if(n!==active) go(n); closeMenu(); }
+      return;
+    }
+    if(!(e.target.closest && e.target.closest('.mm-tabdrop'))) closeMenu();
+  },true);
+
+  load(); paint();
+  setTimeout(function(){
+    try{ if(window.__jmCurModule) push(window.__jmCurModule); }catch(e){}
+  },400);
+})();
+</script>
 </body>
 </html>
